@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useAuthSession } from "@/providers/auth-provider";
+import { useAuthContext } from "@/providers/auth-provider";
 
 function initials(name: string | undefined) {
   if (!name) return "Q";
@@ -14,7 +14,7 @@ function initials(name: string | undefined) {
 }
 
 export default function ProfileMenu() {
-  const { user } = useAuthSession();
+  const { user } = useAuthContext();
 
   return (
     <details className="profile-menu">

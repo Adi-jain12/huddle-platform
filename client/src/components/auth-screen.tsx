@@ -1,13 +1,22 @@
 "use client";
 
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import {
+  emailSchema,
+  loginFormSchema,
+  signupFormSchema,
+  type EmailFormValues,
+  type LoginFormValues,
+  type SignupFormValues,
+} from "@/lib/auth-validation";
 
 type AuthStep = "email" | "login" | "signup";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function getErrorMessage(error: unknown) {
   if (CombinedGraphQLErrors.is(error)) {
@@ -103,15 +112,28 @@ export default function AuthScreen() {
   const { user, isRestoring, restoreError, login, register, checkEmail } =
     useAuth();
   const [step, setStep] = useState<AuthStep>("email");
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const submissionLock = useRef(false);
+  const emailForm = useForm<EmailFormValues>({
+    resolver: zodResolver(emailSchema),
+    defaultValues: { email: "" },
+    mode: "onChange",
+  });
+  const loginForm = useForm<LoginFormValues>({
+    resolver: zodResolver(loginFormSchema),
+    defaultValues: { password: "" },
+    mode: "onChange",
+  });
+  const signupForm = useForm<SignupFormValues>({
+    resolver: zodResolver(signupFormSchema),
+    defaultValues: { name: "", password: "" },
+    mode: "onChange",
+  });
+  const trimmedEmail = (
+    useWatch({
+      control: emailForm.control,
+      name: "email",
+    }) ?? ""
+  ).trim();
 
   useEffect(() => {
     if (user && !isRestoring) {
@@ -119,81 +141,57 @@ export default function AuthScreen() {
     }
   }, [isRestoring, router, user]);
 
-  const trimmedEmail = email.trim();
-  const isEmailValid = emailPattern.test(trimmedEmail);
-  const isNameValid = name.trim().length >= 2 && name.trim().length <= 80;
-  const isPasswordValid =
-    password.length >= (step === "signup" ? 8 : 1) &&
-    new TextEncoder().encode(password).length <= 72;
-
   function changeStep(nextStep: AuthStep) {
-    setError(null);
-    setNotice(null);
-    setPassword("");
+    emailForm.clearErrors("root");
+    loginForm.clearErrors("root");
+    signupForm.clearErrors("root");
+    loginForm.reset();
+    signupForm.reset();
     setStep(nextStep);
   }
 
-  async function submitEmail(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setEmailTouched(true);
-    setError(null);
-    if (!isEmailValid || submissionLock.current) {
-      return;
-    }
-
-    submissionLock.current = true;
-    setNotice(null);
-    setIsSubmitting(true);
+  async function submitEmail(values: EmailFormValues) {
+    const trimmedEmail = values.email.trim();
+    emailForm.clearErrors("root");
     try {
       const exists = await checkEmail(trimmedEmail);
-      setEmail(trimmedEmail);
       setStep(exists ? "login" : "signup");
     } catch (requestError) {
-      setError(getErrorMessage(requestError));
-    } finally {
-      submissionLock.current = false;
-      setIsSubmitting(false);
+      emailForm.setError("root", {
+        message: getErrorMessage(requestError),
+      });
     }
   }
 
-  async function submitLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    if (!isPasswordValid || submissionLock.current) {
-      return;
-    }
-
-    submissionLock.current = true;
-    setIsSubmitting(true);
+  async function submitLogin(values: LoginFormValues) {
+    loginForm.clearErrors("root");
     try {
-      await login({ email: trimmedEmail, password });
+      await login({ email: trimmedEmail, password: values.password });
     } catch (requestError) {
-      setError(getErrorMessage(requestError));
-    } finally {
-      submissionLock.current = false;
-      setIsSubmitting(false);
+      loginForm.setError("root", {
+        message: getErrorMessage(requestError),
+      });
     }
   }
 
-  async function submitSignup(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    if (!isNameValid || !isPasswordValid || submissionLock.current) {
-      return;
-    }
-
-    submissionLock.current = true;
-    setIsSubmitting(true);
+  async function submitSignup(values: SignupFormValues) {
+    signupForm.clearErrors("root");
     try {
-      await register({ name: name.trim(), email: trimmedEmail, password });
-      setPassword("");
+      await register({
+        name: values.name.trim(),
+        email: trimmedEmail,
+        password: values.password,
+      });
+      loginForm.reset();
+      loginForm.setError("root", {
+        type: "success",
+        message: "Your account is ready. Sign in to get started.",
+      });
       setStep("login");
-      setNotice("Your account is ready. Sign in to get started.");
     } catch (requestError) {
-      setError(getErrorMessage(requestError));
-    } finally {
-      submissionLock.current = false;
-      setIsSubmitting(false);
+      signupForm.setError("root", {
+        message: getErrorMessage(requestError),
+      });
     }
   }
 
@@ -260,55 +258,63 @@ export default function AuthScreen() {
                   {restoreError}
                 </div>
               )}
-              {notice && (
-                <div className="form-message form-message-success" role="status">
-                  {notice}
-                </div>
-              )}
-              {error && (
-                <div className="form-message form-message-error" role="alert">
-                  {error}
+              {(emailForm.formState.errors.root ||
+                loginForm.formState.errors.root ||
+                signupForm.formState.errors.root) && (
+                <div
+                  className={
+                    loginForm.formState.errors.root?.type === "success"
+                      ? "form-message form-message-success"
+                      : "form-message form-message-error"
+                  }
+                  role={
+                    loginForm.formState.errors.root?.type === "success"
+                      ? "status"
+                      : "alert"
+                  }
+                >
+                  {emailForm.formState.errors.root?.message ??
+                    loginForm.formState.errors.root?.message ??
+                    signupForm.formState.errors.root?.message}
                 </div>
               )}
 
               {step === "email" && (
-                <form className="auth-form" onSubmit={submitEmail} noValidate>
+                <form
+                  className="auth-form"
+                  onSubmit={emailForm.handleSubmit(submitEmail)}
+                  noValidate
+                >
                   <div className="field-group">
                     <label className="field-label" htmlFor="email">
                       Email address
                     </label>
                     <input
+                      {...emailForm.register("email")}
                       autoComplete="email"
                       autoFocus
                       className="auth-input"
                       id="email"
                       inputMode="email"
-                      name="email"
-                      onBlur={() => setEmailTouched(true)}
-                      onChange={(event) => {
-                        setEmail(event.target.value);
-                        setError(null);
-                      }}
                       placeholder="you@example.com"
                       type="email"
-                      value={email}
-                      aria-invalid={emailTouched && !isEmailValid}
+                      aria-invalid={Boolean(emailForm.formState.errors.email)}
                       aria-describedby={
-                        emailTouched && !isEmailValid ? "email-error" : undefined
+                        emailForm.formState.errors.email ? "email-error" : undefined
                       }
                     />
-                    {emailTouched && !isEmailValid && (
+                    {emailForm.formState.errors.email && (
                       <p className="field-error" id="email-error">
-                        Enter a valid email address.
+                        {emailForm.formState.errors.email.message}
                       </p>
                     )}
                   </div>
                   <button
                     className="primary-button"
-                    disabled={!isEmailValid || isSubmitting}
+                    disabled={!emailForm.formState.isValid || emailForm.formState.isSubmitting}
                     type="submit"
                   >
-                    {isSubmitting ? (
+                    {emailForm.formState.isSubmitting ? (
                       <>
                         <Spinner />
                         Checking…
@@ -332,7 +338,11 @@ export default function AuthScreen() {
               )}
 
               {step === "login" && (
-                <form className="auth-form" onSubmit={submitLogin} noValidate>
+                <form
+                  className="auth-form"
+                  onSubmit={loginForm.handleSubmit(submitLogin)}
+                  noValidate
+                >
                   <div className="selected-email">
                     <span className="selected-email-icon" aria-hidden="true">
                       {trimmedEmail.charAt(0).toUpperCase()}
@@ -352,19 +362,14 @@ export default function AuthScreen() {
                     </label>
                     <div className="password-field">
                       <input
+                        {...loginForm.register("password")}
                         autoComplete="current-password"
                         autoFocus
                         className="auth-input"
                         id="login-password"
-                        name="password"
-                        onChange={(event) => {
-                          setPassword(event.target.value);
-                          setError(null);
-                        }}
                         placeholder="Enter your password"
                         type={passwordVisible ? "text" : "password"}
-                        value={password}
-                        aria-invalid={password.length === 0}
+                        aria-invalid={Boolean(loginForm.formState.errors.password)}
                       />
                       <PasswordToggle
                         visible={passwordVisible}
@@ -372,12 +377,17 @@ export default function AuthScreen() {
                       />
                     </div>
                   </div>
+                  {loginForm.formState.errors.password && (
+                    <p className="field-error">
+                      {loginForm.formState.errors.password.message}
+                    </p>
+                  )}
                   <button
                     className="primary-button"
-                    disabled={!isPasswordValid || isSubmitting}
+                    disabled={!loginForm.formState.isValid || loginForm.formState.isSubmitting}
                     type="submit"
                   >
-                    {isSubmitting ? (
+                    {loginForm.formState.isSubmitting ? (
                       <>
                         <Spinner />
                         Signing in…
@@ -400,7 +410,11 @@ export default function AuthScreen() {
               )}
 
               {step === "signup" && (
-                <form className="auth-form" onSubmit={submitSignup} noValidate>
+                <form
+                  className="auth-form"
+                  onSubmit={signupForm.handleSubmit(submitSignup)}
+                  noValidate
+                >
                   <div className="selected-email">
                     <span className="selected-email-icon" aria-hidden="true">
                       {trimmedEmail.charAt(0).toUpperCase()}
@@ -419,23 +433,20 @@ export default function AuthScreen() {
                       Your name
                     </label>
                     <input
+                      {...signupForm.register("name")}
                       autoComplete="name"
                       autoFocus
                       className="auth-input"
                       id="name"
                       maxLength={80}
-                      name="name"
-                      onChange={(event) => {
-                        setName(event.target.value);
-                        setError(null);
-                      }}
                       placeholder="What should we call you?"
                       type="text"
-                      value={name}
-                      aria-invalid={name.length > 0 && !isNameValid}
+                      aria-invalid={Boolean(signupForm.formState.errors.name)}
                     />
-                    {name.length > 0 && !isNameValid && (
-                      <p className="field-error">Name must be 2–80 characters.</p>
+                    {signupForm.formState.errors.name && (
+                      <p className="field-error">
+                        {signupForm.formState.errors.name.message}
+                      </p>
                     )}
                   </div>
                   <div className="field-group">
@@ -444,36 +455,31 @@ export default function AuthScreen() {
                     </label>
                     <div className="password-field">
                       <input
+                        {...signupForm.register("password")}
                         autoComplete="new-password"
                         className="auth-input"
                         id="signup-password"
-                        name="password"
-                        onChange={(event) => {
-                          setPassword(event.target.value);
-                          setError(null);
-                        }}
                         placeholder="At least 8 characters"
                         type={passwordVisible ? "text" : "password"}
-                        value={password}
-                        aria-invalid={password.length > 0 && !isPasswordValid}
+                        aria-invalid={Boolean(signupForm.formState.errors.password)}
                       />
                       <PasswordToggle
                         visible={passwordVisible}
                         onToggle={() => setPasswordVisible((visible) => !visible)}
                       />
                     </div>
-                    {password.length > 0 && !isPasswordValid && (
+                    {signupForm.formState.errors.password && (
                       <p className="field-error">
-                        Use 8 or more characters (up to 72 bytes).
+                        {signupForm.formState.errors.password.message}
                       </p>
                     )}
                   </div>
                   <button
                     className="primary-button"
-                    disabled={!isNameValid || !isPasswordValid || isSubmitting}
+                    disabled={!signupForm.formState.isValid || signupForm.formState.isSubmitting}
                     type="submit"
                   >
-                    {isSubmitting ? (
+                    {signupForm.formState.isSubmitting ? (
                       <>
                         <Spinner />
                         Creating account…

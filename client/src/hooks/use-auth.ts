@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import { useApolloClient } from "@apollo/client/react";
 import {
   CHECK_EMAIL,
@@ -11,14 +12,15 @@ import {
   type LoginVariables,
   type RegisterData,
   type RegisterVariables,
-} from "@/lib/auth-operations";
-import { useAuthSession } from "@/providers/auth-provider";
+} from "@/lib/graphql/operations/auth";
+import { useAuthContext } from "@/providers/auth-provider";
 
 export function useAuth() {
   const client = useApolloClient();
-  const { setSession, ...session } = useAuthSession();
+  const auth = useAuthContext();
+  const { setAuthenticatedUser } = auth;
 
-  async function checkEmail(email: string) {
+  const checkEmail = useCallback(async (email: string) => {
     const { data } = await client.query<EmailCheckData, EmailCheckVariables>({
       query: CHECK_EMAIL,
       variables: { email },
@@ -28,9 +30,9 @@ export function useAuth() {
       throw new Error("The server returned no email check response.");
     }
     return data.checkEmail.exists;
-  }
+  }, [client]);
 
-  async function login(input: LoginVariables["input"]) {
+  const login = useCallback(async (input: LoginVariables["input"]) => {
     const { data } = await client.mutate<LoginData, LoginVariables>({
       mutation: LOGIN,
       variables: { input },
@@ -40,14 +42,11 @@ export function useAuth() {
       throw new Error("The server returned no login response.");
     }
 
-    setSession({
-      accessToken: data.login.accessToken,
-      user: data.login.user,
-    });
+    setAuthenticatedUser(data.login.user, data.login.accessToken);
     return data.login.user;
-  }
+  }, [client, setAuthenticatedUser]);
 
-  async function register(input: RegisterVariables["input"]) {
+  const register = useCallback(async (input: RegisterVariables["input"]) => {
     const { data } = await client.mutate<RegisterData, RegisterVariables>({
       mutation: REGISTER,
       variables: { input },
@@ -58,7 +57,16 @@ export function useAuth() {
     }
 
     return data.register.user;
-  }
+  }, [client]);
 
-  return { ...session, checkEmail, login, register };
+  return {
+    user: auth.user,
+    status: auth.status,
+    isRestoring: auth.isRestoring,
+    restoreError: auth.restoreError,
+    clearAuthentication: auth.clearAuthentication,
+    checkEmail,
+    login,
+    register,
+  };
 }
