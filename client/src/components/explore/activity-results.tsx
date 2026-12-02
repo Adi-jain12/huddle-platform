@@ -7,24 +7,35 @@ import type {
   ActivityFilters,
   SortOption,
 } from "@/hooks/use-explore-activities";
-import type { ExploreActivity } from "@/types/activity";
+import { MAX_EXPLORE_OFFSET } from "@/lib/explore-search";
+import type { ActivityCategory, ExploreActivity } from "@/types/activity";
 
 interface ActivityResultsProps {
   activities: ExploreActivity[];
+  categories: ActivityCategory[];
   activeFilterCount: number;
   filters: ActivityFilters;
   sort: SortOption;
+  location: string;
+  limit: number;
+  offset: number;
   onApplyFilters: (filters: ActivityFilters) => void;
+  onOffsetChange: (offset: number) => void;
   onReset: () => void;
   onSortChange: (sort: SortOption) => void;
 }
 
 export default function ActivityResults({
   activities,
+  categories,
   activeFilterCount,
   filters,
   sort,
+  location,
+  limit,
+  offset,
   onApplyFilters,
+  onOffsetChange,
   onReset,
   onSortChange,
 }: ActivityResultsProps) {
@@ -36,10 +47,14 @@ export default function ActivityResults({
         <div className="results-leading">
           <div>
             <h1 id="results-heading">
-              {activities.length} {activities.length === 1 ? "activity" : "activities"}
-              <span> available</span>
+              {activities.length}{" "}
+              {activities.length === 1 ? "activity" : "activities"}
+              <span> on this page</span>
             </h1>
-            <p>Find your next good plan around Ahmedabad.</p>
+            <p>
+              Find your next good plan
+              {location ? ` around ${location}` : ""}.
+            </p>
           </div>
           <button
             aria-haspopup="dialog"
@@ -74,7 +89,6 @@ export default function ActivityResults({
             <option value="best-match">Best match</option>
             <option value="newest">Newest</option>
             <option value="upcoming">Upcoming</option>
-            <option value="price-low">Price: Low to High</option>
             <option value="popular">Most popular</option>
           </select>
         </label>
@@ -99,8 +113,36 @@ export default function ActivityResults({
         </div>
       )}
 
+      {(activities.length > 0 || offset > 0) && (
+        <nav aria-label="Activity pages" className="activity-pagination">
+          <button
+            disabled={offset === 0}
+            onClick={() => onOffsetChange(Math.max(0, offset - limit))}
+            type="button"
+          >
+            Previous
+          </button>
+          <span>
+            {activities.length > 0
+              ? `Showing ${offset + 1}–${offset + activities.length}`
+              : "No results on this page"}
+          </span>
+          <button
+            disabled={
+              activities.length < limit ||
+              offset > MAX_EXPLORE_OFFSET - limit
+            }
+            onClick={() => onOffsetChange(offset + limit)}
+            type="button"
+          >
+            Next
+          </button>
+        </nav>
+      )}
+
       {filtersOpen && (
         <FiltersDialog
+          categories={categories}
           initialFilters={filters}
           onApply={onApplyFilters}
           onClose={() => setFiltersOpen(false)}

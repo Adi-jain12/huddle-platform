@@ -1,18 +1,18 @@
 "use client";
 
-import {
-  activityCategories,
-} from "@/types/activity";
 import type { SearchCriteria, SearchDate } from "@/hooks/use-explore-activities";
+import type { ActivityCategory } from "@/types/activity";
 
 interface SearchBarProps {
   value: SearchCriteria;
+  categories: ActivityCategory[];
   onChange: (value: SearchCriteria) => void;
   onSearch: () => void;
 }
 
 export default function SearchBar({
   value,
+  categories,
   onChange,
   onSearch,
 }: SearchBarProps) {
@@ -46,14 +46,9 @@ export default function SearchBar({
             aria-label="Search by location"
             list="quest-destinations"
             onChange={(event) => update("location", event.target.value)}
-            placeholder="City or destination"
+            placeholder="City"
             value={value.location}
           />
-          <datalist id="quest-destinations">
-            <option value="Ahmedabad" />
-            <option value="Gandhinagar" />
-            <option value="Sanand" />
-          </datalist>
         </span>
       </label>
 
@@ -87,6 +82,11 @@ export default function SearchBar({
             <option value="any">Any date</option>
             <option value="today">Today</option>
             <option value="weekend">This weekend</option>
+            {value.date === "custom" && (
+              <option disabled value="custom">
+                Custom date range
+              </option>
+            )}
           </select>
         </span>
       </label>
@@ -110,9 +110,14 @@ export default function SearchBar({
             value={value.category}
           >
             <option value="all">All activities</option>
-            {activityCategories.map((category) => (
-              <option key={category} value={category}>
-                {category}
+            {value.category === "multiple" && (
+              <option disabled value="multiple">
+                Multiple categories selected
+              </option>
+            )}
+            {categories.map((category) => (
+              <option key={category.slug} value={category.slug}>
+                {category.name}
               </option>
             ))}
           </select>

@@ -104,26 +104,160 @@ export async function getActivities(
   const limit = input.limit ?? 20;
   const offset = input.offset ?? 0;
   const now = new Date();
+  const sort = input.sort ?? "best-match";
 
   let query = db.orm.public.Activity
     .where({ status: "PUBLISHED" })
     .where((activity : { startsAt: any }) => activity.startsAt.gte(now));
 
-  // Apply category filter only when provided
   if (input.categoryId) {
     query = query.where({ categoryId: input.categoryId });
   }
 
+  if (input.categorySlugs?.length) {
+    const categories = await db.orm.public.ActivityCategory
+      .where((category: any) => category.slug.in(input.categorySlugs))
+      .select("id", "slug")
+      .all();
+    if (categories.length !== input.categorySlugs.length) {
+      throw new GraphQLError("One or more activity categories were not found.", {
+        extensions: { code: "BAD_USER_INPUT" },
+      });
+    }
+
+    const categoryIds = categories.map(
+      (category: { id: string }) => category.id,
+    );
+    query = query.where((activity: any) =>
+      activity.categoryId.in(categoryIds),
+    );
+  }
+
+  if (input.location) {
+    const locationPattern = `%${input.location.replace(/[\\%_]/g, "\\$&")}%`;
+    query = query.where((activity: any) =>
+      activity.locationName.ilike(locationPattern),
+    );
+  }
+
+  if (input.date) {
+    const { start, end } = getPresetDateRange(input.date, now);
+    query = query
+      .where((activity: any) => activity.startsAt.gte(start))
+      .where((activity: any) => activity.startsAt.lte(end));
+  }
+
+  if (input.startDate) {
+    query = query.where((activity: any) =>
+      activity.startsAt.gte(new Date(`${input.startDate}T00:00:00.000+05:30`)),
+    );
+  }
+
+  if (input.endDate) {
+    query = query.where((activity: any) =>
+      activity.startsAt.lte(new Date(`${input.endDate}T23:59:59.999+05:30`)),
+    );
+  }
+
+  if (input.groupSize === "small") {
+    query = query.where((activity: any) => activity.capacity.lte(8));
+  } else if (input.groupSize === "medium") {
+    query = query
+      .where((activity: any) => activity.capacity.gte(9))
+      .where((activity: any) => activity.capacity.lte(16));
+  } else if (input.groupSize === "large") {
+    query = query.where((activity: any) => activity.capacity.gt(16));
+  }
+
+  if (input.available) {
+    query = query.where((activity: any, { fns }: any) =>
+      fns.gt(
+        activity.capacity,
+        activity.participations.count((participation: any) =>
+          participation.status.eq("APPROVED"),
+        ),
+      ),
+    );
+  }
+
+  if (sort === "newest") {
+    query = query.orderBy([
+      (activity: any) => activity.createdAt.desc(),
+      (activity: any) => activity.id.desc(),
+    ]);
+  } else if (sort === "popular") {
+    query = query.orderBy([
+      (activity: any) =>
+        activity.participations
+          .count((participation: any) =>
+            participation.status.eq("APPROVED"),
+          )
+          .desc(),
+      (activity: any) => activity.id.asc(),
+    ]);
+  } else {
+    query = query.orderBy([
+      (activity: any) => activity.startsAt.asc(),
+      (activity: any) => activity.id.asc(),
+    ]);
+  }
+
   const activities = await query
-    .orderBy([
-      (activity : { startsAt: any }) => activity.startsAt.asc(),
-      (activity : { id: any }) => activity.id.asc(),
-    ])
+    .include("host")
+    .include("category")
+    .include("participations", (participations: any) =>
+      participations
+        .where({ status: "APPROVED" })
+        .count(),
+    )
     .limit(limit)
     .offset(offset)
     .all();
 
-  return activities;
+  return activities.map((activity: any) => ({
+    ...activity,
+    approvedCount: activity.participations,
+  }));
+}
+
+function getPresetDateRange(
+  selection: "today" | "weekend",
+  now: Date,
+) {
+  const dateParts = new Intl.DateTimeFormat("en-CA", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+  }).formatToParts(now);
+  const year = dateParts.find((part) => part.type === "year")?.value;
+  const month = dateParts.find((part) => part.type === "month")?.value;
+  const day = dateParts.find((part) => part.type === "day")?.value;
+
+  if (!year || !month || !day) {
+    throw new Error("Unable to determine the current date in Asia/Kolkata.");
+  }
+
+  const todayKey = `${year}-${month}-${day}`;
+  let startKey = todayKey;
+  let endKey = todayKey;
+
+  if (selection === "weekend") {
+    const todayUtc = new Date(`${todayKey}T00:00:00.000Z`);
+    const dayOfWeek = todayUtc.getUTCDay();
+    const daysUntilSaturday = dayOfWeek === 0 ? -1 : (6 - dayOfWeek + 7) % 7;
+    const saturday = new Date(todayUtc);
+    saturday.setUTCDate(todayUtc.getUTCDate() + daysUntilSaturday);
+    const sunday = new Date(saturday);
+    sunday.setUTCDate(saturday.getUTCDate() + 1);
+    startKey = saturday.toISOString().slice(0, 10);
+    endKey = sunday.toISOString().slice(0, 10);
+  }
+
+  return {
+    start: new Date(`${startKey}T00:00:00.000+05:30`),
+    end: new Date(`${endKey}T23:59:59.999+05:30`),
+  };
 }
 
 export async function getMyHostedActivities(

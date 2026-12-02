@@ -10,7 +10,7 @@ export type ActivityCategory = {
 export type ActivityHost = {
   id: string;
   name: string;
-  email: string;
+  email?: string;
 };
 
 export type GraphQLActivity = {
@@ -31,16 +31,30 @@ export type GraphQLActivity = {
   updatedAt: string;
 };
 
+export type ActivitiesInput = {
+  categoryId?: string;
+  categorySlugs?: string[];
+  location?: string;
+  date?: "today" | "weekend";
+  startDate?: string;
+  endDate?: string;
+  groupSize?: "small" | "medium" | "large";
+  available?: boolean;
+  sort?: "best-match" | "newest" | "upcoming" | "popular";
+  limit?: number;
+  offset?: number;
+};
+
 export type ActivitiesVariables = {
-  input?: {
-    categoryId?: string;
-    limit?: number;
-    offset?: number;
-  };
+  input?: ActivitiesInput;
 };
 
 export type ActivitiesData = {
   activities: GraphQLActivity[];
+};
+
+export type ActivityCategoriesData = {
+  activityCategories: ActivityCategory[];
 };
 
 export const ACTIVITIES: TypedDocumentNode<
@@ -58,6 +72,7 @@ export const ACTIVITIES: TypedDocumentNode<
       startsAt
       endsAt
       capacity
+      approvedCount
       status
       category {
         id
@@ -68,10 +83,23 @@ export const ACTIVITIES: TypedDocumentNode<
       host {
         id
         name
-        email
       }
       createdAt
       updatedAt
+    }
+  }
+`;
+
+
+export const ACTIVITY_CATEGORIES: TypedDocumentNode<
+  ActivityCategoriesData
+> = gql`
+  query ActivityCategories {
+    activityCategories {
+      id
+      name
+      slug
+      isActive
     }
   }
 `;

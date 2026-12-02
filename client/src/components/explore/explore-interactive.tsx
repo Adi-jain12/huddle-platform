@@ -1,69 +1,65 @@
 "use client";
 
-import { useQuery } from "@apollo/client/react";
+import { useState } from "react";
 import ActivityResults from "@/components/explore/activity-results";
 import SearchBar from "@/components/explore/search-bar";
-import { useExploreActivities } from "@/hooks/use-explore-activities";
-import { ACTIVITIES } from "@/lib/graphql/operations/activities";
+import {
+  getActivityFilters,
+  getSearchCriteria,
+  useExploreActivities,
+} from "@/hooks/use-explore-activities";
+import type { ExploreSearchState } from "@/lib/explore-search";
+import type { ActivitiesData } from "@/lib/graphql/operations/activities";
+import type { ActivityCategory } from "@/types/activity";
 
-export default function ExploreInteractive() {
-  const { data, loading, error } = useQuery(ACTIVITIES);
+interface ExploreInteractiveProps {
+  activities: ActivitiesData["activities"];
+  categories: ActivityCategory[];
+  state: ExploreSearchState;
+}
 
-  console.log("ExploreInteractive data:", data);
-  const activities = data?.activities ?? [];
+export default function ExploreInteractive({
+  activities,
+  categories,
+  state,
+}: ExploreInteractiveProps) {
+  const [searchDraft, setSearchDraft] = useState(() => getSearchCriteria(state));
   const {
-    searchDraft,
-    setSearchDraft,
     applySearch,
-    filters,
-    setFilters,
-    sort,
+    applyFilters,
     setSort,
-    visibleActivities,
-    activeFilterCount,
+    setOffset,
     resetSearchAndFilters,
-  } = useExploreActivities(activities);
+    activeFilterCount,
+  } = useExploreActivities(state);
+
+  const { location, sort, limit, offset } = state;
+  const filters = getActivityFilters(state);
 
   return (
     <>
       <div className="explore-search-wrap">
         <SearchBar
+          categories={categories}
           onChange={setSearchDraft}
-          onSearch={applySearch}
+          onSearch={() => applySearch(searchDraft)}
           value={searchDraft}
         />
       </div>
-      {loading ? (
-        <section aria-live="polite" className="activity-results">
-          <div className="empty-activities" role="status">
-            <span aria-hidden="true" className="empty-activities-icon">
-              ✳
-            </span>
-            <h2>Loading activities</h2>
-            <p>Finding activities for you…</p>
-          </div>
-        </section>
-      ) : error ? (
-        <section
-          aria-labelledby="activities-error-heading"
-          className="activity-results"
-        >
-          <div className="empty-activities" role="alert">
-            <h2 id="activities-error-heading">Couldn’t load activities</h2>
-            <p>{error.message}</p>
-          </div>
-        </section>
-      ) : (
-        <ActivityResults
-          activeFilterCount={activeFilterCount}
-          activities={visibleActivities}
-          filters={filters}
-          onApplyFilters={setFilters}
-          onReset={resetSearchAndFilters}
-          onSortChange={setSort}
-          sort={sort}
-        />
-      )}
+      <ActivityResults
+        activeFilterCount={activeFilterCount}
+        activities={activities}
+        categories={categories}
+        filters={filters}
+        limit={limit}
+        location={location}
+        offset={offset}
+        onApplyFilters={applyFilters}
+        onOffsetChange={setOffset}
+        onReset={resetSearchAndFilters}
+        onSortChange={setSort}
+        sort={sort}
+      />
     </>
   );
 }

@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-  activityCategories,
-  type ActivityCategoryName,
-} from "@/types/activity";
+import type { ActivityCategory } from "@/types/activity";
 import {
   emptyActivityFilters,
   type ActivityFilters,
@@ -12,12 +9,14 @@ import {
 
 interface FiltersDialogProps {
   initialFilters: ActivityFilters;
+  categories: ActivityCategory[];
   onApply: (filters: ActivityFilters) => void;
   onClose: () => void;
 }
 
 export default function FiltersDialog({
   initialFilters,
+  categories,
   onApply,
   onClose,
 }: FiltersDialogProps) {
@@ -37,12 +36,12 @@ export default function FiltersDialog({
     };
   }, []);
 
-  function toggleCategory(category: ActivityCategoryName) {
+  function toggleCategory(categorySlug: string) {
     setDraft((current) => ({
       ...current,
-      categories: current.categories.includes(category)
-        ? current.categories.filter((selected) => selected !== category)
-        : [...current.categories, category],
+      categories: current.categories.includes(categorySlug)
+        ? current.categories.filter((selected) => selected !== categorySlug)
+        : [...current.categories, categorySlug],
     }));
   }
 
@@ -53,8 +52,12 @@ export default function FiltersDialog({
   }
 
   function resetFilters() {
-    setDraft(emptyActivityFilters);
-    onApply(emptyActivityFilters);
+    const reset = {
+      ...emptyActivityFilters,
+      location: initialFilters.location,
+    };
+    setDraft(reset);
+    onApply(reset);
   }
 
   return (
@@ -114,11 +117,11 @@ export default function FiltersDialog({
                 onChange={(event) =>
                   setDraft((current) => ({
                     ...current,
-                    destination: event.target.value,
+                    location: event.target.value,
                   }))
                 }
                 placeholder="City or destination"
-                value={draft.destination}
+                value={draft.location}
               />
             </label>
           </section>
@@ -126,14 +129,14 @@ export default function FiltersDialog({
           <fieldset className="filter-section">
             <legend>Activity category</legend>
             <div className="category-options">
-              {activityCategories.map((category) => (
-                <label className="filter-check" key={category}>
+              {categories.map((category) => (
+                <label className="filter-check" key={category.slug}>
                   <input
-                    checked={draft.categories.includes(category)}
-                    onChange={() => toggleCategory(category)}
+                    checked={draft.categories.includes(category.slug)}
+                    onChange={() => toggleCategory(category.slug)}
                     type="checkbox"
                   />
-                  <span>{category}</span>
+                  <span>{category.name}</span>
                 </label>
               ))}
             </div>
@@ -156,6 +159,9 @@ export default function FiltersDialog({
                       setDraft((current) => ({
                         ...current,
                         date: value as ActivityFilters["date"],
+                        startDate:
+                          value === "custom" ? current.startDate : "",
+                        endDate: value === "custom" ? current.endDate : "",
                       }))
                     }
                     type="radio"
@@ -176,6 +182,7 @@ export default function FiltersDialog({
                         startDate: event.target.value,
                       }))
                     }
+                    required={!draft.endDate}
                     type="date"
                     value={draft.startDate}
                   />
@@ -191,6 +198,7 @@ export default function FiltersDialog({
                         endDate: event.target.value,
                       }))
                     }
+                    required={!draft.startDate}
                     type="date"
                     value={draft.endDate}
                   />
@@ -243,72 +251,6 @@ export default function FiltersDialog({
             </label>
           </section>
 
-          <fieldset className="filter-section">
-            <legend>Price per person</legend>
-            <div className="filter-choice-grid">
-              {[
-                ["any", "Any price"],
-                ["free", "Free activities"],
-                ["paid", "Paid activities"],
-                ["custom", "Custom price range"],
-              ].map(([value, label]) => (
-                <label className="filter-radio" key={value}>
-                  <input
-                    checked={draft.priceMode === value}
-                    name="filter-price"
-                    onChange={() =>
-                      setDraft((current) => ({
-                        ...current,
-                        priceMode: value as ActivityFilters["priceMode"],
-                      }))
-                    }
-                    type="radio"
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-            {draft.priceMode === "custom" && (
-              <div className="filter-price-range">
-                <label>
-                  <span>Minimum (₹)</span>
-                  <input
-                    min={0}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        minPrice:
-                          event.target.value === ""
-                            ? null
-                            : Number(event.target.value),
-                      }))
-                    }
-                    placeholder="0"
-                    type="number"
-                    value={draft.minPrice ?? ""}
-                  />
-                </label>
-                <label>
-                  <span>Maximum (₹)</span>
-                  <input
-                    min={draft.minPrice ?? 0}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        maxPrice:
-                          event.target.value === ""
-                            ? null
-                            : Number(event.target.value),
-                      }))
-                    }
-                    placeholder="No limit"
-                    type="number"
-                    value={draft.maxPrice ?? ""}
-                  />
-                </label>
-              </div>
-            )}
-          </fieldset>
         </div>
 
         <footer className="filters-dialog-footer">

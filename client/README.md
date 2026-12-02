@@ -16,4 +16,4 @@ Open [http://localhost:3000](http://localhost:3000) to explore activities. Sign 
 
 The server's `CLIENT_URL` must allow the client origin with credentials enabled for refresh-cookie requests to work.
 
-Explore currently uses mock activity data shaped around the server's `Activity` fields. Demo pricing and popularity values are presentation-only because the current GraphQL schema does not expose them.
+Explore reads search, filters, sorting, and offset pagination from the URL. Its Server Component fetches activities and active categories from GraphQL, and the server applies activity filters before pagination. Prices are not currently exposed by the GraphQL schema, so Explore does not offer price filtering and activity cards display `Price unavailable`.

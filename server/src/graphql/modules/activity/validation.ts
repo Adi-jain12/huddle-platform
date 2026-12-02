@@ -81,13 +81,47 @@ export const updateActivitySchema = z
     }
   });
 
-  export const getActivitiesSchema = z
+export const getActivitiesSchema = z
   .object({
     categoryId: z.string().min(1).nullish(),
+    categorySlugs: z
+      .array(z.string().trim().min(1).max(100))
+      .max(20)
+      .nullish()
+      .superRefine((slugs, ctx) => {
+        if (slugs && new Set(slugs).size !== slugs.length) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Category slugs must be unique.",
+          });
+        }
+      }),
+    location: z.string().trim().min(1).max(150).nullish(),
+    date: z.enum(["today", "weekend"]).nullish(),
+    startDate: z.iso.date().nullish(),
+    endDate: z.iso.date().nullish(),
+    groupSize: z.enum(["small", "medium", "large"]).nullish(),
+    available: z.boolean().nullish(),
+    sort: z
+      .enum(["best-match", "newest", "upcoming", "popular"])
+      .nullish(),
     limit: z.number().int().min(1).max(50).nullish(),
-    offset: z.number().int().min(0).nullish(),
+    offset: z.number().int().min(0).max(2_147_483_647).nullish(),
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    if (
+      data.startDate &&
+      data.endDate &&
+      data.startDate > data.endDate
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["endDate"],
+        message: "End date must be on or after start date.",
+      });
+    }
+  });
 
   export const getMyHostedActivitiesSchema = z
   .object({

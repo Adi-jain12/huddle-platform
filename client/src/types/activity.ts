@@ -1,15 +1,3 @@
-export const activityCategories = [
-  "Outdoor",
-  "Sports",
-  "Food & Drinks",
-  "Movies",
-  "Gaming",
-  "Parties",
-  "Travel",
-  "Other",
-] as const;
-
-export type ActivityCategoryName = (typeof activityCategories)[number];
 export type ActivityStatus = "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED";
 
 export interface ActivityCategory {
@@ -22,7 +10,7 @@ export interface ActivityCategory {
 export interface ActivityHost {
   id: string;
   name: string;
-  email: string;
+  email?: string;
 }
 
 export interface Activity {

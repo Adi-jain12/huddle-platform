@@ -1017,6 +1017,33 @@ a.explore-nav-link:hover {
   gap: 15px;
 }
 
+.activity-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+  color: #78827a;
+  font-size: 11px;
+}
+
+.activity-pagination button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #43664b;
+  font-size: 11px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.activity-pagination button:disabled {
+  color: #a4aca5;
+  cursor: not-allowed;
+}
+
 @media (min-width: 1600px) {
   .activity-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
