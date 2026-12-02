@@ -79,7 +79,7 @@ export default function ActivityCard({
           </span>
           <span className="activity-price">
             <strong>{formatActivityPrice(activity.pricePerPerson)}</strong>
-            {activity.pricePerPerson !== null && <span> / person</span>}
+            {typeof activity.pricePerPerson === "number" && <span> / person</span>}
           </span>
         </div>
       </div>

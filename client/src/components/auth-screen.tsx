@@ -1,11 +1,11 @@
 "use client";
 
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
+import { useLazyQuery, useMutation } from "@apollo/client/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
 import {
   emailSchema,
   loginFormSchema,
@@ -14,9 +14,10 @@ import {
   type LoginFormValues,
   type SignupFormValues,
 } from "@/lib/auth-validation";
+import { CHECK_EMAIL, LOGIN, REGISTER } from "@/lib/graphql/operations/auth";
+import { useAuthContext } from "@/providers/auth-provider";
 
 type AuthStep = "email" | "login" | "signup";
-
 
 function getErrorMessage(error: unknown) {
   if (CombinedGraphQLErrors.is(error)) {
@@ -109,8 +110,24 @@ function PasswordToggle({
 
 export default function AuthScreen() {
   const router = useRouter();
-  const { user, isRestoring, restoreError, login, register, checkEmail } =
-    useAuth();
+  const { user, isRestoring, restoreError, setAuthenticatedUser } =
+    useAuthContext();
+  const [
+    executeCheckEmail,
+    {
+      loading: isCheckingEmail,
+      error: checkEmailError,
+      variables: checkedEmailVariables,
+    },
+  ] = useLazyQuery(CHECK_EMAIL, { fetchPolicy: "no-cache" });
+  const [
+    executeLogin,
+    { loading: isLoggingIn, error: loginError, reset: resetLogin },
+  ] = useMutation(LOGIN, { fetchPolicy: "no-cache" });
+  const [
+    executeRegister,
+    { loading: isRegistering, error: registerError, reset: resetRegister },
+  ] = useMutation(REGISTER, { fetchPolicy: "no-cache" });
   const [step, setStep] = useState<AuthStep>("email");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const emailForm = useForm<EmailFormValues>({
@@ -142,6 +159,8 @@ export default function AuthScreen() {
   }, [isRestoring, router, user]);
 
   function changeStep(nextStep: AuthStep) {
+    resetLogin();
+    resetRegister();
     emailForm.clearErrors("root");
     loginForm.clearErrors("root");
     signupForm.clearErrors("root");
@@ -154,8 +173,13 @@ export default function AuthScreen() {
     const trimmedEmail = values.email.trim();
     emailForm.clearErrors("root");
     try {
-      const exists = await checkEmail(trimmedEmail);
-      setStep(exists ? "login" : "signup");
+      const { data } = await executeCheckEmail({
+        variables: { email: trimmedEmail },
+      });
+      if (!data) {
+        throw new Error("The server returned no email check response.");
+      }
+      setStep(data.checkEmail.exists ? "login" : "signup");
     } catch (requestError) {
       emailForm.setError("root", {
         message: getErrorMessage(requestError),
@@ -166,7 +190,15 @@ export default function AuthScreen() {
   async function submitLogin(values: LoginFormValues) {
     loginForm.clearErrors("root");
     try {
-      await login({ email: trimmedEmail, password: values.password });
+      const { data } = await executeLogin({
+        variables: {
+          input: { email: trimmedEmail, password: values.password },
+        },
+      });
+      if (!data) {
+        throw new Error("The server returned no login response.");
+      }
+      setAuthenticatedUser(data.login.user, data.login.accessToken);
     } catch (requestError) {
       loginForm.setError("root", {
         message: getErrorMessage(requestError),
@@ -177,11 +209,18 @@ export default function AuthScreen() {
   async function submitSignup(values: SignupFormValues) {
     signupForm.clearErrors("root");
     try {
-      await register({
-        name: values.name.trim(),
-        email: trimmedEmail,
-        password: values.password,
+      const { data } = await executeRegister({
+        variables: {
+          input: {
+            name: values.name.trim(),
+            email: trimmedEmail,
+            password: values.password,
+          },
+        },
       });
+      if (!data) {
+        throw new Error("The server returned no registration response.");
+      }
       loginForm.reset();
       loginForm.setError("root", {
         type: "success",
@@ -207,6 +246,21 @@ export default function AuthScreen() {
       : step === "login"
         ? "Sign in and pick up where your next good plan begins."
         : "A few details and you’re ready to find your next great plan.";
+  const formError =
+    emailForm.formState.errors.root?.message ??
+    loginForm.formState.errors.root?.message ??
+    signupForm.formState.errors.root?.message;
+  const requestError =
+    step === "email"
+      ? checkedEmailVariables?.email === trimmedEmail
+        ? checkEmailError
+        : undefined
+      : step === "login"
+        ? loginError
+        : registerError;
+  const requestErrorMessage =
+    formError ?? (requestError ? getErrorMessage(requestError) : undefined);
+  const isSuccessMessage = loginForm.formState.errors.root?.type === "success";
 
   return (
     <main className="auth-backdrop min-h-screen flex items-center justify-center px-5 py-10">
@@ -258,24 +312,16 @@ export default function AuthScreen() {
                   {restoreError}
                 </div>
               )}
-              {(emailForm.formState.errors.root ||
-                loginForm.formState.errors.root ||
-                signupForm.formState.errors.root) && (
+              {requestErrorMessage && (
                 <div
                   className={
-                    loginForm.formState.errors.root?.type === "success"
+                    isSuccessMessage
                       ? "form-message form-message-success"
                       : "form-message form-message-error"
                   }
-                  role={
-                    loginForm.formState.errors.root?.type === "success"
-                      ? "status"
-                      : "alert"
-                  }
+                  role={isSuccessMessage ? "status" : "alert"}
                 >
-                  {emailForm.formState.errors.root?.message ??
-                    loginForm.formState.errors.root?.message ??
-                    signupForm.formState.errors.root?.message}
+                  {requestErrorMessage}
                 </div>
               )}
 
@@ -311,10 +357,14 @@ export default function AuthScreen() {
                   </div>
                   <button
                     className="primary-button"
-                    disabled={!emailForm.formState.isValid || emailForm.formState.isSubmitting}
+                    disabled={
+                      !emailForm.formState.isValid ||
+                      emailForm.formState.isSubmitting ||
+                      isCheckingEmail
+                    }
                     type="submit"
                   >
-                    {emailForm.formState.isSubmitting ? (
+                    {emailForm.formState.isSubmitting || isCheckingEmail ? (
                       <>
                         <Spinner />
                         Checking…
@@ -384,10 +434,14 @@ export default function AuthScreen() {
                   )}
                   <button
                     className="primary-button"
-                    disabled={!loginForm.formState.isValid || loginForm.formState.isSubmitting}
+                    disabled={
+                      !loginForm.formState.isValid ||
+                      loginForm.formState.isSubmitting ||
+                      isLoggingIn
+                    }
                     type="submit"
                   >
-                    {loginForm.formState.isSubmitting ? (
+                    {loginForm.formState.isSubmitting || isLoggingIn ? (
                       <>
                         <Spinner />
                         Signing in…
@@ -476,10 +530,14 @@ export default function AuthScreen() {
                   </div>
                   <button
                     className="primary-button"
-                    disabled={!signupForm.formState.isValid || signupForm.formState.isSubmitting}
+                    disabled={
+                      !signupForm.formState.isValid ||
+                      signupForm.formState.isSubmitting ||
+                      isRegistering
+                    }
                     type="submit"
                   >
-                    {signupForm.formState.isSubmitting ? (
+                    {signupForm.formState.isSubmitting || isRegistering ? (
                       <>
                         <Spinner />
                         Creating account…

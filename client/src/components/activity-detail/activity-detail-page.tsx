@@ -62,7 +62,7 @@ export default function ActivityDetailPage({
                 <span>
                   <strong>
                     {formatActivityPrice(activity.pricePerPerson)}
-                    {activity.pricePerPerson !== null && " / person"}
+                    {typeof activity.pricePerPerson === "number" && " / person"}
                   </strong>
                 </span>
               </div>

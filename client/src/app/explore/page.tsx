@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import ExplorePage from "@/components/explore/explore-page";
-import { getMockActivities } from "@/data/mock-activities";
 
 export const metadata: Metadata = {
   title: "Explore activities | Quest",
@@ -8,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function ExploreRoute() {
-  return <ExplorePage activities={getMockActivities()} />;
+  return <ExplorePage />;
 }

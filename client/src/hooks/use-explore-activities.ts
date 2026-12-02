@@ -119,9 +119,12 @@ function matchesPrice(activity: ExploreActivity, filters: ActivityFilters) {
     return activity.pricePerPerson === null;
   }
   if (filters.priceMode === "paid") {
-    return activity.pricePerPerson !== null;
+    return typeof activity.pricePerPerson === "number";
   }
   if (filters.priceMode === "custom") {
+    if (activity.pricePerPerson === undefined) {
+      return false;
+    }
     const price = activity.pricePerPerson ?? 0;
     return (
       (filters.minPrice === null || price >= filters.minPrice) &&
@@ -193,13 +196,22 @@ export function useExploreActivities(activities: ExploreActivity[]) {
             Date.parse(first.startsAt) - Date.parse(second.startsAt),
         );
       case "price-low":
-        return filtered.sort(
-          (first, second) =>
-            (first.pricePerPerson ?? 0) - (second.pricePerPerson ?? 0),
-        );
+        return filtered.sort((first, second) => {
+          const firstPrice =
+            first.pricePerPerson === undefined
+              ? Infinity
+              : first.pricePerPerson ?? 0;
+          const secondPrice =
+            second.pricePerPerson === undefined
+              ? Infinity
+              : second.pricePerPerson ?? 0;
+          return firstPrice - secondPrice;
+        });
       case "popular":
         return filtered.sort(
-          (first, second) => second.popularityScore - first.popularityScore,
+          (first, second) =>
+            (second.popularityScore ?? second.approvedCount) -
+            (first.popularityScore ?? first.approvedCount),
         );
       default:
         return filtered;

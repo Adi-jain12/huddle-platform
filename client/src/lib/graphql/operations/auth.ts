@@ -1,4 +1,4 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
 export type AuthUser = {
   id: string;
@@ -56,7 +56,10 @@ export type RefreshData = {
   };
 };
 
-export const CHECK_EMAIL = gql`
+export const CHECK_EMAIL: TypedDocumentNode<
+  EmailCheckData,
+  EmailCheckVariables
+> = gql`
   query CheckEmail($email: String!) {
     checkEmail(email: $email) {
       exists
@@ -64,7 +67,7 @@ export const CHECK_EMAIL = gql`
   }
 `;
 
-export const LOGIN = gql`
+export const LOGIN: TypedDocumentNode<LoginData, LoginVariables> = gql`
   mutation Login($input: LoginInput!) {
     login(input: $input) {
       accessToken
@@ -78,7 +81,7 @@ export const LOGIN = gql`
   }
 `;
 
-export const REGISTER = gql`
+export const REGISTER: TypedDocumentNode<RegisterData, RegisterVariables> = gql`
   mutation Register($input: RegisterInput!) {
     register(input: $input) {
       user {
@@ -91,7 +94,10 @@ export const REGISTER = gql`
   }
 `;
 
-export const REFRESH_TOKEN = gql`
+export const REFRESH_TOKEN: TypedDocumentNode<
+  RefreshData,
+  Record<string, never>
+> = gql`
   mutation RefreshToken {
     refreshToken {
       accessToken

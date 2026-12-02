@@ -1,4 +1,4 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
 export type ActivityCategory = {
   id: string;
@@ -43,7 +43,10 @@ export type ActivitiesData = {
   activities: GraphQLActivity[];
 };
 
-export const ACTIVITIES = gql`
+export const ACTIVITIES: TypedDocumentNode<
+  ActivitiesData,
+  ActivitiesVariables
+> = gql`
   query Activities($input: GetActivitiesInput) {
     activities(input: $input) {
       id
@@ -55,7 +58,6 @@ export const ACTIVITIES = gql`
       startsAt
       endsAt
       capacity
-      approvedCount
       status
       category {
         id

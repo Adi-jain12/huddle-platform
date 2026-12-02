@@ -4,18 +4,38 @@ export function availableSpots(activity: ExploreActivity) {
   return Math.max(0, activity.capacity - activity.approvedCount);
 }
 
-export function formatActivityDate(value: string) {
+export function formatActivityDate(
+  value: string | number | Date | null | undefined,
+  fallback = "Date TBD"
+): string {
+  if (value === null || value === undefined || value === "") {
+    return fallback;
+  }
+
+  // Handle numeric strings like "1796466600000" (and 10-digit Unix seconds if needed)
+  let normalized: string | number | Date = value;
+  if (typeof value === "string" && /^\d+$/.test(value.trim())) {
+    const num = Number(value.trim());
+    normalized = value.trim().length === 10 ? num * 1000 : num;
+  } else if (typeof value === "number" && value < 1e12) {
+    normalized = value * 1000;
+  }
+
+  const date = normalized instanceof Date ? normalized : new Date(normalized);
+
+  if (Number.isNaN(date.getTime())) {
+    return fallback;
+  }
+
   return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
     timeZone: "Asia/Kolkata",
-  }).format(new Date(value));
+  }).format(date);
 }
 
-export function formatActivityPrice(price: number | null) {
+export function formatActivityPrice(price: number | null | undefined) {
+  if (price === undefined) return "Price unavailable";
   if (price === null) return "Free";
   return new Intl.NumberFormat("en-IN", {
     style: "currency",

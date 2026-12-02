@@ -14,7 +14,7 @@ export type ActivityStatus = "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED";
 
 export interface ActivityCategory {
   id: string;
-  name: ActivityCategoryName;
+  name: string;
   slug: string;
   isActive: boolean;
 }
@@ -44,7 +44,6 @@ export interface Activity {
 }
 
 export interface ExploreActivity extends Activity {
-  // These are demo listing values; the current GraphQL Activity type has no pricing or popularity fields.
-  pricePerPerson: number | null;
-  popularityScore: number;
+  pricePerPerson?: number | null;
+  popularityScore?: number;
 }
