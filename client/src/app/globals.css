@@ -1664,34 +1664,10 @@ a.explore-nav-link:hover {
   );
 }
 
-.activity-detail-shell {
-  min-height: calc(100vh - 56px);
-}
-
 .activity-detail {
   max-width: 1120px;
   margin: 0 auto;
   padding: 25px 38px 55px;
-}
-
-.detail-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 17px;
-  color: var(--color-secondary-text);
-  font-size: 11px;
-  font-weight: 590;
-  text-decoration: none;
-}
-
-.detail-back-link:hover {
-  color: var(--color-primary-orange);
-}
-
-.detail-back-link svg {
-  width: 17px;
-  height: 17px;
 }
 
 .activity-detail-layout {
@@ -1815,8 +1791,7 @@ a.explore-nav-link:hover {
     padding: 18px;
   }
 
-  .explore-shell,
-  .activity-detail-shell {
+  .explore-shell {
     min-height: calc(100vh - 36px);
   }
 
@@ -1855,8 +1830,7 @@ a.explore-nav-link:hover {
     padding: 10px;
   }
 
-  .explore-shell,
-  .activity-detail-shell {
+  .explore-shell {
     min-height: calc(100dvh - 20px);
     border-radius: 17px;
   }

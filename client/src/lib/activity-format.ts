@@ -1,6 +1,8 @@
 import type { ExploreActivity } from "@/types/activity";
 
-export function availableSpots(activity: ExploreActivity) {
+export function availableSpots(
+  activity: Pick<ExploreActivity, "capacity" | "approvedCount">,
+) {
   return Math.max(0, activity.capacity - activity.approvedCount);
 }
 

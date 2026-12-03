@@ -1,39 +1,45 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import ExploreHeader from "@/components/explore/explore-header";
 import {
   availableSpots,
-  formatActivityDate,
-  formatActivityPrice,
   personInitials,
 } from "@/lib/activity-format";
-import type { ExploreActivity } from "@/types/activity";
+import type { ActivityDetails } from "@/lib/graphql/operations/activities";
+
+function formatDetailDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date TBD";
+
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(date);
+}
 
 export default function ActivityDetailPage({
   activity,
 }: {
-  activity: ExploreActivity;
+  activity: ActivityDetails;
 }) {
   const spots = availableSpots(activity);
 
   return (
-    <div className="explore-backdrop detail-backdrop">
-      <main className="explore-shell activity-detail-shell">
+    <div className="explore-backdrop explore-page-backdrop">
+      <main className="explore-shell explore-page-shell">
         <ExploreHeader />
         <article className="activity-detail">
-          <Link className="detail-back-link" href="/explore">
-            <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.5} />
-            Back to Explore
-          </Link>
-
           <div className="activity-detail-layout">
             <div
               aria-label={activity.title}
               className="activity-detail-image"
               role="img"
-              style={{
-                backgroundImage: `linear-gradient(180deg, transparent 48%, color-mix(in srgb, var(--color-deep-brown) 28%, transparent) 100%), url("${activity.coverImage ?? ""}")`,
-              }}
+              style={
+                activity.coverImage
+                  ? {
+                      backgroundImage: `linear-gradient(180deg, transparent 48%, color-mix(in srgb, var(--color-deep-brown) 28%, transparent) 100%), url("${activity.coverImage}")`,
+                    }
+                  : undefined
+              }
             >
               <span className="activity-category-badge ui-badge">
                 {activity.category.name}
@@ -45,17 +51,16 @@ export default function ActivityDetailPage({
               <h1 className="type-display">{activity.title}</h1>
               <div className="detail-facts">
                 <span>
-                  <strong>{formatActivityDate(activity.startsAt)}</strong>
-                </span>
-                <span>
                   <strong>
-                    {spots === 0 ? "Fully booked" : `${spots} spots left`}
+                    {formatDetailDate(activity.startsAt)}
+                    {activity.endsAt
+                      ? ` – ${formatDetailDate(activity.endsAt)}`
+                      : ""}
                   </strong>
                 </span>
                 <span>
                   <strong>
-                    {formatActivityPrice(activity.pricePerPerson)}
-                    {typeof activity.pricePerPerson === "number" && " / person"}
+                    {spots === 0 ? "Fully booked" : `${spots} spots left`}
                   </strong>
                 </span>
               </div>
