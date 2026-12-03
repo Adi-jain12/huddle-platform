@@ -555,3 +555,110 @@ export async function cancelActivity(
 
   return updatedActivity;
 }
+
+
+export async function requestToJoinActivity(
+  activityId: string,
+  userId: string,
+  db: any
+) {
+  // 1. Find the activity
+  const activity = await db.orm.public.Activity
+    .whereUnique({ id: activityId })
+    .first();
+
+  if (!activity) {
+    throw new GraphQLError("Activity not found.", {
+      extensions: { code: "NOT_FOUND" },
+    });
+  }
+
+  // 2. Only published activities accept join requests
+  if (activity.status !== "PUBLISHED") {
+    throw new GraphQLError(
+      "This activity is not accepting join requests.",
+      { extensions: { code: "BAD_USER_INPUT" } }
+    );
+  }
+
+  // 3. Prevent the host from joining their own activity
+  if (activity.hostId === userId) {
+    throw new GraphQLError(
+      "You cannot join your own activity.",
+      { extensions: { code: "FORBIDDEN" } }
+    );
+  }
+
+  // 4. Check for an existing participation
+  const existingParticipation = await db.orm.public.Participation
+    .where({ activityId, userId })
+    .first();
+
+  if (existingParticipation) {
+    return existingParticipation;
+  }
+
+  // 5. Prevent joining past activities
+  if (activity.startsAt <= new Date()) {
+    throw new GraphQLError(
+      "You cannot join an activity that has already started.",
+      { extensions: { code: "BAD_USER_INPUT" } }
+    );
+  }
+
+  // 6. Count approved participants
+  const { approvedCount } = await db.orm.public.Participation
+    .where({
+      activityId,
+      status: "APPROVED",
+    })
+    .aggregate((aggregate : { count: () => number }) => ({
+      approvedCount: aggregate.count(),
+    }));
+
+  // 7. Check activity capacity
+  if (approvedCount >= activity.capacity) {
+    throw new GraphQLError(
+      "This activity is full.",
+      { extensions: { code: "CONFLICT" } }
+    );
+  }
+
+  // 8. Create participation request
+  try {
+    return await db.orm.public.Participation.create({
+      activityId,
+      userId,
+      status: "PENDING",
+    });
+  } catch (error) {
+    // Another simultaneous request might have created
+    // the participation after our initial duplicate check.
+    const participationAfterConflict =
+      await db.orm.public.Participation
+        .where({ activityId, userId })
+        .first();
+
+    if (participationAfterConflict) {
+      return participationAfterConflict;
+    }
+
+    throw error;
+  }
+}
+
+
+export async function getMyParticipation(
+  activityId: string,
+  userId: string,
+  db: any
+) {
+  const participation = await db.orm.public.Participation
+    .where({
+      activityId,
+      userId,
+    })
+    .first();
+
+  return participation;
+}

@@ -7,6 +7,14 @@ enum ActivityStatus {
   COMPLETED
 }
 
+enum ParticipationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  CANCELLED
+}
+
 type ActivityCategory {
   id: ID!
   name: String!
@@ -89,12 +97,22 @@ input GetMyHostedActivitiesInput {
   offset: Int
 }
 
+type Participation {
+  id: ID!
+  activityId: ID!
+  userId: ID!
+  status: ParticipationStatus!
+  createdAt: String!
+  updatedAt: String!
+}
+
 type Query {
   activity(id: ID!): Activity
   activityCategories: [ActivityCategory!]!
   myHostedActivities: [Activity!]!
   activities(input: GetActivitiesInput): [Activity!]!
   myHostedActivities(input: GetMyHostedActivitiesInput): [Activity!]!
+  myParticipation(activityId: ID!): Participation
 }
 
 type Mutation {
@@ -102,6 +120,7 @@ type Mutation {
   updateActivity(id: ID!, input: UpdateActivityInput!): Activity!
   publishActivity(id: ID!): Activity!
   cancelActivity(id: ID!): Activity!
+  requestToJoinActivity(activityId: ID!): Participation!
 }
 
 `;
