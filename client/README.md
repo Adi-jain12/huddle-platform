@@ -1,6 +1,6 @@
-# Quest client
+# Huddle client
 
-The Quest client is a Next.js app with an Explore experience and email-first authentication backed by the existing GraphQL API.
+The Huddle client is a Next.js app with an Explore experience and email-first authentication backed by the existing GraphQL API.
 
 ## Getting started
 

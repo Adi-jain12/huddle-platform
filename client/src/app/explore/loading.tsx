@@ -10,7 +10,7 @@ export default function ExploreLoading() {
             <span aria-hidden="true" className="empty-activities-icon">
               ✳
             </span>
-            <h2>Loading activities</h2>
+            <h2 className="type-display">Loading activities</h2>
             <p>Finding activities for you…</p>
           </div>
         </section>

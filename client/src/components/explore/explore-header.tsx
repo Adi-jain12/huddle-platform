@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ProfileMenu from "@/components/explore/profile-menu";
 
-function QuestMark() {
+function HuddleMark() {
   return (
     <span aria-hidden="true" className="explore-logo-mark">
       <svg fill="none" viewBox="0 0 32 32">
@@ -25,9 +25,9 @@ function QuestMark() {
 export default function ExploreHeader() {
   return (
     <header className="explore-header">
-      <Link aria-label="Quest home" className="explore-brand" href="/explore">
-        <QuestMark />
-        <span>quest</span>
+      <Link aria-label="Huddle home" className="explore-brand" href="/explore">
+        <HuddleMark />
+        <span>huddle</span>
       </Link>
 
       <nav aria-label="Main navigation" className="explore-nav">

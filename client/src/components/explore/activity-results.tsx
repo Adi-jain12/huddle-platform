@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import ActivityCard from "@/components/explore/activity-card";
 import FiltersDialog from "@/components/explore/filters-dialog";
 import type {
@@ -46,7 +47,7 @@ export default function ActivityResults({
       <div className="results-toolbar">
         <div className="results-leading">
           <div>
-            <h1 id="results-heading">
+            <h1 className="type-heading" id="results-heading">
               {activities.length}{" "}
               {activities.length === 1 ? "activity" : "activities"}
               <span> on this page</span>
@@ -58,18 +59,11 @@ export default function ActivityResults({
           </div>
           <button
             aria-haspopup="dialog"
-            className="filters-trigger"
+            className="filters-trigger ui-button ui-button-secondary"
             onClick={() => setFiltersOpen(true)}
             type="button"
           >
-            <svg aria-hidden="true" fill="none" viewBox="0 0 18 18">
-              <path
-                d="M3 5h12M5.5 9h7M7.5 13h3"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.5"
-              />
-            </svg>
+            <SlidersHorizontal aria-hidden="true" size={18} strokeWidth={1.5} />
             Filters
             {activeFilterCount > 0 && (
               <span aria-label={`${activeFilterCount} active filters`} className="filter-count">
@@ -82,6 +76,7 @@ export default function ActivityResults({
         <label className="sort-control">
           <span>Sort by</span>
           <select
+            className="ui-select"
             aria-label="Sort activities"
             onChange={(event) => onSortChange(event.target.value as SortOption)}
             value={sort}
@@ -105,9 +100,13 @@ export default function ActivityResults({
           <span aria-hidden="true" className="empty-activities-icon">
             ✳
           </span>
-          <h2>No activities found</h2>
+          <h2 className="type-display">No activities found</h2>
           <p>Try changing your search or clearing the filters.</p>
-          <button className="empty-reset-button" onClick={onReset} type="button">
+          <button
+            className="empty-reset-button ui-button ui-button-secondary"
+            onClick={onReset}
+            type="button"
+          >
             Clear search and filters
           </button>
         </div>
@@ -116,6 +115,7 @@ export default function ActivityResults({
       {(activities.length > 0 || offset > 0) && (
         <nav aria-label="Activity pages" className="activity-pagination">
           <button
+            className="ui-button ui-button-secondary"
             disabled={offset === 0}
             onClick={() => onOffsetChange(Math.max(0, offset - limit))}
             type="button"
@@ -128,6 +128,7 @@ export default function ActivityResults({
               : "No results on this page"}
           </span>
           <button
+            className="ui-button ui-button-secondary"
             disabled={
               activities.length < limit ||
               offset > MAX_EXPLORE_OFFSET - limit

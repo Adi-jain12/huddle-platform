@@ -12,6 +12,7 @@
     "@apollo/client": "^4.3.8",
     "@hookform/resolvers": "^7.0.10",
     "graphql": "^17.1.0",
+    "lucide-react": "^1.87.0",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",

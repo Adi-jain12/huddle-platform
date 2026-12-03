@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import { ArrowRight, Check, Eye, EyeOff } from "lucide-react";
 import {
   emailSchema,
   loginFormSchema,
@@ -37,7 +38,7 @@ function getErrorMessage(error: unknown) {
 
   if (error instanceof Error) {
     if (error.message === "Failed to fetch") {
-      return "We couldn't reach Quest. Check your connection and try again.";
+      return "We couldn't reach Huddle. Check your connection and try again.";
     }
     return error.message;
   }
@@ -85,24 +86,9 @@ function PasswordToggle({
       type="button"
     >
       {visible ? (
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.2A10.7 10.7 0 0 1 12 5c5.1 0 8.5 4.7 9.5 6.4a1.1 1.1 0 0 1 0 1.2 16.3 16.3 0 0 1-3.1 3.6M6.2 6.3a16.2 16.2 0 0 0-3.7 5.1 1.1 1.1 0 0 0 0 1.2C3.5 14.3 6.9 19 12 19c.9 0 1.7-.1 2.5-.4"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.7"
-          />
-        </svg>
+        <EyeOff aria-hidden="true" size={24} strokeWidth={1.7} />
       ) : (
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-          />
-          <circle cx="12" cy="12" r="2.7" stroke="currentColor" strokeWidth="1.7" />
-        </svg>
+        <Eye aria-hidden="true" size={24} strokeWidth={1.7} />
       )}
     </button>
   );
@@ -266,9 +252,9 @@ export default function AuthScreen() {
     <main className="auth-backdrop min-h-screen flex items-center justify-center px-5 py-10">
       <div className="auth-image-shade" aria-hidden="true" />
       <div className="auth-content">
-        <header className="auth-brand" aria-label="Quest">
+        <header className="auth-brand" aria-label="Huddle">
           <BrandMark />
-          <span>quest</span>
+          <span>huddle</span>
         </header>
 
         <section aria-labelledby="auth-heading" className="auth-card">
@@ -280,18 +266,12 @@ export default function AuthScreen() {
           ) : user ? (
             <div className="success-panel" key="signed-in">
               <div aria-hidden="true" className="success-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="m5 12.5 4.2 4.2L19 7"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                  />
-                </svg>
+                <Check size={25} strokeWidth={2} />
               </div>
               <p className="eyebrow">YOU’RE IN</p>
-              <h1 id="auth-heading">Welcome, {user.name.split(" ")[0]}.</h1>
+              <h1 className="type-display" id="auth-heading">
+                Welcome, {user.name.split(" ")[0]}.
+              </h1>
               <p className="auth-description">
                 You’re signed in as <span className="user-email">{user.email}</span>.
                 Good things are better together.
@@ -301,9 +281,11 @@ export default function AuthScreen() {
             <div className="auth-panel" key={step}>
               <div className="card-intro">
                 <p className="eyebrow">
-                  {step === "email" ? "A BETTER WAY TO MAKE PLANS" : "WELCOME TO QUEST"}
+                  {step === "email" ? "A BETTER WAY TO MAKE PLANS" : "WELCOME TO HUDDLE"}
                 </p>
-                <h1 id="auth-heading">{heading}</h1>
+                <h1 className="type-display" id="auth-heading">
+                  {heading}
+                </h1>
                 <p className="auth-description">{description}</p>
               </div>
 
@@ -339,7 +321,7 @@ export default function AuthScreen() {
                       {...emailForm.register("email")}
                       autoComplete="email"
                       autoFocus
-                      className="auth-input"
+                      className="auth-input ui-input"
                       id="email"
                       inputMode="email"
                       placeholder="you@example.com"
@@ -356,7 +338,7 @@ export default function AuthScreen() {
                     )}
                   </div>
                   <button
-                    className="primary-button"
+                    className="primary-button ui-button ui-button-primary"
                     disabled={
                       !emailForm.formState.isValid ||
                       emailForm.formState.isSubmitting ||
@@ -372,15 +354,7 @@ export default function AuthScreen() {
                     ) : (
                       <>
                         Continue
-                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                          <path
-                            d="M4 10h12m-5-5 5 5-5 5"
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="1.7"
-                          />
-                        </svg>
+                        <ArrowRight aria-hidden="true" size={20} strokeWidth={1.7} />
                       </>
                     )}
                   </button>
@@ -415,7 +389,7 @@ export default function AuthScreen() {
                         {...loginForm.register("password")}
                         autoComplete="current-password"
                         autoFocus
-                        className="auth-input"
+                        className="auth-input ui-input"
                         id="login-password"
                         placeholder="Enter your password"
                         type={passwordVisible ? "text" : "password"}
@@ -433,7 +407,7 @@ export default function AuthScreen() {
                     </p>
                   )}
                   <button
-                    className="primary-button"
+                    className="primary-button ui-button ui-button-primary"
                     disabled={
                       !loginForm.formState.isValid ||
                       loginForm.formState.isSubmitting ||
@@ -451,7 +425,7 @@ export default function AuthScreen() {
                     )}
                   </button>
                   <p className="auth-footnote">
-                    New to Quest?{" "}
+                    New to Huddle?{" "}
                     <button
                       className="inline-link"
                       onClick={() => changeStep("email")}
@@ -490,7 +464,7 @@ export default function AuthScreen() {
                       {...signupForm.register("name")}
                       autoComplete="name"
                       autoFocus
-                      className="auth-input"
+                      className="auth-input ui-input"
                       id="name"
                       maxLength={80}
                       placeholder="What should we call you?"
@@ -511,7 +485,7 @@ export default function AuthScreen() {
                       <input
                         {...signupForm.register("password")}
                         autoComplete="new-password"
-                        className="auth-input"
+                        className="auth-input ui-input"
                         id="signup-password"
                         placeholder="At least 8 characters"
                         type={passwordVisible ? "text" : "password"}
@@ -529,7 +503,7 @@ export default function AuthScreen() {
                     )}
                   </div>
                   <button
-                    className="primary-button"
+                    className="primary-button ui-button ui-button-primary"
                     disabled={
                       !signupForm.formState.isValid ||
                       signupForm.formState.isSubmitting ||

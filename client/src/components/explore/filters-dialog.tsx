@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { MapPin, X } from "lucide-react";
 import type { ActivityCategory } from "@/types/activity";
 import {
   emptyActivityFilters,
@@ -64,7 +65,7 @@ export default function FiltersDialog({
     <dialog
       aria-describedby="filters-description"
       aria-labelledby="filters-title"
-      className="filters-dialog"
+      className="filters-dialog ui-modal"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -78,7 +79,7 @@ export default function FiltersDialog({
         <header className="filters-dialog-header">
           <div>
             <p className="filters-eyebrow">MAKE IT YOUR KIND OF PLAN</p>
-            <h2 id="filters-title">Filters</h2>
+            <h2 className="type-display" id="filters-title">Filters</h2>
             <p id="filters-description">
               Find a plan that feels just right.
             </p>
@@ -89,14 +90,7 @@ export default function FiltersDialog({
             onClick={onClose}
             type="button"
           >
-            <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
-              <path
-                d="m5 5 10 10M15 5 5 15"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeWidth="1.7"
-              />
-            </svg>
+            <X aria-hidden="true" size={20} strokeWidth={1.7} />
           </button>
         </header>
 
@@ -105,15 +99,9 @@ export default function FiltersDialog({
             <h3>Location</h3>
             <label className="filter-location-field">
               <span className="sr-only">City or destination</span>
-              <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
-                <path
-                  d="M16.2 8.2c0 4.1-6.2 9-6.2 9s-6.2-4.9-6.2-9a6.2 6.2 0 1 1 12.4 0Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-                <circle cx="10" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
+              <MapPin aria-hidden="true" size={20} strokeWidth={1.5} />
               <input
+                className="ui-input"
                 onChange={(event) =>
                   setDraft((current) => ({
                     ...current,
@@ -175,6 +163,7 @@ export default function FiltersDialog({
                 <label>
                   <span>From</span>
                   <input
+                    className="ui-input"
                     aria-label="Start date"
                     onChange={(event) =>
                       setDraft((current) => ({
@@ -190,6 +179,7 @@ export default function FiltersDialog({
                 <label>
                   <span>To</span>
                   <input
+                    className="ui-input"
                     aria-label="End date"
                     min={draft.startDate || undefined}
                     onChange={(event) =>
@@ -255,13 +245,13 @@ export default function FiltersDialog({
 
         <footer className="filters-dialog-footer">
           <button
-            className="filters-reset"
+            className="filters-reset ui-button ui-button-secondary"
             onClick={resetFilters}
             type="button"
           >
             Reset
           </button>
-          <button className="filters-apply" type="submit">
+          <button className="filters-apply ui-button ui-button-primary" type="submit">
             Apply filters
           </button>
         </footer>

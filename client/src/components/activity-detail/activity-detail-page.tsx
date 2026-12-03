@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import ExploreHeader from "@/components/explore/explore-header";
 import {
   availableSpots,
@@ -21,15 +22,7 @@ export default function ActivityDetailPage({
         <ExploreHeader />
         <article className="activity-detail">
           <Link className="detail-back-link" href="/explore">
-            <svg aria-hidden="true" fill="none" viewBox="0 0 18 18">
-              <path
-                d="M14.5 9h-11m0 0 4.5-4.5M3.5 9 8 13.5"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-              />
-            </svg>
+            <ArrowLeft aria-hidden="true" size={18} strokeWidth={1.5} />
             Back to Explore
           </Link>
 
@@ -39,17 +32,17 @@ export default function ActivityDetailPage({
               className="activity-detail-image"
               role="img"
               style={{
-                backgroundImage: `linear-gradient(180deg, rgb(20 30 25 / 0%) 48%, rgb(20 30 25 / 28%) 100%), url("${activity.coverImage ?? ""}")`,
+                backgroundImage: `linear-gradient(180deg, transparent 48%, color-mix(in srgb, var(--color-deep-brown) 28%, transparent) 100%), url("${activity.coverImage ?? ""}")`,
               }}
             >
-              <span className="activity-category-badge">
+              <span className="activity-category-badge ui-badge">
                 {activity.category.name}
               </span>
             </div>
 
             <div className="activity-detail-copy">
               <p className="detail-eyebrow">{activity.locationName}</p>
-              <h1>{activity.title}</h1>
+              <h1 className="type-display">{activity.title}</h1>
               <div className="detail-facts">
                 <span>
                   <strong>{formatActivityDate(activity.startsAt)}</strong>

@@ -14,7 +14,7 @@ import {
 import { fetchGraphQL } from "@/lib/graphql/server-fetch";
 
 export const metadata: Metadata = {
-  title: "Explore activities | Quest",
+  title: "Explore activities | Huddle",
   description: "Find activities and meet people around you.",
 };
 

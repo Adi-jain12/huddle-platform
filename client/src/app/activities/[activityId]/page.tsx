@@ -4,7 +4,7 @@ import ActivityDetailPage from "@/components/activity-detail/activity-detail-pag
 import { getMockActivities } from "@/data/mock-activities";
 
 export const metadata: Metadata = {
-  title: "Activity details | Quest",
+  title: "Activity details | Huddle",
 };
 
 export default async function ActivityRoute({
