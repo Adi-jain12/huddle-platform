@@ -72,6 +72,14 @@ input UpdateActivityInput {
 
 input GetActivitiesInput {
   categoryId: ID
+  categorySlugs: [String!]
+  location: String
+  date: String
+  startDate: String
+  endDate: String
+  groupSize: String
+  available: Boolean
+  sort: String
   limit: Int
   offset: Int
 }
@@ -82,7 +90,6 @@ input GetMyHostedActivitiesInput {
 }
 
 type Query {
-  activities: [Activity!]!
   activity(id: ID!): Activity
   activityCategories: [ActivityCategory!]!
   myHostedActivities: [Activity!]!

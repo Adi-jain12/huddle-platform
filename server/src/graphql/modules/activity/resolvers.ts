@@ -135,17 +135,55 @@ export const activityResolvers = {
   },
 
    Activity: {
-    host: async (parent : { hostId: string }, _args : unknown, context: GraphQLContext) => {
+
+    approvedCount: async (
+    parent: { id: string; approvedCount?: number },
+    _args: unknown,
+    context: GraphQLContext
+  ) => {
+    if (parent.approvedCount !== undefined) {
+      return parent.approvedCount;
+    }
+
+    const { approvedCount } = await context.db.orm.public.Participation
+      .where({
+        activityId: parent.id,
+        status: "APPROVED",
+      })
+      .aggregate((aggregate) => ({
+        approvedCount: aggregate.count(),
+      }));
+
+    return approvedCount;
+  },
+
+    host: async (
+      parent: { hostId: string; host?: unknown },
+      _args: unknown,
+      context: GraphQLContext,
+    ) => {
+      if (parent.host) {
+        return parent.host;
+      }
+
       return context.db.orm.public.User
         .whereUnique({ id: parent.hostId })
         .first();
     },
 
-    category: async (parent : { categoryId: string }, _args: unknown, context: GraphQLContext) => {
-    return context.db.orm.public.ActivityCategory
-      .whereUnique({ id: parent.categoryId })
-      .first();
-  },
+    category: async (
+      parent: { categoryId: string; category?: unknown },
+      _args: unknown,
+      context: GraphQLContext,
+    ) => {
+      if (parent.category) {
+        return parent.category;
+      }
+
+      return context.db.orm.public.ActivityCategory
+        .whereUnique({ id: parent.categoryId })
+        .first();
+    },
   },
   
 
