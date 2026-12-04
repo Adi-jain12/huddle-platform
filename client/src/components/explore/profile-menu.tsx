@@ -45,6 +45,16 @@ export default function ProfileMenu() {
             <span className="profile-role">{user.role.toLowerCase()}</span>
             <Link
               className="profile-menu-link"
+              href="/profile"
+              onClick={(event) => {
+                const menu = event.currentTarget.closest("details");
+                if (menu) menu.open = false;
+              }}
+            >
+              My Profile
+            </Link>
+            <Link
+              className="profile-menu-link"
               href="/my-activities"
               onClick={(event) => {
                 const menu = event.currentTarget.closest("details");

@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 import type { GraphQLContext } from "../../context.js";
-import { checkEmailExists, loginUser, refreshAccessToken, registerUser } from './service.js';
+import { checkEmailExists, getMyProfile, loginUser, refreshAccessToken, registerUser } from './service.js';
 import { requireAuth, requireRole } from '../../utils.js';
 
 export const userResolvers = {
@@ -14,8 +14,17 @@ export const userResolvers = {
       return checkEmailExists(args.email, db);
     },
 
-    me: (_parent: unknown, _args: unknown, context: GraphQLContext) => {
-      return requireAuth(context);
+    me: async (_parent: unknown, _args: unknown, context: GraphQLContext) => {
+      const { id } = requireAuth(context);
+      const profile = await getMyProfile(id, context.db);
+
+      if (!profile) {
+        throw new GraphQLError("User account not found.", {
+          extensions: { code: "UNAUTHENTICATED" },
+        });
+      }
+
+      return profile;
     },
        
    users: async (

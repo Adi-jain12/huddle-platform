@@ -9,7 +9,8 @@ export default async function LoginPage({
   const redirectTo =
     typeof returnTo === "string" &&
     (/^\/activities\/[^/\\?#]+$/.test(returnTo) ||
-      returnTo === "/my-activities")
+      returnTo === "/my-activities" ||
+      returnTo === "/profile")
       ? returnTo
       : "/explore";
 

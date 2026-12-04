@@ -1,4 +1,5 @@
 import { GraphQLError } from 'graphql';
+import type { GraphQLContext } from "../../context.js";
 import { loginSchema, registerSchema } from './validation';
 import bcrypt from 'bcryptjs';
 import jwt from "jsonwebtoken";
@@ -29,6 +30,16 @@ export const checkEmailExists = async (email: string, db: any) => {
   return {
     exists: Boolean(user),
   };
+};
+
+export const getMyProfile = async (
+  userId: string,
+  db: GraphQLContext["db"],
+) => {
+  return db.orm.public.User
+    .whereUnique({ id: userId })
+    .select("id", "name", "email", "role", "profileImage", "bio")
+    .first();
 };
 
 

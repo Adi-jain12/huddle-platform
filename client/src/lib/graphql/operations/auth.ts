@@ -7,6 +7,15 @@ export type AuthUser = {
   role: "USER" | "HOST" | "ADMIN";
 };
 
+export type MyProfile = AuthUser & {
+  profileImage: string | null;
+  bio: string | null;
+};
+
+export type MyProfileData = {
+  me: MyProfile;
+};
+
 export type EmailCheckData = {
   checkEmail: {
     exists: boolean;
@@ -55,6 +64,22 @@ export type RefreshData = {
     user: AuthUser;
   };
 };
+
+export const ME: TypedDocumentNode<
+  MyProfileData,
+  Record<string, never>
+> = gql`
+  query Me {
+    me {
+      id
+      name
+      email
+      role
+      profileImage
+      bio
+    }
+  }
+`;
 
 export const CHECK_EMAIL: TypedDocumentNode<
   EmailCheckData,

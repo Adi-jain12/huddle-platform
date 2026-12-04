@@ -24,6 +24,15 @@ export const userTypeDefs = `#graphql
     role: UserRole!
   }
 
+  type MyProfile {
+    id: ID!
+    name: String!
+    email: String!
+    role: UserRole!
+    profileImage: String
+    bio: String
+  }
+
   type RegisterPayload {
     user: RegisteredUser!
   }
@@ -50,7 +59,7 @@ export const userTypeDefs = `#graphql
   type Query {
     users: [User!]!
     checkEmail(email: String!): EmailCheckResponse!
-    me: RegisteredUser!
+    me: MyProfile!
   }
 
   type Mutation {
