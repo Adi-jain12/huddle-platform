@@ -1,14 +1,17 @@
 import type { ExploreActivity } from "@/types/activity";
 
+type ActivityDateFormat = "dateTime" | "date" | "time" | "compactTime";
+
 export function availableSpots(
   activity: Pick<ExploreActivity, "capacity" | "approvedCount">,
 ) {
   return Math.max(0, activity.capacity - activity.approvedCount);
 }
 
-export function formatActivityDate(
+function formatActivityTimestamp(
   value: string | number | Date | null | undefined,
-  fallback = "Date TBD"
+  format: ActivityDateFormat,
+  fallback: string,
 ): string {
   if (value === null || value === undefined || value === "") {
     return fallback;
@@ -29,11 +32,48 @@ export function formatActivityDate(
     return fallback;
   }
 
+  const formatOptions: Intl.DateTimeFormatOptions =
+    format === "dateTime"
+      ? { dateStyle: "medium", timeStyle: "short" }
+      : format === "date"
+        ? { dateStyle: "medium" }
+        : {
+            hour: format === "compactTime" ? "numeric" : "2-digit",
+            minute: "2-digit",
+          };
+
   return new Intl.DateTimeFormat("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
+    ...formatOptions,
     timeZone: "Asia/Kolkata",
   }).format(date);
+}
+
+export function formatActivityDate(
+  value: string | number | Date | null | undefined,
+  fallback = "Date TBD",
+): string {
+  return formatActivityTimestamp(value, "time", fallback);
+}
+
+export function formatActivityDateTime(
+  value: string | number | Date | null | undefined,
+  fallback = "Date TBD",
+): string {
+  return formatActivityTimestamp(value, "dateTime", fallback);
+}
+
+export function formatActivityDateOnly(
+  value: string | number | Date | null | undefined,
+  fallback = "Date TBD",
+): string {
+  return formatActivityTimestamp(value, "date", fallback);
+}
+
+export function formatActivityTime(
+  value: string | number | Date | null | undefined,
+  fallback = "Date TBD",
+): string {
+  return formatActivityTimestamp(value, "compactTime", fallback);
 }
 
 export function formatActivityPrice(price: number | null | undefined) {

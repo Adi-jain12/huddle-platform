@@ -94,7 +94,7 @@ function PasswordToggle({
   );
 }
 
-export default function AuthScreen() {
+export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
   const router = useRouter();
   const { user, isRestoring, restoreError, setAuthenticatedUser } =
     useAuthContext();
@@ -140,9 +140,9 @@ export default function AuthScreen() {
 
   useEffect(() => {
     if (user && !isRestoring) {
-      router.replace("/explore");
+      router.replace(redirectTo);
     }
-  }, [isRestoring, router, user]);
+  }, [isRestoring, redirectTo, router, user]);
 
   function changeStep(nextStep: AuthStep) {
     resetLogin();

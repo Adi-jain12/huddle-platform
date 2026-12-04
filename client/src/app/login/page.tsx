@@ -1,6 +1,16 @@
 import AuthScreen from "@/components/auth-screen";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string | string[] }>;
+}) {
+  const { returnTo } = await searchParams;
+  const redirectTo =
+    typeof returnTo === "string" && /^\/activities\/[^/\\?#]+$/.test(returnTo)
+      ? returnTo
+      : "/explore";
+
   if (!process.env.NEXT_PUBLIC_GRAPHQL_URL) {
     return (
       <main className="api-config-error" role="alert">
@@ -13,5 +23,5 @@ export default function LoginPage() {
     );
   }
 
-  return <AuthScreen />;
+  return <AuthScreen redirectTo={redirectTo} />;
 }

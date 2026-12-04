@@ -174,6 +174,15 @@ export const activityResolvers = {
 
    Activity: {
 
+     startsAt: (parent: { startsAt: Date }) => parent.startsAt.toISOString(),
+
+     endsAt: (parent: { endsAt: Date | null }) =>
+       parent.endsAt?.toISOString() ?? null,
+
+     createdAt: (parent: { createdAt: Date }) => parent.createdAt.toISOString(),
+
+     updatedAt: (parent: { updatedAt: Date }) => parent.updatedAt.toISOString(),
+
     approvedCount: async (
     parent: { id: string; approvedCount?: number },
     _args: unknown,

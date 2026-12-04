@@ -88,6 +88,18 @@
     color: var(--color-deep-brown);
   }
 
+  .activity-join-action {
+    margin-top: 20px;
+  }
+
+  .activity-join-action > .ui-button {
+    min-width: 190px;
+  }
+
+  .activity-join-feedback {
+    margin: 12px 0 0;
+  }
+
   .ui-input,
   .ui-select {
     width: 100%;

@@ -141,21 +141,23 @@ export async function getActivities(
   }
 
   if (input.date) {
-    const { start, end } = getPresetDateRange(input.date, now);
+    const { start, endExclusive } = getPresetDateRange(input.date, now);
     query = query
       .where((activity: any) => activity.startsAt.gte(start))
-      .where((activity: any) => activity.startsAt.lte(end));
+      .where((activity: any) => activity.startsAt.lt(endExclusive));
   }
 
-  if (input.startDate) {
+  const startDate = input.startDate;
+  if (startDate) {
     query = query.where((activity: any) =>
-      activity.startsAt.gte(new Date(`${input.startDate}T00:00:00.000+05:30`)),
+      activity.startsAt.gte(getIndiaDayStart(startDate)),
     );
   }
 
-  if (input.endDate) {
+  const endDate = input.endDate;
+  if (endDate) {
     query = query.where((activity: any) =>
-      activity.startsAt.lte(new Date(`${input.endDate}T23:59:59.999+05:30`)),
+      activity.startsAt.lt(getIndiaDayStart(addCalendarDays(endDate, 1))),
     );
   }
 
@@ -255,9 +257,19 @@ function getPresetDateRange(
   }
 
   return {
-    start: new Date(`${startKey}T00:00:00.000+05:30`),
-    end: new Date(`${endKey}T23:59:59.999+05:30`),
+    start: getIndiaDayStart(startKey),
+    endExclusive: getIndiaDayStart(addCalendarDays(endKey, 1)),
   };
+}
+
+function getIndiaDayStart(dateKey: string) {
+  return new Date(`${dateKey}T00:00:00.000+05:30`);
+}
+
+function addCalendarDays(dateKey: string, days: number) {
+  const date = new Date(`${dateKey}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }
 
 export async function getMyHostedActivities(
