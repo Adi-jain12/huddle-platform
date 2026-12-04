@@ -10,10 +10,26 @@ export type AuthUser = {
 export type MyProfile = AuthUser & {
   profileImage: string | null;
   bio: string | null;
+  location: string | null;
 };
 
 export type MyProfileData = {
   me: MyProfile;
+};
+
+export type UpdateMyProfileInput = {
+  name: string;
+  bio: string | null;
+  profileImage: string | null;
+  location: string | null;
+};
+
+export type UpdateMyProfileData = {
+  updateMyProfile: MyProfile;
+};
+
+export type UpdateMyProfileVariables = {
+  input: UpdateMyProfileInput;
 };
 
 export type EmailCheckData = {
@@ -77,6 +93,24 @@ export const ME: TypedDocumentNode<
       role
       profileImage
       bio
+      location
+    }
+  }
+`;
+
+export const UPDATE_MY_PROFILE: TypedDocumentNode<
+  UpdateMyProfileData,
+  UpdateMyProfileVariables
+> = gql`
+  mutation UpdateMyProfile($input: UpdateMyProfileInput!) {
+    updateMyProfile(input: $input) {
+      id
+      name
+      email
+      role
+      profileImage
+      bio
+      location
     }
   }
 `;

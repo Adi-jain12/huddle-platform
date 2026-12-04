@@ -22,6 +22,7 @@ type AuthContextValue = {
   isRestoring: boolean;
   restoreError: string | null;
   setAuthenticatedUser: (user: AuthUser, accessToken: string) => void;
+  updateAuthenticatedUserName: (name: string) => void;
   clearAuthentication: () => void;
 };
 
@@ -52,6 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenManager.clearAccessToken();
     setUser(null);
     setStatus("unauthenticated");
+  }, []);
+
+  const updateAuthenticatedUserName = useCallback((name: string) => {
+    setUser((currentUser) =>
+      currentUser ? { ...currentUser, name } : currentUser,
+    );
   }, []);
 
   useEffect(() => {
@@ -106,9 +113,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isRestoring: status === "loading",
       restoreError,
       setAuthenticatedUser,
+      updateAuthenticatedUserName,
       clearAuthentication,
     }),
-    [clearAuthentication, restoreError, setAuthenticatedUser, status, user],
+    [
+      clearAuthentication,
+      restoreError,
+      setAuthenticatedUser,
+      status,
+      updateAuthenticatedUserName,
+      user,
+    ],
   );
 
   return (

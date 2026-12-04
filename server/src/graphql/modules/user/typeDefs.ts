@@ -31,6 +31,14 @@ export const userTypeDefs = `#graphql
     role: UserRole!
     profileImage: String
     bio: String
+    location: String
+  }
+
+  input UpdateMyProfileInput {
+    name: String!
+    bio: String
+    profileImage: String
+    location: String
   }
 
   type RegisterPayload {
@@ -66,5 +74,6 @@ export const userTypeDefs = `#graphql
     register(input: RegisterInput!): RegisterPayload!
     login(input: LoginInput!): LoginPayload!
     refreshToken: RefreshPayload!
+    updateMyProfile(input: UpdateMyProfileInput!): MyProfile!
   }
 `;

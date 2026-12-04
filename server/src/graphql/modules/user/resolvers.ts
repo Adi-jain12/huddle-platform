@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 import type { GraphQLContext } from "../../context.js";
-import { checkEmailExists, getMyProfile, loginUser, refreshAccessToken, registerUser } from './service.js';
+import { checkEmailExists, getMyProfile, loginUser, refreshAccessToken, registerUser, updateMyProfile } from './service.js';
 import { requireAuth, requireRole } from '../../utils.js';
 
 export const userResolvers = {
@@ -127,19 +127,21 @@ export const userResolvers = {
       };
     },
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    updateMyProfile: async (
+      _parent: unknown,
+      args: {
+        input: {
+          name: string;
+          bio?: string | null;
+          profileImage?: string | null;
+          location?: string | null;
+        };
+      },
+      context: GraphQLContext,
+    ) => {
+      const { id } = requireAuth(context);
+      return updateMyProfile(id, args.input, context.db);
+    },
 
   },
 

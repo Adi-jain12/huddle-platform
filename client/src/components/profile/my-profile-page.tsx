@@ -5,6 +5,7 @@ import { useQuery } from "@apollo/client/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import Link from "next/link";
 import ExploreHeader from "@/components/explore/explore-header";
 import { ME, type MyProfile } from "@/lib/graphql/operations/auth";
 import { useAuthContext } from "@/providers/auth-provider";
@@ -65,10 +66,11 @@ function ProfileError({ onRetry }: { onRetry: () => void }) {
 function ProfileDetails({ profile }: { profile: MyProfile }) {
   const profileImage = profile.profileImage?.trim() || null;
   const bio = profile.bio?.trim() || null;
+  const location = profile.location?.trim() || null;
 
   return (
-    <>
-      <section aria-label="Profile information" className="my-profile-card ui-card">
+    <section aria-label="Profile information" className="my-profile-card ui-card">
+      <div className="my-profile-card-header">
         <div aria-label={`${profile.name}'s profile picture`} className="my-profile-avatar" role="img">
           {profileImage ? (
             <Image
@@ -88,18 +90,33 @@ function ProfileDetails({ profile }: { profile: MyProfile }) {
           <p className="my-profile-email">{profile.email}</p>
           <span className="my-profile-role">{roleLabels[profile.role]}</span>
         </div>
-      </section>
+        <Link className="ui-button ui-button-secondary my-profile-edit" href="/profile/edit">
+          Edit Profile
+        </Link>
+      </div>
 
-      <section
-        aria-labelledby="my-profile-about-heading"
-        className="my-profile-about ui-card"
-      >
-        <h2 className="type-heading" id="my-profile-about-heading">
-          About Me
-        </h2>
-        <p>{bio ?? "No bio added yet."}</p>
-      </section>
-    </>
+      <div className="my-profile-details">
+        <section
+          aria-labelledby="my-profile-location-heading"
+          className="my-profile-detail"
+        >
+          <h2 className="type-heading" id="my-profile-location-heading">
+            Location
+          </h2>
+          <p>{location ?? "Location not added yet."}</p>
+        </section>
+
+        <section
+          aria-labelledby="my-profile-about-heading"
+          className="my-profile-detail"
+        >
+          <h2 className="type-heading" id="my-profile-about-heading">
+            About Me
+          </h2>
+          <p>{bio ?? "No bio added yet."}</p>
+        </section>
+      </div>
+    </section>
   );
 }
 
