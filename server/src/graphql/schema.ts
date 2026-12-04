@@ -17,4 +17,7 @@ export const resolvers = {
   Activity: {
     ...activityResolvers.Activity,
   },
+  Participation: {
+    ...activityResolvers.Participation,
+  },
 };

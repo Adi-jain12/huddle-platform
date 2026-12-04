@@ -967,6 +967,23 @@ a.explore-nav-link:hover {
   );
 }
 
+.profile-menu-link {
+  width: 100%;
+  margin-top: 5px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  color: var(--color-deep-brown);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.profile-menu-link:hover,
+.profile-menu-link:focus-visible {
+  background: var(--color-warm-beige);
+  color: var(--color-primary-orange);
+}
+
 .explore-search-wrap {
   padding: 17px 34px 18px;
   border-bottom: 1px solid var(--color-borders);
@@ -2118,5 +2135,330 @@ a.explore-nav-link:hover {
   .category-options,
   .filter-choice-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+.my-activities-content {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: clamp(26px, 5vw, 56px) clamp(18px, 4vw, 42px) 64px;
+}
+
+.my-activities-intro {
+  margin-bottom: 32px;
+}
+
+.my-activities-intro .eyebrow {
+  margin: 0 0 9px;
+  color: var(--color-primary-orange);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.my-activities-intro h1 {
+  margin: 0;
+  color: var(--color-deep-brown);
+  font-size: clamp(42px, 7vw, 64px);
+}
+
+.my-activities-intro > p:last-child {
+  margin: 10px 0 0;
+  color: var(--color-secondary-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.my-activities-filters {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  margin-bottom: 24px;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+}
+
+.my-activities-section {
+  display: grid;
+  gap: 14px;
+}
+
+.my-activities-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.my-activities-section-heading h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.my-activities-section-heading p {
+  margin: 5px 0 0;
+  color: var(--color-secondary-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.my-activities-filter {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 13px;
+  border: 1px solid var(--color-borders);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-deep-brown);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.my-activities-filter:hover {
+  border-color: var(--color-primary-orange);
+}
+
+.my-activities-filter.is-active {
+  border-color: var(--color-deep-brown);
+  background: var(--color-deep-brown);
+  color: var(--color-surface);
+}
+
+.my-activities-filter:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-orange) 35%, transparent);
+  outline-offset: 3px;
+}
+
+.my-activities-filter-count {
+  display: inline-flex;
+  min-width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-warm-beige);
+  color: var(--color-deep-brown);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.my-activities-filter.is-active .my-activities-filter-count {
+  background: color-mix(in srgb, var(--color-surface) 18%, transparent);
+  color: var(--color-surface);
+}
+
+.my-activities-filter-empty {
+  margin: 0;
+  padding: 20px;
+  border: 1px dashed var(--color-borders);
+  border-radius: 12px;
+  color: var(--color-secondary-text);
+  font-size: 13px;
+  text-align: center;
+}
+
+.my-activity-list {
+  display: grid;
+  gap: 12px;
+}
+
+.my-activity-card {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.38fr) minmax(0, 1fr);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.my-activity-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-muted-beige);
+  box-shadow: 0 12px 25px color-mix(in srgb, var(--color-deep-brown) 10%, transparent);
+}
+
+.my-activity-card:focus-visible,
+.profile-menu-link:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-orange) 35%, transparent);
+  outline-offset: 3px;
+}
+
+.my-activity-cover {
+  min-height: 180px;
+  background-color: var(--color-muted-beige);
+  background-position: center;
+  background-size: cover;
+}
+
+.my-activity-cover.is-fallback {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 22%, transparent), transparent 45%),
+    linear-gradient(135deg, var(--color-warm-beige), #e9ded0);
+}
+
+.my-activity-cover-mark {
+  color: color-mix(in srgb, var(--color-deep-brown) 72%, transparent);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.my-activity-card-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18px 20px;
+}
+
+.my-activity-card-heading {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.my-activity-category {
+  overflow: hidden;
+  color: var(--color-secondary-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.participation-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 25px;
+  padding: 0 9px;
+  border-radius: 20px;
+  background: #f5efe5;
+  color: #675339;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.participation-badge.is-approved {
+  background: #e8f2e9;
+  color: #356342;
+}
+
+.participation-badge.is-rejected,
+.participation-badge.is-cancelled {
+  background: #f7e9e5;
+  color: #8a4433;
+}
+
+.participation-badge.is-withdrawn {
+  background: #efedf0;
+  color: #625c66;
+}
+
+.my-activity-card-content h3 {
+  margin: 11px 0 12px;
+  font-size: 19px;
+}
+
+.my-activity-fact {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 7px;
+  color: var(--color-secondary-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.my-activity-fact svg {
+  flex: 0 0 auto;
+}
+
+.my-activity-fact span {
+  overflow-wrap: anywhere;
+}
+
+.my-activity-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--color-primary-orange);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.my-activities-state {
+  display: flex;
+  min-height: 230px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 28px 20px;
+  border: 1px solid var(--color-borders);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-secondary-text);
+  text-align: center;
+}
+
+.my-activities-state p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.my-activities-state h2 {
+  margin: 0;
+  color: var(--color-deep-brown);
+  font-size: 20px;
+}
+
+.my-activities-empty .ui-button,
+.my-activities-error .ui-button {
+  margin-top: 7px;
+}
+
+.my-activities-error h2 {
+  color: var(--color-deep-brown);
+}
+
+@media (max-width: 620px) {
+  .my-activities-content {
+    padding-bottom: 42px;
+  }
+
+  .my-activity-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .my-activity-cover {
+    min-height: 0;
+    aspect-ratio: 1.75 / 1;
+  }
+
+  .my-activity-card-content {
+    padding: 15px;
+  }
+
+  .my-activity-card-heading {
+    align-items: flex-start;
+  }
+
+  .my-activity-card-content h3 {
+    font-size: 17px;
   }
 }

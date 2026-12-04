@@ -674,3 +674,19 @@ export async function getMyParticipation(
 
   return participation;
 }
+
+export async function getMyParticipations(
+  userId: string,
+  db: any
+) {
+  return await db.orm.public.Participation
+    .where({ userId })
+    .orderBy([
+      (participation: { updatedAt: any }) => participation.updatedAt.desc(),
+      (participation: { id: any }) => participation.id.desc(),
+    ])
+    .include("activity", (activity: any) =>
+      activity.include("host").include("category"),
+    )
+    .all();
+}

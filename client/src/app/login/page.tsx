@@ -7,7 +7,9 @@ export default async function LoginPage({
 }) {
   const { returnTo } = await searchParams;
   const redirectTo =
-    typeof returnTo === "string" && /^\/activities\/[^/\\?#]+$/.test(returnTo)
+    typeof returnTo === "string" &&
+    (/^\/activities\/[^/\\?#]+$/.test(returnTo) ||
+      returnTo === "/my-activities")
       ? returnTo
       : "/explore";
 

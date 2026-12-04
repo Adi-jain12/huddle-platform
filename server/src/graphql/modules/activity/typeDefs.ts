@@ -104,6 +104,7 @@ type Participation {
   status: ParticipationStatus!
   createdAt: String!
   updatedAt: String!
+  activity: Activity!
 }
 
 type Query {
@@ -113,6 +114,7 @@ type Query {
   activities(input: GetActivitiesInput): [Activity!]!
   myHostedActivities(input: GetMyHostedActivitiesInput): [Activity!]!
   myParticipation(activityId: ID!): Participation
+  myParticipations: [Participation!]!
 }
 
 type Mutation {

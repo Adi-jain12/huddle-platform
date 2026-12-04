@@ -3,7 +3,7 @@ import type { GraphQLContext } from "../../context.js";
 
 import { requireAuth, requireRole } from '../../utils.js';
 import { createActivitySchema, getActivitiesSchema, getMyHostedActivitiesSchema, myParticipationSchema, requestToJoinActivitySchema, updateActivitySchema, validateInput } from './validation.js';
-import { cancelActivity, createActivity, getActivities, getActivityById, getActivityCategories, getMyHostedActivities, getMyParticipation, publishActivity, requestToJoinActivity, updateActivity } from './service.js';
+import { cancelActivity, createActivity, getActivities, getActivityById, getActivityCategories, getMyHostedActivities, getMyParticipation, getMyParticipations, publishActivity, requestToJoinActivity, updateActivity } from './service.js';
 
 export const activityResolvers = {
   Query: {
@@ -78,6 +78,15 @@ export const activityResolvers = {
         user.id,
         context.db
       );
+    },
+
+    myParticipations: async (
+      _parent: unknown,
+      _args: unknown,
+      context: GraphQLContext
+    ) => {
+      const user = requireAuth(context);
+      return getMyParticipations(user.id, context.db);
     },
   
 
@@ -232,6 +241,10 @@ export const activityResolvers = {
         .first();
     },
   },
-  
+
+  Participation: {
+    createdAt: (parent: { createdAt: Date }) => parent.createdAt.toISOString(),
+    updatedAt: (parent: { updatedAt: Date }) => parent.updatedAt.toISOString(),
+  },
 
 };

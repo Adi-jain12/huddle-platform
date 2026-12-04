@@ -35,9 +35,6 @@ export default function ExploreHeader() {
           Explore
         </Link>
         <span aria-disabled="true" className="explore-nav-link is-unavailable">
-          My Activities
-        </span>
-        <span aria-disabled="true" className="explore-nav-link is-unavailable">
           Become a Host
         </span>
       </nav>
