@@ -28,12 +28,6 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-function errorMessage(error: unknown) {
-  return error instanceof Error
-    ? error.message
-    : "We couldn't restore your session. Please try again.";
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthContextValue["status"]>("loading");
@@ -92,12 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           clearAuthentication();
         }
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (!active) return;
         tokenManager.clearAccessToken();
         setUser(null);
         setStatus("unauthenticated");
-        setRestoreError(errorMessage(error));
+        setRestoreError("We couldn't restore your session. Please sign in again.");
       });
 
     return () => {

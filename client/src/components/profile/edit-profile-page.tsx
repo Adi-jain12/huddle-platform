@@ -62,11 +62,9 @@ function requestErrorMessage(error: unknown) {
 }
 
 function ProfileState({
-  message,
   error,
   onRetry,
 }: {
-  message: string;
   error?: boolean;
   onRetry?: () => void;
 }) {
@@ -75,8 +73,15 @@ function ProfileState({
       className={`my-activities-state${error ? " my-activities-error" : ""}`}
       role={error ? "alert" : "status"}
     >
-      {error ? <h2>We couldn’t load your profile.</h2> : <span aria-hidden="true" className="auth-spinner" />}
-      <p>{message}</p>
+      {error ? (
+        <h2>We couldn’t load your profile.</h2>
+      ) : (
+        <>
+          <span aria-hidden="true" className="auth-spinner" />
+          <span className="sr-only">Loading</span>
+        </>
+      )}
+      {error && <p>Please check your connection and try again.</p>}
       {onRetry && (
         <button
           className="ui-button ui-button-secondary"
@@ -244,15 +249,14 @@ export default function EditProfilePage() {
           </header>
 
           {authStatus === "loading" ? (
-            <ProfileState message="Checking your account…" />
+            <ProfileState />
           ) : authStatus === "unauthenticated" ? (
-            <ProfileState message="Taking you to sign in…" />
+            <ProfileState />
           ) : profileLoading ? (
-            <ProfileState message="Loading your profile…" />
+            <ProfileState />
           ) : profileError || !profile ? (
             <ProfileState
               error
-              message="Please check your connection and try again."
               onRetry={() => {
                 void refetch();
               }}
@@ -415,11 +419,15 @@ export default function EditProfilePage() {
                   Cancel
                 </Link>
                 <button
-                  className="ui-button ui-button-primary ui-button-standard"
+                  className="edit-profile-submit ui-button ui-button-primary ui-button-standard"
                   disabled={isBusy}
+                  aria-busy={isBusy}
                   type="submit"
                 >
-                  {isBusy ? "Saving…" : "Save Changes"}
+                  {isBusy && (
+                    <span aria-hidden="true" className="auth-spinner" />
+                  )}
+                  Save Changes
                 </button>
               </div>
             </form>

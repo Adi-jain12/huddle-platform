@@ -5,13 +5,10 @@ export default function ExploreLoading() {
     <div className="explore-backdrop explore-page-backdrop">
       <main className="explore-shell explore-page-shell">
         <ExploreHeader />
-        <section aria-live="polite" className="activity-results">
+        <section aria-busy="true" aria-live="polite" className="activity-results">
           <div className="empty-activities" role="status">
-            <span aria-hidden="true" className="empty-activities-icon">
-              ✳
-            </span>
-            <h2 className="type-display">Loading activities</h2>
-            <p>Finding activities for you…</p>
+            <span aria-hidden="true" className="auth-spinner" />
+            <span className="sr-only">Loading activities</span>
           </div>
         </section>
       </main>

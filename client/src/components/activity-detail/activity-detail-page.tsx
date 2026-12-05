@@ -32,9 +32,9 @@ type JoinFeedback = {
 };
 
 type JoinNotice = {
-  kind: "success" | "error";
   buttonLabel: string;
-  message: string;
+  kind?: "success" | "error";
+  message?: string;
 };
 
 const participationNotices: Record<ParticipationStatus, JoinNotice> = {
@@ -47,22 +47,18 @@ const participationNotices: Record<ParticipationStatus, JoinNotice> = {
   APPROVED: {
     kind: "success",
     buttonLabel: "You’re In",
-    message: "You’re in! Your participation has been approved.",
   },
   REJECTED: {
     kind: "error",
     buttonLabel: "Request Not Approved",
-    message: "The host wasn’t able to approve your request.",
   },
   WITHDRAWN: {
     kind: "success",
     buttonLabel: "Request Withdrawn",
-    message: "You withdrew your request.",
   },
   CANCELLED: {
     kind: "error",
     buttonLabel: "Participation Cancelled",
-    message: "Your participation has been cancelled.",
   },
 };
 
@@ -205,51 +201,32 @@ export default function ActivityDetailPage({
   const availabilityNotice: JoinNotice | null = (() => {
     if (activity.status === "CANCELLED") {
       return {
-        kind: "error",
         buttonLabel: "Activity Cancelled",
-        message: "This activity has been cancelled.",
       };
     }
     if (activity.status === "COMPLETED") {
       return {
-        kind: "error",
         buttonLabel: "Activity Completed",
-        message: "This activity has already ended.",
       };
     }
     if (activity.status !== "PUBLISHED") {
       return {
-        kind: "error",
         buttonLabel: "Not Accepting Requests",
-        message: "This activity isn’t accepting requests.",
       };
     }
     if (isHost) {
       return {
-        kind: "error",
         buttonLabel: "You’re Hosting",
-        message: "You can’t request to join your own activity.",
       };
     }
     if (isFull) {
       return {
-        kind: "error",
         buttonLabel: "Fully Booked",
-        message: "This activity has reached its participant limit.",
       };
     }
     if (hasStarted) {
       return {
-        kind: "error",
         buttonLabel: "Activity Started",
-        message: "This activity has already started, so new requests are closed.",
-      };
-    }
-    if (!startStatusReady) {
-      return {
-        kind: "success",
-        buttonLabel: "Checking Availability…",
-        message: "Checking whether this activity is still open.",
       };
     }
     return null;
@@ -312,17 +289,15 @@ export default function ActivityDetailPage({
     authStatus === "authenticated" &&
     (participationLoading || Boolean(participationError));
   const actionLabel = (() => {
-    if (authStatus === "loading") return "Checking Account…";
     if (authStatus === "unauthenticated") {
       return availabilityNotice?.buttonLabel ?? "Log in to request to join";
     }
-    if (participationLoading) return "Checking Your Request…";
-    if (participationError) return "Unable to Check Request";
     if (participationNotice) return participationNotice.buttonLabel;
     if (availabilityNotice) return availabilityNotice.buttonLabel;
-    if (submitting) return "Sending Request…";
     return "Join In";
   })();
+  const actionPending =
+    authStatus === "loading" || participationLoading || submitting;
 
   return (
     <div className="explore-backdrop explore-page-backdrop">
@@ -418,10 +393,11 @@ export default function ActivityDetailPage({
                         Boolean(participation) ||
                         cannotJoin
                       }
+                      aria-busy={actionPending}
                       onClick={handleJoin}
                       type="button"
                     >
-                      {submitting && (
+                      {actionPending && (
                         <span
                           aria-hidden="true"
                           className="auth-spinner"
@@ -440,6 +416,7 @@ export default function ActivityDetailPage({
                           </p>
                           <button
                             className="text-button"
+                            disabled={participationLoading}
                             onClick={() => {
                               refetchParticipation().catch(
                                 (error: unknown) => {
@@ -456,19 +433,20 @@ export default function ActivityDetailPage({
                         </div>
                       )}
                     {!participationError &&
-                      (participationNotice || availabilityNotice) && (
+                      (participationNotice?.message ||
+                        availabilityNotice?.message) && (
                         <p
                           className={`form-message ${
-                            (participationNotice ?? availabilityNotice)
-                              ?.kind === "success"
+                            (participationNotice ?? availabilityNotice)?.kind ===
+                            "success"
                               ? "form-message-success"
                               : "form-message-error"
                           } activity-join-feedback`}
                           role="status"
                         >
                           {
-                            (participationNotice ?? availabilityNotice)
-                              ?.message
+                            participationNotice?.message ??
+                              availabilityNotice?.message
                           }
                         </p>
                       )}
