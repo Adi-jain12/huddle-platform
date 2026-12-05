@@ -31,14 +31,6 @@ const statusTabLabels: Record<ParticipationStatus, string> = {
   CANCELLED: "Cancelled",
 };
 
-const statusDescriptions: Record<ParticipationStatus, string> = {
-  PENDING: "These requests are waiting for a host’s response.",
-  APPROVED: "These are activities you’ve been approved to attend.",
-  REJECTED: "Not every plan works out, but there are more to discover.",
-  WITHDRAWN: "Requests you’ve withdrawn are listed here.",
-  CANCELLED: "Activities cancelled by the host are listed here.",
-};
-
 const participationStatuses: ParticipationStatus[] = [
   "PENDING",
   "APPROVED",
@@ -164,18 +156,14 @@ export default function MyActivitiesPage() {
           </header>
 
           {authStatus === "loading" || authStatus === "unauthenticated" ? (
-            <div className="my-activities-state" role="status">
+            <div aria-busy="true" className="my-activities-state" role="status">
               <span aria-hidden="true" className="auth-spinner" />
-              <p>
-                {authStatus === "loading"
-                  ? "Checking your account…"
-                  : "Taking you to sign in…"}
-              </p>
+              <span className="sr-only">Loading</span>
             </div>
           ) : loading ? (
-            <div className="my-activities-state" role="status">
+            <div aria-busy="true" className="my-activities-state" role="status">
               <span aria-hidden="true" className="auth-spinner" />
-              <p>Loading your activities…</p>
+              <span className="sr-only">Loading</span>
             </div>
           ) : error ? (
             <div className="my-activities-state my-activities-error" role="alert">
@@ -235,7 +223,6 @@ export default function MyActivitiesPage() {
                     <h2 className="type-heading">
                       {statusTabLabels[activeStatus]}
                     </h2>
-                    <p>{statusDescriptions[activeStatus]}</p>
                   </div>
                 </div>
                 {visibleParticipations.length > 0 ? (

@@ -3,7 +3,7 @@
 @theme {
   /* Primary brand */
   --color-primary-orange: #F0644F;
-  --color-primary-hover: #DE5342;
+  --color-primary-hover: #F26D5A;
 
   /* Main backgrounds */
   --color-warm-beige: #FFFFFF;
@@ -23,7 +23,7 @@
 
   /* Standard actions */
   --color-action: #222222;
-  --color-action-hover: #000000;
+  --color-action-hover: #303030;
 }
 
 :root {
@@ -353,8 +353,7 @@ button {
   letter-spacing: 1.45px;
 }
 
-.card-intro h1,
-.success-panel h1 {
+.card-intro h1 {
   margin: 0;
   color: var(--color-deep-brown);
   font-size: clamp(36px, 5vw, 44px);
@@ -478,13 +477,11 @@ button {
   font-size: 15px;
   font-weight: 650;
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: background-color 150ms ease;
 }
 
 .primary-button:hover:not(:disabled) {
-  transform: translateY(-1px);
   background: var(--color-action-hover);
-  box-shadow: 0 5px 13px color-mix(in srgb, var(--color-deep-brown) 18%, transparent);
 }
 
 .primary-button:focus-visible {
@@ -625,42 +622,6 @@ button {
   color: currentColor;
 }
 
-.success-panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 350px;
-  animation: panel-arrive 260ms ease both;
-}
-
-.success-icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 24px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-light-orange);
-  color: var(--color-primary-orange);
-}
-
-.success-icon svg {
-  width: 25px;
-  height: 25px;
-}
-
-.success-panel .eyebrow {
-  margin-bottom: 11px;
-}
-
-.user-email {
-  color: var(--color-secondary-text);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .card-footer {
   display: flex;
   align-items: center;
@@ -742,8 +703,7 @@ button {
     margin-bottom: 25px;
   }
 
-  .card-intro h1,
-  .success-panel h1 {
+  .card-intro h1 {
     font-size: 30px;
   }
 
@@ -964,7 +924,6 @@ a.explore-nav-link:hover {
   font-size: 15px;
 }
 
-.profile-popover-label,
 .profile-popover p {
   margin: 0;
   color: var(--color-secondary-text);
@@ -1116,11 +1075,10 @@ a.explore-nav-link:hover {
   font-size: 15px;
   font-weight: 650;
   cursor: pointer;
-  transition: background-color 140ms ease, transform 140ms ease;
+  transition: background-color 140ms ease;
 }
 
 .search-submit:hover {
-  transform: translateY(-1px);
   background: var(--color-primary-hover);
 }
 
@@ -1521,14 +1479,6 @@ a.explore-nav-link:hover {
   border-bottom: 1px solid var(--color-borders);
 }
 
-.filters-eyebrow {
-  margin: 0 0 5px;
-  color: var(--color-primary-orange);
-  font-size: 12px;
-  font-weight: 720;
-  letter-spacing: 1.2px;
-}
-
 .filters-dialog-header h2 {
   margin: 0;
   color: var(--color-deep-brown);
@@ -1908,15 +1858,11 @@ a.explore-nav-link:hover {
   border-radius: 12px;
   font-size: 16px;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
+    background-color 160ms ease;
 }
 
 .activity-details-participation .activity-join-action > .ui-button:hover:not(:disabled) {
-  background: #0D3C54;
-  transform: translateY(-1px);
+  background: var(--color-primary-hover);
 }
 
 .activity-details-participation .activity-join-action .form-message {
@@ -2892,6 +2838,10 @@ a.explore-nav-link:hover {
   justify-content: flex-end;
   gap: 10px;
   padding: 24px 4px 4px;
+}
+
+.edit-profile-submit {
+  min-width: 10rem;
 }
 
 @media (max-width: 620px) {

@@ -38,11 +38,11 @@ function getInitials(name: string) {
   return initials || "U";
 }
 
-function ProfileLoading({ message }: { message: string }) {
+function ProfileLoading() {
   return (
-    <div className="my-activities-state" role="status">
+    <div aria-busy="true" className="my-activities-state" role="status">
       <span aria-hidden="true" className="auth-spinner" />
-      <p>{message}</p>
+      <span className="sr-only">Loading</span>
     </div>
   );
 }
@@ -149,15 +149,14 @@ export default function MyProfilePage() {
           <header className="my-activities-intro">
             <p className="eyebrow">YOUR HUDDLE ACCOUNT</p>
             <h1 className="type-display">My Profile</h1>
-            <p>Your profile and account information.</p>
           </header>
 
           {authStatus === "loading" ? (
-            <ProfileLoading message="Checking your account…" />
+            <ProfileLoading />
           ) : authStatus === "unauthenticated" ? (
-            <ProfileLoading message="Taking you to sign in…" />
+            <ProfileLoading />
           ) : loading ? (
-            <ProfileLoading message="Loading your profile…" />
+            <ProfileLoading />
           ) : error || !profile ? (
             <ProfileError
               onRetry={() => {

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import {
   emailSchema,
   loginFormSchema,
@@ -258,24 +258,10 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
         </header>
 
         <section aria-labelledby="auth-heading" className="auth-card">
-          {isRestoring ? (
-            <div className="session-loading" role="status">
+          {isRestoring || user ? (
+            <div aria-busy="true" className="session-loading" role="status">
               <Spinner />
-              <span>Getting things ready…</span>
-            </div>
-          ) : user ? (
-            <div className="success-panel" key="signed-in">
-              <div aria-hidden="true" className="success-icon">
-                <Check size={25} strokeWidth={2} />
-              </div>
-              <p className="eyebrow">YOU’RE IN</p>
-              <h1 className="type-display" id="auth-heading">
-                Welcome, {user.name.split(" ")[0]}.
-              </h1>
-              <p className="auth-description">
-                You’re signed in as <span className="user-email">{user.email}</span>.
-                Good things are better together.
-              </p>
+              <span className="sr-only">Loading</span>
             </div>
           ) : (
             <div className="auth-panel" key={step}>
@@ -344,19 +330,16 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                       emailForm.formState.isSubmitting ||
                       isCheckingEmail
                     }
+                    aria-busy={
+                      emailForm.formState.isSubmitting || isCheckingEmail
+                    }
                     type="submit"
                   >
-                    {emailForm.formState.isSubmitting || isCheckingEmail ? (
-                      <>
-                        <Spinner />
-                        Checking…
-                      </>
-                    ) : (
-                      <>
-                        Continue
-                        <ArrowRight aria-hidden="true" size={20} strokeWidth={1.7} />
-                      </>
+                    {(emailForm.formState.isSubmitting || isCheckingEmail) && (
+                      <Spinner />
                     )}
+                    Continue
+                    <ArrowRight aria-hidden="true" size={20} strokeWidth={1.7} />
                   </button>
                 </form>
               )}
@@ -413,16 +396,13 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                       loginForm.formState.isSubmitting ||
                       isLoggingIn
                     }
+                    aria-busy={loginForm.formState.isSubmitting || isLoggingIn}
                     type="submit"
                   >
-                    {loginForm.formState.isSubmitting || isLoggingIn ? (
-                      <>
-                        <Spinner />
-                        Signing in…
-                      </>
-                    ) : (
-                      "Log in"
+                    {(loginForm.formState.isSubmitting || isLoggingIn) && (
+                      <Spinner />
                     )}
+                    Log in
                   </button>
                   <p className="auth-footnote">
                     New to Huddle?{" "}
@@ -509,16 +489,15 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                       signupForm.formState.isSubmitting ||
                       isRegistering
                     }
+                    aria-busy={
+                      signupForm.formState.isSubmitting || isRegistering
+                    }
                     type="submit"
                   >
-                    {signupForm.formState.isSubmitting || isRegistering ? (
-                      <>
-                        <Spinner />
-                        Creating account…
-                      </>
-                    ) : (
-                      "Create account"
+                    {(signupForm.formState.isSubmitting || isRegistering) && (
+                      <Spinner />
                     )}
+                    Create account
                   </button>
                   <p className="auth-footnote">
                     Already have an account?{" "}
