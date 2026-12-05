@@ -1,5 +1,6 @@
 import { GraphQLError } from 'graphql';
-import { loginSchema, registerSchema } from './validation';
+import type { GraphQLContext } from "../../context.js";
+import { loginSchema, registerSchema, updateMyProfileSchema } from './validation';
 import bcrypt from 'bcryptjs';
 import jwt from "jsonwebtoken";
 import { randomBytes, createHash, randomUUID } from "node:crypto";
@@ -31,6 +32,57 @@ export const checkEmailExists = async (email: string, db: any) => {
   };
 };
 
+export const getMyProfile = async (
+  userId: string,
+  db: GraphQLContext["db"],
+) => {
+  return db.orm.public.User
+    .whereUnique({ id: userId })
+    .select("id", "name", "email", "role", "profileImage", "bio", "location")
+    .first();
+};
+
+export const updateMyProfile = async (
+  userId: string,
+  input: {
+    name: string;
+    bio?: string | null;
+    profileImage?: string | null;
+    location?: string | null;
+  },
+  db: GraphQLContext["db"],
+) => {
+  const validation = updateMyProfileSchema.safeParse(input);
+
+  if (!validation.success) {
+    throw new GraphQLError("Invalid profile details.", {
+      extensions: {
+        code: "BAD_USER_INPUT",
+        errors: validation.error.flatten().fieldErrors,
+      },
+    });
+  }
+
+  const { name, bio, profileImage, location } = validation.data;
+
+  await db.orm.public.User
+    .whereUnique({ id: userId })
+    .update({
+      name,
+      ...(bio !== undefined && { bio }),
+      ...(profileImage !== undefined && { profileImage }),
+      ...(location !== undefined && { location }),
+    });
+
+  const profile = await getMyProfile(userId, db);
+  if (!profile) {
+    throw new GraphQLError("User account not found.", {
+      extensions: { code: "NOT_FOUND" },
+    });
+  }
+
+  return profile;
+};
 
 
 export const registerUser = async (input: RegisterInput, db: any) => {

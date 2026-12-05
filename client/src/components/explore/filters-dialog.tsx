@@ -63,7 +63,6 @@ export default function FiltersDialog({
 
   return (
     <dialog
-      aria-describedby="filters-description"
       aria-labelledby="filters-title"
       className="filters-dialog ui-modal"
       onCancel={(event) => {
@@ -78,11 +77,7 @@ export default function FiltersDialog({
       <form className="filters-form" onSubmit={submitFilters}>
         <header className="filters-dialog-header">
           <div>
-            <p className="filters-eyebrow">MAKE IT YOUR KIND OF PLAN</p>
             <h2 className="type-display" id="filters-title">Filters</h2>
-            <p id="filters-description">
-              Find a plan that feels just right.
-            </p>
           </div>
           <button
             aria-label="Close filters"
@@ -251,7 +246,10 @@ export default function FiltersDialog({
           >
             Reset
           </button>
-          <button className="filters-apply ui-button ui-button-primary" type="submit">
+          <button
+            className="filters-apply ui-button ui-button-primary ui-button-standard"
+            type="submit"
+          >
             Apply filters
           </button>
         </footer>

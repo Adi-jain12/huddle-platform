@@ -16,6 +16,7 @@ model User {
 
   profileImage String?
   bio          String?
+  location     String?
 
   sessions     RefreshSession[]
 

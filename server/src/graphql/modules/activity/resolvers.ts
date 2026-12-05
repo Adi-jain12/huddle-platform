@@ -2,8 +2,8 @@ import { GraphQLError } from 'graphql';
 import type { GraphQLContext } from "../../context.js";
 
 import { requireAuth, requireRole } from '../../utils.js';
-import { createActivitySchema, getActivitiesSchema, getMyHostedActivitiesSchema, updateActivitySchema, validateInput } from './validation.js';
-import { cancelActivity, createActivity, getActivities, getActivityById, getActivityCategories, getMyHostedActivities, publishActivity, updateActivity } from './service.js';
+import { createActivitySchema, getActivitiesSchema, getMyHostedActivitiesSchema, myParticipationSchema, requestToJoinActivitySchema, updateActivitySchema, validateInput } from './validation.js';
+import { cancelActivity, createActivity, getActivities, getActivityById, getActivityCategories, getMyHostedActivities, getMyParticipation, getMyParticipations, publishActivity, requestToJoinActivity, updateActivity } from './service.js';
 
 export const activityResolvers = {
   Query: {
@@ -59,6 +59,34 @@ export const activityResolvers = {
         input,
         context.db
       );
+    },
+
+    myParticipation: async (
+      _parent: unknown,
+      args: { activityId: string },
+      context: GraphQLContext
+    ) => {
+      const user = requireAuth(context);
+
+      const input = validateInput(
+        myParticipationSchema,
+        args
+      );
+
+      return getMyParticipation(
+        input.activityId,
+        user.id,
+        context.db
+      );
+    },
+
+    myParticipations: async (
+      _parent: unknown,
+      _args: unknown,
+      context: GraphQLContext
+    ) => {
+      const user = requireAuth(context);
+      return getMyParticipations(user.id, context.db);
     },
   
 
@@ -131,10 +159,38 @@ export const activityResolvers = {
         context.db
       );
     },
+
+    requestToJoinActivity: async (
+      _parent: unknown,
+      args: { activityId: string },
+      context: GraphQLContext
+    ) => {
+      const user = requireAuth(context);
+
+      const input = validateInput(
+        requestToJoinActivitySchema,
+        args
+      );
+
+      return requestToJoinActivity(
+        input.activityId,
+        user.id,
+        context.db
+      );
+},
     
   },
 
    Activity: {
+
+     startsAt: (parent: { startsAt: Date }) => parent.startsAt.toISOString(),
+
+     endsAt: (parent: { endsAt: Date | null }) =>
+       parent.endsAt?.toISOString() ?? null,
+
+     createdAt: (parent: { createdAt: Date }) => parent.createdAt.toISOString(),
+
+     updatedAt: (parent: { updatedAt: Date }) => parent.updatedAt.toISOString(),
 
     approvedCount: async (
     parent: { id: string; approvedCount?: number },
@@ -185,6 +241,10 @@ export const activityResolvers = {
         .first();
     },
   },
-  
+
+  Participation: {
+    createdAt: (parent: { createdAt: Date }) => parent.createdAt.toISOString(),
+    updatedAt: (parent: { updatedAt: Date }) => parent.updatedAt.toISOString(),
+  },
 
 };

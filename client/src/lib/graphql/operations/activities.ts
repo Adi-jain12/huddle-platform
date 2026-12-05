@@ -57,6 +57,31 @@ export type ActivityCategoriesData = {
   activityCategories: ActivityCategory[];
 };
 
+export type ActivityDetails = Pick<
+  GraphQLActivity,
+  | "id"
+  | "title"
+  | "description"
+  | "coverImage"
+  | "locationName"
+  | "address"
+  | "startsAt"
+  | "endsAt"
+  | "capacity"
+  | "approvedCount"
+  | "status"
+  | "category"
+  | "host"
+>;
+
+export type ActivityByIdVariables = {
+  id: string;
+};
+
+export type ActivityByIdData = {
+  activity: ActivityDetails | null;
+};
+
 export const ACTIVITIES: TypedDocumentNode<
   ActivitiesData,
   ActivitiesVariables
@@ -86,6 +111,37 @@ export const ACTIVITIES: TypedDocumentNode<
       }
       createdAt
       updatedAt
+    }
+  }
+`;
+
+export const ACTIVITY_BY_ID: TypedDocumentNode<
+  ActivityByIdData,
+  ActivityByIdVariables
+> = gql`
+  query ActivityById($id: ID!) {
+    activity(id: $id) {
+      id
+      title
+      description
+      coverImage
+      locationName
+      address
+      startsAt
+      endsAt
+      capacity
+      approvedCount
+      status
+      category {
+        id
+        name
+        slug
+        isActive
+      }
+      host {
+        id
+        name
+      }
     }
   }
 `;

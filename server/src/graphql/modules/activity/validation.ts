@@ -123,10 +123,22 @@ export const getActivitiesSchema = z
     }
   });
 
-  export const getMyHostedActivitiesSchema = z
+export const getMyHostedActivitiesSchema = z
   .object({
     limit: z.number().int().min(1).max(50).nullish(),
     offset: z.number().int().min(0).nullish(),
+  })
+  .strict();
+
+export const requestToJoinActivitySchema = z
+  .object({
+    activityId: z.string().min(1),
+  })
+  .strict();
+
+  export const myParticipationSchema = z
+  .object({
+    activityId: z.string().min(1),
   })
   .strict();
 

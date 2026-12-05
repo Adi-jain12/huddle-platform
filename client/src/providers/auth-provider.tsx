@@ -22,16 +22,11 @@ type AuthContextValue = {
   isRestoring: boolean;
   restoreError: string | null;
   setAuthenticatedUser: (user: AuthUser, accessToken: string) => void;
+  updateAuthenticatedUserName: (name: string) => void;
   clearAuthentication: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-function errorMessage(error: unknown) {
-  return error instanceof Error
-    ? error.message
-    : "We couldn't restore your session. Please try again.";
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -52,6 +47,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenManager.clearAccessToken();
     setUser(null);
     setStatus("unauthenticated");
+  }, []);
+
+  const updateAuthenticatedUserName = useCallback((name: string) => {
+    setUser((currentUser) =>
+      currentUser ? { ...currentUser, name } : currentUser,
+    );
   }, []);
 
   useEffect(() => {
@@ -85,12 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           clearAuthentication();
         }
       })
-      .catch((error: unknown) => {
+      .catch(() => {
         if (!active) return;
         tokenManager.clearAccessToken();
         setUser(null);
         setStatus("unauthenticated");
-        setRestoreError(errorMessage(error));
+        setRestoreError("We couldn't restore your session. Please sign in again.");
       });
 
     return () => {
@@ -106,9 +107,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isRestoring: status === "loading",
       restoreError,
       setAuthenticatedUser,
+      updateAuthenticatedUserName,
       clearAuthentication,
     }),
-    [clearAuthentication, restoreError, setAuthenticatedUser, status, user],
+    [
+      clearAuthentication,
+      restoreError,
+      setAuthenticatedUser,
+      status,
+      updateAuthenticatedUserName,
+      user,
+    ],
   );
 
   return (
