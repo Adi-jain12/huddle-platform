@@ -251,7 +251,10 @@ export default function FiltersDialog({
           >
             Reset
           </button>
-          <button className="filters-apply ui-button ui-button-primary" type="submit">
+          <button
+            className="filters-apply ui-button ui-button-primary ui-button-standard"
+            type="submit"
+          >
             Apply filters
           </button>
         </footer>

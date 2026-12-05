@@ -77,8 +77,8 @@ export function formatActivityTime(
 }
 
 export function formatActivityPrice(price: number | null | undefined) {
-  if (price === undefined) return "Price unavailable";
-  if (price === null) return "Free";
+  if (price === undefined) return "";
+  if (price === null) return "";
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",

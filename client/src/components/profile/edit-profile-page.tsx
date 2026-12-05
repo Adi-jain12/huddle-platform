@@ -415,7 +415,7 @@ export default function EditProfilePage() {
                   Cancel
                 </Link>
                 <button
-                  className="ui-button ui-button-primary"
+                  className="ui-button ui-button-primary ui-button-standard"
                   disabled={isBusy}
                   type="submit"
                 >

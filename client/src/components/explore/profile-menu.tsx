@@ -68,7 +68,10 @@ export default function ProfileMenu() {
           <>
             <strong>Good plans start here.</strong>
             <p>Sign in or create an account to meet your people.</p>
-            <Link className="profile-action ui-button ui-button-primary" href="/login">
+            <Link
+              className="profile-action ui-button ui-button-primary ui-button-standard"
+              href="/login"
+            >
               Sign in
             </Link>
           </>

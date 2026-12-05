@@ -338,7 +338,7 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                     )}
                   </div>
                   <button
-                    className="primary-button ui-button ui-button-primary"
+                    className="primary-button ui-button ui-button-primary ui-button-standard"
                     disabled={
                       !emailForm.formState.isValid ||
                       emailForm.formState.isSubmitting ||
@@ -407,7 +407,7 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                     </p>
                   )}
                   <button
-                    className="primary-button ui-button ui-button-primary"
+                    className="primary-button ui-button ui-button-primary ui-button-standard"
                     disabled={
                       !loginForm.formState.isValid ||
                       loginForm.formState.isSubmitting ||
@@ -503,7 +503,7 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                     )}
                   </div>
                   <button
-                    className="primary-button ui-button ui-button-primary"
+                    className="primary-button ui-button ui-button-primary ui-button-standard"
                     disabled={
                       !signupForm.formState.isValid ||
                       signupForm.formState.isSubmitting ||

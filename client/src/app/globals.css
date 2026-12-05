@@ -1,15 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary-orange: #D94F1E;
-  --color-warm-beige: #FCF9F4;
-  --color-soft-cream: #FCF9F4;
+  /* Primary brand */
+  --color-primary-orange: #F0644F;
+  --color-primary-hover: #DE5342;
+
+  /* Main backgrounds */
+  --color-warm-beige: #FFFFFF;
+  --color-soft-cream: #F7F7F7;
+
+  /* Surfaces */
   --color-surface: #FFFFFF;
-  --color-deep-brown: #30251F;
-  --color-light-orange: #FCF9F4;
-  --color-muted-beige: var(--color-warm-beige);
-  --color-secondary-text: #796B60;
-  --color-borders: #EEE7DE;
+
+  /* Typography */
+  --color-deep-brown: #222222;
+  --color-secondary-text: #717171;
+
+  /* Supporting colours */
+  --color-light-orange: #FFF0EC;
+  --color-muted-beige: #F7F7F7;
+  --color-borders: #EBEBEB;
+
+  /* Standard actions */
+  --color-action: #222222;
+  --color-action-hover: #000000;
 }
 
 :root {
@@ -21,36 +35,37 @@
   --color-foreground: var(--color-deep-brown);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-bebas-neue);
+  --font-display: var(--font-geist-sans);
 }
 
 @layer components {
   .type-display {
-    font-family: var(--font-bebas-neue), sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.035em;
-    line-height: 0.95;
+    color: var(--color-deep-brown);
+    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
   }
 
   .type-heading {
     color: var(--color-deep-brown);
     font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
     font-weight: 650;
-    letter-spacing: -0.035em;
-    line-height: 1.15;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
   }
 
   .ui-button {
     display: inline-flex;
-    min-height: 2.75rem;
+    min-height: 2.875rem;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0 1rem;
+    padding: 0 1.25rem;
     border: 1px solid transparent;
-    border-radius: 0.625rem;
+    border-radius: 0.75rem;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -75,17 +90,27 @@
   }
 
   .ui-button-primary:hover:not(:disabled) {
-    background: color-mix(
-      in srgb,
-      var(--color-primary-orange) 88%,
-      var(--color-deep-brown)
-    );
+    background: var(--color-primary-hover);
+  }
+
+  .ui-button-standard {
+    background: var(--color-action);
+    color: var(--color-surface);
+  }
+
+  .ui-button-standard:hover:not(:disabled) {
+    background: var(--color-action-hover);
   }
 
   .ui-button-secondary {
     border-color: var(--color-borders);
-    background: var(--color-warm-beige);
+    background: var(--color-surface);
     color: var(--color-deep-brown);
+  }
+
+  .ui-button-secondary:hover:not(:disabled) {
+    border-color: #D1D1D1;
+    background: var(--color-soft-cream);
   }
 
   .activity-join-action {
@@ -105,17 +130,17 @@
   .ui-textarea {
     width: 100%;
     border: 1px solid var(--color-borders);
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     background: var(--color-surface);
     color: var(--color-deep-brown);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
   }
 
   .ui-input,
   .ui-select {
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
+    min-height: 2.875rem;
+    padding: 0 0.875rem;
   }
 
   .ui-textarea {
@@ -156,11 +181,10 @@
   .ui-card,
   .ui-dropdown-menu {
     border: 1px solid var(--color-borders);
-    border-radius: 0.875rem;
+    border-radius: 1rem;
     background: var(--color-surface);
     color: var(--color-deep-brown);
-    box-shadow: 0 12px 32px
-      color-mix(in srgb, var(--color-deep-brown) 8%, transparent);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
   }
 
   .ui-card {
@@ -175,8 +199,7 @@
     border-radius: 1rem;
     background: var(--color-surface);
     color: var(--color-deep-brown);
-    box-shadow: 0 24px 64px
-      color-mix(in srgb, var(--color-deep-brown) 18%, transparent);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 14%);
   }
 
   .ui-modal::backdrop {
@@ -200,8 +223,10 @@ body {
 body {
   margin: 0;
   color: var(--color-deep-brown);
-  background: var(--color-soft-cream);
+  background: var(--color-surface);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .api-config-error {
@@ -304,7 +329,7 @@ button {
   flex-direction: column;
   padding: 38px 40px 0;
   border: 1px solid var(--color-borders);
-  border-radius: 22px;
+  border-radius: 24px;
   background: var(--color-surface);
   box-shadow:
     0 24px 70px color-mix(in srgb, var(--color-deep-brown) 25%, transparent),
@@ -323,7 +348,7 @@ button {
 .eyebrow {
   margin: 0 0 12px;
   color: var(--color-primary-orange);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 1.45px;
 }
@@ -332,14 +357,14 @@ button {
 .success-panel h1 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: clamp(38px, 7vw, 48px);
+  font-size: clamp(36px, 5vw, 44px);
 }
 
 .auth-description {
   margin: 10px 0 0;
   color: var(--color-secondary-text);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.65;
 }
 
 .auth-form {
@@ -356,20 +381,20 @@ button {
 
 .field-label {
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
 .auth-input {
   width: 100%;
-  height: 51px;
-  padding: 0 14px;
+  height: 52px;
+  padding: 0 15px;
   border: 1px solid var(--color-borders);
-  border-radius: 9px;
+  border-radius: 12px;
   outline: none;
   background: var(--color-surface);
   color: var(--color-deep-brown);
-  font-size: 14px;
+  font-size: 15px;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -435,22 +460,22 @@ button {
 .field-error {
   margin: -2px 0 0;
   color: #b83e39;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .primary-button {
   display: flex;
-  min-height: 51px;
+  min-height: 52px;
   align-items: center;
   justify-content: center;
   gap: 9px;
   margin-top: 3px;
-  padding: 0 18px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 9px;
-  background: var(--color-primary-orange);
+  border-radius: 12px;
+  background: var(--color-action);
   color: var(--color-surface);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
   cursor: pointer;
   transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
@@ -458,11 +483,7 @@ button {
 
 .primary-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: color-mix(
-    in srgb,
-    var(--color-primary-orange) 82%,
-    var(--color-deep-brown)
-  );
+  background: var(--color-action-hover);
   box-shadow: 0 5px 13px color-mix(in srgb, var(--color-deep-brown) 18%, transparent);
 }
 
@@ -472,9 +493,14 @@ button {
 }
 
 .primary-button:disabled {
-  background: var(--color-muted-beige);
+  background: #E5E5E5;
   color: var(--color-secondary-text);
   cursor: not-allowed;
+}
+
+.primary-button.ui-button-primary:disabled {
+  background: #E5E5E5;
+  color: var(--color-secondary-text);
 }
 
 .primary-button > svg {
@@ -499,12 +525,12 @@ button {
 
 .selected-email {
   display: flex;
-  min-height: 48px;
+  min-height: 52px;
   align-items: center;
   gap: 10px;
   padding: 6px 9px;
   border: 1px solid var(--color-borders);
-  border-radius: 9px;
+  border-radius: 12px;
   background: var(--color-surface);
 }
 
@@ -524,7 +550,7 @@ button {
 .selected-email-address {
   overflow: hidden;
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -535,7 +561,7 @@ button {
   border: 0;
   background: transparent;
   color: var(--color-primary-orange);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -555,7 +581,7 @@ button {
 .auth-footnote {
   margin: -1px 0 0;
   color: var(--color-secondary-text);
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
 }
 
@@ -568,7 +594,7 @@ button {
   padding: 10px 12px;
   border: 1px solid;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -643,7 +669,7 @@ button {
   padding: 16px 40px 19px;
   border-top: 1px solid var(--color-borders);
   color: var(--color-secondary-text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .footer-sparkle {
@@ -761,7 +787,7 @@ button {
   overflow: hidden;
   border: 1px solid var(--color-borders);
   border-radius: 22px;
-  background: var(--color-soft-cream);
+  background: var(--color-surface);
   box-shadow:
     0 32px 95px color-mix(in srgb, var(--color-deep-brown) 16%, transparent),
     0 4px 16px color-mix(in srgb, var(--color-deep-brown) 8%, transparent);
@@ -771,10 +797,10 @@ button {
   position: relative;
   display: grid;
   grid-template-columns: minmax(155px, 1fr) auto minmax(155px, 1fr);
-  min-height: 76px;
+  min-height: 82px;
   align-items: center;
   gap: 20px;
-  padding: 0 34px;
+  padding: 0 40px;
   border-bottom: 1px solid var(--color-borders);
   background: var(--color-surface);
 }
@@ -785,7 +811,7 @@ button {
   align-items: center;
   gap: 8px;
   color: var(--color-deep-brown);
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 720;
   letter-spacing: -1.1px;
   text-decoration: none;
@@ -814,25 +840,24 @@ button {
 
 .explore-nav-link {
   display: inline-flex;
-  min-height: 34px;
+  min-height: 40px;
   align-items: center;
   justify-content: center;
   padding: 0 13px;
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--color-secondary-text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 540;
   text-decoration: none;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
 a.explore-nav-link:hover {
-  background: var(--color-warm-beige);
-  color: var(--color-primary-orange);
+  background: var(--color-soft-cream);
+  color: var(--color-deep-brown);
 }
 
 .explore-nav-link.is-active {
-  background: var(--color-light-orange);
   color: var(--color-deep-brown);
   font-weight: 670;
 }
@@ -840,6 +865,11 @@ a.explore-nav-link:hover {
 .explore-nav-link.is-unavailable {
   color: var(--color-secondary-text);
   cursor: default;
+}
+
+.explore-nav-link.is-unavailable:hover {
+  background: var(--color-soft-cream);
+  color: var(--color-deep-brown);
 }
 
 .profile-menu {
@@ -876,7 +906,7 @@ a.explore-nav-link:hover {
   max-width: 130px;
   overflow: hidden;
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -884,13 +914,13 @@ a.explore-nav-link:hover {
 
 .profile-caption {
   color: var(--color-secondary-text);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .profile-avatar {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
   place-items: center;
   border: 2px solid var(--color-borders);
@@ -916,29 +946,29 @@ a.explore-nav-link:hover {
   z-index: 5;
   top: calc(100% + 13px);
   right: 0;
-  width: 230px;
+  width: 260px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  padding: 17px;
+  padding: 20px;
   border: 1px solid var(--color-borders);
   border-radius: 12px;
   background: var(--color-surface);
   box-shadow: 0 14px 42px color-mix(in srgb, var(--color-deep-brown) 14%, transparent);
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .profile-popover strong {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .profile-popover-label,
 .profile-popover p {
   margin: 0;
   color: var(--color-secondary-text);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -946,7 +976,7 @@ a.explore-nav-link:hover {
   max-width: 100%;
   overflow-wrap: anywhere;
   color: var(--color-secondary-text);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .profile-role {
@@ -955,64 +985,60 @@ a.explore-nav-link:hover {
   border-radius: 20px;
   background: var(--color-warm-beige);
   color: var(--color-deep-brown);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: capitalize;
 }
 
 .profile-action {
   width: 100%;
   margin-top: 7px;
-  padding: 9px 10px;
-  border-radius: 7px;
-  background: var(--color-primary-orange);
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--color-action);
   color: var(--color-surface);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
   text-align: center;
   text-decoration: none;
 }
 
 .profile-action:hover {
-  background: color-mix(
-    in srgb,
-    var(--color-primary-orange) 82%,
-    var(--color-deep-brown)
-  );
+  background: var(--color-action-hover);
 }
 
 .profile-menu-link {
   width: 100%;
   margin-top: 5px;
-  padding: 9px 10px;
-  border-radius: 7px;
+  padding: 10px 12px;
+  border-radius: 9px;
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   text-decoration: none;
 }
 
 .profile-menu-link:hover,
 .profile-menu-link:focus-visible {
-  background: var(--color-warm-beige);
-  color: var(--color-primary-orange);
+  background: var(--color-soft-cream);
+  color: var(--color-deep-brown);
 }
 
 .explore-search-wrap {
-  padding: 17px 34px 18px;
+  padding: 20px 40px;
   border-bottom: 1px solid var(--color-borders);
-  background: var(--color-warm-beige);
+  background: var(--color-surface);
 }
 
 .explore-search {
   display: grid;
   grid-template-columns: minmax(190px, 1.18fr) minmax(145px, 0.8fr) minmax(200px, 1.14fr) 116px;
   align-items: stretch;
-  gap: 8px;
-  padding: 7px;
+  gap: 6px;
+  padding: 8px;
   border: 1px solid var(--color-borders);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--color-surface);
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--color-deep-brown) 5%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
 }
 
 .search-field {
@@ -1020,7 +1046,7 @@ a.explore-nav-link:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 5px 12px;
+  padding: 7px 14px;
   border-right: 1px solid var(--color-borders);
   color: var(--color-secondary-text);
 }
@@ -1042,7 +1068,7 @@ a.explore-nav-link:hover {
 
 .search-field-label {
   color: var(--color-secondary-text);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 560;
 }
 
@@ -1055,7 +1081,7 @@ a.explore-nav-link:hover {
   outline: 0;
   background: transparent;
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .search-field input::placeholder {
@@ -1078,16 +1104,16 @@ a.explore-nav-link:hover {
 
 .search-submit {
   display: flex;
-  min-height: 43px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 0 13px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: var(--color-primary-orange);
   color: var(--color-surface);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 650;
   cursor: pointer;
   transition: background-color 140ms ease, transform 140ms ease;
@@ -1095,11 +1121,7 @@ a.explore-nav-link:hover {
 
 .search-submit:hover {
   transform: translateY(-1px);
-  background: color-mix(
-    in srgb,
-    var(--color-primary-orange) 82%,
-    var(--color-deep-brown)
-  );
+  background: var(--color-primary-hover);
 }
 
 .search-submit:focus-visible,
@@ -1118,7 +1140,8 @@ a.explore-nav-link:hover {
 }
 
 .activity-results {
-  padding: 20px 34px 38px;
+  padding: 28px 40px 48px;
+  background: var(--color-soft-cream);
 }
 
 .results-toolbar {
@@ -1140,7 +1163,7 @@ a.explore-nav-link:hover {
 .results-leading h1 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: 20px;
+  font-size: 28px;
   font-weight: 650;
   letter-spacing: -0.3px;
 }
@@ -1152,34 +1175,38 @@ a.explore-nav-link:hover {
 .results-leading p {
   margin: 4px 0 0;
   color: var(--color-secondary-text);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .filters-trigger {
   display: inline-flex;
-  min-height: 34px;
+  min-height: 42px;
   align-items: center;
   gap: 7px;
-  padding: 0 11px;
+  padding: 0 14px;
   border: 1px solid var(--color-borders);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--color-warm-beige);
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .filters-trigger:hover {
-  border-color: var(--color-muted-beige);
-  background: var(--color-light-orange);
+  border-color: #D1D1D1;
+  background: var(--color-soft-cream);
 }
 
 .filters-trigger > svg {
   width: 17px;
   height: 17px;
   color: var(--color-primary-orange);
+}
+
+.filters-trigger:hover > svg {
+  color: var(--color-secondary-text);
 }
 
 .filter-count {
@@ -1191,7 +1218,7 @@ a.explore-nav-link:hover {
   border-radius: 10px;
   background: var(--color-light-orange);
   color: var(--color-deep-brown);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1200,7 +1227,7 @@ a.explore-nav-link:hover {
   align-items: center;
   gap: 5px;
   color: var(--color-secondary-text);
-  font-size: 10px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -1211,7 +1238,7 @@ a.explore-nav-link:hover {
   outline: 0;
   background: transparent;
   color: var(--color-deep-brown);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 620;
   cursor: pointer;
 }
@@ -1220,7 +1247,7 @@ a.explore-nav-link:hover {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: 15px;
+  gap: 22px;
 }
 
 .activity-pagination {
@@ -1230,17 +1257,17 @@ a.explore-nav-link:hover {
   gap: 14px;
   margin-top: 20px;
   color: var(--color-secondary-text);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .activity-pagination button {
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 42px;
+  padding: 0 16px;
   border: 1px solid var(--color-borders);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--color-warm-beige);
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 620;
   cursor: pointer;
 }
@@ -1261,7 +1288,7 @@ a.explore-nav-link:hover {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--color-borders);
-  border-radius: 13px;
+  border-radius: 16px;
   background: var(--color-surface);
   color: inherit;
   box-shadow: 0 2px 6px color-mix(in srgb, var(--color-deep-brown) 5%, transparent);
@@ -1271,8 +1298,8 @@ a.explore-nav-link:hover {
 
 .activity-card:hover {
   transform: translateY(-3px);
-  border-color: var(--color-muted-beige);
-  box-shadow: 0 12px 25px color-mix(in srgb, var(--color-deep-brown) 12%, transparent);
+  border-color: #D1D1D1;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
 }
 
 .activity-card:focus-visible {
@@ -1283,7 +1310,7 @@ a.explore-nav-link:hover {
 .activity-card-image {
   position: relative;
   width: 100%;
-  aspect-ratio: 1.76 / 1;
+  aspect-ratio: 1.55 / 1;
   overflow: hidden;
   background-color: var(--color-muted-beige);
   background-position: center;
@@ -1296,20 +1323,20 @@ a.explore-nav-link:hover {
   bottom: 11px;
   display: inline-flex;
   align-items: center;
-  min-height: 23px;
-  padding: 0 8px;
+  min-height: 28px;
+  padding: 0 11px;
   border: 1px solid color-mix(in srgb, var(--color-soft-cream) 70%, transparent);
   border-radius: 20px;
   background: color-mix(in srgb, var(--color-soft-cream) 92%, transparent);
   color: var(--color-deep-brown);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 650;
   backdrop-filter: blur(7px);
 }
 
 .activity-category-badge {
   left: 11px;
-  background: color-mix(in srgb, var(--color-light-orange) 92%, transparent);
+  background: color-mix(in srgb, var(--color-soft-cream) 92%, transparent);
 }
 
 .activity-spots-badge {
@@ -1323,19 +1350,19 @@ a.explore-nav-link:hover {
 }
 
 .activity-card-content {
-  padding: 13px 14px 12px;
+  padding: 18px 18px 16px;
 }
 
 .activity-card-content h2 {
-  min-height: 38px;
+  min-height: 52px;
   display: -webkit-box;
   overflow: hidden;
-  margin: 0 0 7px;
+  margin: 0 0 9px;
   color: var(--color-deep-brown);
-  font-size: 18px;
-  font-weight: 660;
-  letter-spacing: -0.14px;
-  line-height: 1.45;
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.3px;
+  line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -1348,7 +1375,7 @@ a.explore-nav-link:hover {
   overflow: hidden;
   margin: 0 0 6px;
   color: var(--color-secondary-text);
-  font-size: 10px;
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1366,8 +1393,8 @@ a.explore-nav-link:hover {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
   border-top: 1px solid var(--color-borders);
 }
 
@@ -1380,21 +1407,21 @@ a.explore-nav-link:hover {
 
 .host-avatar {
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
   background: var(--color-light-orange);
   color: var(--color-deep-brown);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
 }
 
 .activity-host-name {
   overflow: hidden;
   color: var(--color-secondary-text);
-  font-size: 9px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1402,12 +1429,12 @@ a.explore-nav-link:hover {
 .activity-price {
   flex: 0 0 auto;
   color: var(--color-secondary-text);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .activity-price strong {
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 720;
 }
 
@@ -1439,24 +1466,24 @@ a.explore-nav-link:hover {
 .empty-activities h2 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 650;
 }
 
 .empty-activities p {
   margin: 7px 0 17px;
   color: var(--color-secondary-text);
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .empty-reset-button {
-  min-height: 36px;
-  padding: 0 13px;
+  min-height: 42px;
+  padding: 0 16px;
   border: 1px solid var(--color-borders);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--color-warm-beige);
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 620;
   cursor: pointer;
 }
@@ -1497,7 +1524,7 @@ a.explore-nav-link:hover {
 .filters-eyebrow {
   margin: 0 0 5px;
   color: var(--color-primary-orange);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 720;
   letter-spacing: 1.2px;
 }
@@ -1505,7 +1532,7 @@ a.explore-nav-link:hover {
 .filters-dialog-header h2 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: 32px;
+  font-size: 30px;
   font-weight: 650;
   letter-spacing: -0.7px;
 }
@@ -1513,7 +1540,7 @@ a.explore-nav-link:hover {
 .filters-dialog-header p:last-child {
   margin: 5px 0 0;
   color: var(--color-secondary-text);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .icon-button {
@@ -1559,7 +1586,7 @@ a.explore-nav-link:hover {
   margin: 0 0 11px;
   padding: 0;
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 680;
 }
 
@@ -1591,7 +1618,7 @@ a.explore-nav-link:hover {
   outline: 0;
   background: transparent;
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .category-options {
@@ -1607,7 +1634,7 @@ a.explore-nav-link:hover {
   align-items: center;
   gap: 8px;
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -1633,7 +1660,7 @@ a.explore-nav-link:hover {
   flex-direction: column;
   gap: 6px;
   color: var(--color-secondary-text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .filter-date-range input {
@@ -1646,7 +1673,7 @@ a.explore-nav-link:hover {
   outline: none;
   background: var(--color-surface);
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .filter-date-range input:focus {
@@ -1676,9 +1703,9 @@ a.explore-nav-link:hover {
 
 .filters-reset,
 .filters-apply {
-  min-height: 40px;
-  border-radius: 8px;
-  font-size: 11px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
   font-weight: 650;
   cursor: pointer;
 }
@@ -1694,29 +1721,25 @@ a.explore-nav-link:hover {
   min-width: 148px;
   padding: 0 18px;
   border: 0;
-  background: var(--color-primary-orange);
+  background: var(--color-action);
   color: var(--color-surface);
 }
 
-.filters-apply:hover {
-  background: color-mix(
-    in srgb,
-    var(--color-primary-orange) 82%,
-    var(--color-deep-brown)
-  );
+.filters-apply:hover:not(:disabled) {
+  background: var(--color-action-hover);
 }
 
 .activity-detail {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 25px 38px 55px;
+  padding: 36px 40px 64px;
 }
 
 .activity-detail-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
   align-items: start;
-  gap: 34px;
+  gap: 48px;
 }
 
 .activity-detail-image {
@@ -1725,7 +1748,7 @@ a.explore-nav-link:hover {
   width: 100%;
   aspect-ratio: 1.1 / 1;
   overflow: hidden;
-  border-radius: 15px;
+  border-radius: 20px;
   background-color: var(--color-muted-beige);
   background-position: center;
   background-size: cover;
@@ -1745,7 +1768,7 @@ a.explore-nav-link:hover {
 .detail-eyebrow {
   margin: 0 0 9px;
   color: var(--color-primary-orange);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 690;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -1754,7 +1777,7 @@ a.explore-nav-link:hover {
 .activity-detail-copy h1 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: clamp(42px, 5vw, 64px);
+  font-size: clamp(36px, 4vw, 48px);
 }
 
 .detail-facts {
@@ -1765,12 +1788,12 @@ a.explore-nav-link:hover {
 }
 
 .detail-facts span {
-  padding: 8px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--color-borders);
-  border-radius: 7px;
+  border-radius: 10px;
   background: var(--color-warm-beige);
   color: var(--color-secondary-text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .detail-facts strong {
@@ -1781,8 +1804,8 @@ a.explore-nav-link:hover {
 .detail-description {
   margin: 0;
   color: var(--color-secondary-text);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 1.75;
 }
 
 .detail-host {
@@ -1806,12 +1829,12 @@ a.explore-nav-link:hover {
   flex-direction: column;
   gap: 4px;
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .detail-host-caption {
   color: var(--color-secondary-text);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .detail-address {
@@ -1820,12 +1843,12 @@ a.explore-nav-link:hover {
   gap: 6px;
   margin-top: 18px;
   color: var(--color-secondary-text);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .detail-address strong {
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 15px;
 }
 
 @media (max-width: 980px) {
@@ -1844,7 +1867,7 @@ a.explore-nav-link:hover {
 
   .explore-nav-link {
     padding: 0 9px;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .explore-search-wrap {
@@ -1903,9 +1926,9 @@ a.explore-nav-link:hover {
   }
 
   .explore-nav-link {
-    min-height: 30px;
+    min-height: 36px;
     padding: 0 10px;
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .profile-summary {
@@ -1948,11 +1971,11 @@ a.explore-nav-link:hover {
 
   .search-submit {
     grid-column: 1 / -1;
-    min-height: 40px;
+    min-height: 46px;
   }
 
   .activity-results {
-    padding: 16px 15px 25px;
+    padding: 22px 18px 32px;
   }
 
   .results-toolbar {
@@ -1969,16 +1992,17 @@ a.explore-nav-link:hover {
   }
 
   .results-leading h1 {
-    font-size: 18px;
+    font-size: 23px;
   }
 
   .results-leading p {
     max-width: 230px;
+    font-size: 13px;
     line-height: 1.45;
   }
 
   .filters-trigger {
-    min-height: 33px;
+    min-height: 42px;
     flex: 0 0 auto;
   }
 
@@ -1988,11 +2012,11 @@ a.explore-nav-link:hover {
 
   .activity-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 16px;
   }
 
   .activity-card {
-    border-radius: 11px;
+    border-radius: 15px;
   }
 
   .activity-card-image {
@@ -2002,9 +2026,9 @@ a.explore-nav-link:hover {
   .activity-category-badge,
   .activity-spots-badge {
     bottom: 8px;
-    min-height: 20px;
-    padding: 0 6px;
-    font-size: 8px;
+    min-height: 26px;
+    padding: 0 9px;
+    font-size: 11px;
   }
 
   .activity-category-badge {
@@ -2016,30 +2040,30 @@ a.explore-nav-link:hover {
   }
 
   .activity-card-content {
-    padding: 10px 9px;
+    padding: 16px;
   }
 
   .activity-card-content h2 {
-    min-height: 36px;
-    font-size: 16px;
+    min-height: 48px;
+    font-size: 18px;
   }
 
   .activity-card-location,
   .activity-card-date {
     gap: 4px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .activity-card-footer {
     gap: 4px;
-    margin-top: 9px;
-    padding-top: 8px;
+    margin-top: 13px;
+    padding-top: 10px;
   }
 
   .host-avatar {
-    width: 21px;
-    height: 21px;
-    font-size: 7px;
+    width: 27px;
+    height: 27px;
+    font-size: 9px;
   }
 
   .activity-host {
@@ -2047,16 +2071,16 @@ a.explore-nav-link:hover {
   }
 
   .activity-host-name {
-    max-width: 57px;
-    font-size: 8px;
+    max-width: 120px;
+    font-size: 11px;
   }
 
   .activity-price {
-    font-size: 8px;
+    font-size: 11px;
   }
 
   .activity-price strong {
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .filters-dialog {
@@ -2085,7 +2109,7 @@ a.explore-nav-link:hover {
   }
 
   .activity-detail {
-    padding: 18px 17px 30px;
+    padding: 24px 18px 40px;
   }
 
   .activity-detail-layout {
@@ -2096,7 +2120,7 @@ a.explore-nav-link:hover {
   .activity-detail-image {
     position: relative;
     top: auto;
-    aspect-ratio: 1.4 / 1;
+    aspect-ratio: 1.25 / 1;
   }
 }
 
@@ -2111,7 +2135,7 @@ a.explore-nav-link:hover {
   overflow: visible;
   border: 0;
   border-radius: 0;
-  background: var(--color-soft-cream);
+  background: var(--color-surface);
   box-shadow: none;
 }
 
@@ -2128,21 +2152,21 @@ a.explore-nav-link:hover {
 @media (max-width: 390px) {
   .activity-card-content h2 {
     min-height: 0;
-    font-size: 15px;
+    font-size: 17px;
   }
 
   .activity-card-location,
   .activity-card-date {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .activity-host-name {
     max-width: none;
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .activity-price strong {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .category-options,
@@ -2154,17 +2178,17 @@ a.explore-nav-link:hover {
 .my-activities-content {
   width: min(1120px, 100%);
   margin: 0 auto;
-  padding: clamp(26px, 5vw, 56px) clamp(18px, 4vw, 42px) 64px;
+  padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 48px) 72px;
 }
 
 .my-activities-intro {
-  margin-bottom: 32px;
+  margin-bottom: 40px;
 }
 
 .my-activities-intro .eyebrow {
   margin: 0 0 9px;
   color: var(--color-primary-orange);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -2172,14 +2196,14 @@ a.explore-nav-link:hover {
 .my-activities-intro h1 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: clamp(42px, 7vw, 64px);
+  font-size: clamp(36px, 5vw, 48px);
 }
 
 .my-activities-intro > p:last-child {
   margin: 10px 0 0;
   color: var(--color-secondary-text);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.65;
 }
 
 .my-activities-filters {
@@ -2205,13 +2229,13 @@ a.explore-nav-link:hover {
 
 .my-activities-section-heading h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 27px;
 }
 
 .my-activities-section-heading p {
   margin: 5px 0 0;
   color: var(--color-secondary-text);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -2220,26 +2244,26 @@ a.explore-nav-link:hover {
   align-items: center;
   flex: 0 0 auto;
   gap: 9px;
-  min-height: 42px;
+  min-height: 46px;
   padding: 0 13px;
   border: 1px solid var(--color-borders);
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-deep-brown);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .my-activities-filter:hover {
-  border-color: var(--color-primary-orange);
+  border-color: #D1D1D1;
 }
 
 .my-activities-filter.is-active {
-  border-color: var(--color-deep-brown);
-  background: var(--color-deep-brown);
-  color: var(--color-surface);
+  border-color: var(--color-primary-orange);
+  background: var(--color-light-orange);
+  color: var(--color-deep-brown);
 }
 
 .my-activities-filter:focus-visible {
@@ -2257,13 +2281,13 @@ a.explore-nav-link:hover {
   border-radius: 999px;
   background: var(--color-warm-beige);
   color: var(--color-deep-brown);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .my-activities-filter.is-active .my-activities-filter-count {
-  background: color-mix(in srgb, var(--color-surface) 18%, transparent);
-  color: var(--color-surface);
+  background: var(--color-surface);
+  color: var(--color-primary-orange);
 }
 
 .my-activities-filter-empty {
@@ -2285,6 +2309,7 @@ a.explore-nav-link:hover {
   display: grid;
   grid-template-columns: minmax(170px, 0.38fr) minmax(0, 1fr);
   overflow: hidden;
+  padding: 0;
   color: inherit;
   text-decoration: none;
   transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
@@ -2292,8 +2317,8 @@ a.explore-nav-link:hover {
 
 .my-activity-card:hover {
   transform: translateY(-2px);
-  border-color: var(--color-muted-beige);
-  box-shadow: 0 12px 25px color-mix(in srgb, var(--color-deep-brown) 10%, transparent);
+  border-color: #D1D1D1;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
 }
 
 .my-activity-card:focus-visible,
@@ -2303,7 +2328,7 @@ a.explore-nav-link:hover {
 }
 
 .my-activity-cover {
-  min-height: 180px;
+  min-height: 210px;
   background-color: var(--color-muted-beige);
   background-position: center;
   background-size: cover;
@@ -2313,8 +2338,8 @@ a.explore-nav-link:hover {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 22%, transparent), transparent 45%),
-    linear-gradient(135deg, var(--color-warm-beige), #e9ded0);
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 18%, transparent), transparent 45%),
+    linear-gradient(135deg, var(--color-surface), var(--color-light-orange));
 }
 
 .my-activity-cover-mark {
@@ -2329,7 +2354,7 @@ a.explore-nav-link:hover {
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  padding: 18px 20px;
+  padding: 22px 24px;
 }
 
 .my-activity-card-heading {
@@ -2343,7 +2368,7 @@ a.explore-nav-link:hover {
 .my-activity-category {
   overflow: hidden;
   color: var(--color-secondary-text);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2356,9 +2381,9 @@ a.explore-nav-link:hover {
   min-height: 25px;
   padding: 0 9px;
   border-radius: 20px;
-  background: #f5efe5;
-  color: #675339;
-  font-size: 11px;
+  background: var(--color-light-orange);
+  color: var(--color-deep-brown);
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -2379,8 +2404,8 @@ a.explore-nav-link:hover {
 }
 
 .my-activity-card-content h3 {
-  margin: 11px 0 12px;
-  font-size: 19px;
+  margin: 14px 0;
+  font-size: 21px;
 }
 
 .my-activity-fact {
@@ -2390,7 +2415,7 @@ a.explore-nav-link:hover {
   gap: 7px;
   margin: 0 0 7px;
   color: var(--color-secondary-text);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -2409,7 +2434,7 @@ a.explore-nav-link:hover {
   margin-top: auto;
   padding-top: 12px;
   color: var(--color-primary-orange);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -2430,14 +2455,14 @@ a.explore-nav-link:hover {
 
 .my-activities-state p {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
 .my-activities-state h2 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: 20px;
+  font-size: 23px;
 }
 
 .my-activities-empty .ui-button,
@@ -2452,12 +2477,12 @@ a.explore-nav-link:hover {
 .my-profile-content {
   width: min(900px, 100%);
   margin: 0 auto;
-  padding: clamp(26px, 5vw, 56px) clamp(18px, 4vw, 42px) 64px;
+  padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 48px) 72px;
 }
 
 .my-profile-card {
   display: grid;
-  gap: 26px;
+  gap: 30px;
   padding: clamp(20px, 4vw, 32px);
 }
 
@@ -2482,8 +2507,8 @@ a.explore-nav-link:hover {
   border: 2px solid var(--color-borders);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 22%, transparent), transparent 45%),
-    linear-gradient(135deg, var(--color-warm-beige), #e9ded0);
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 18%, transparent), transparent 45%),
+    linear-gradient(135deg, var(--color-surface), var(--color-light-orange));
   color: var(--color-deep-brown);
   font-size: 30px;
   font-weight: 700;
@@ -2502,7 +2527,7 @@ a.explore-nav-link:hover {
 .my-profile-identity h2 {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(22px, 4vw, 30px);
+  font-size: clamp(24px, 4vw, 32px);
 }
 
 .my-profile-email {
@@ -2539,13 +2564,13 @@ a.explore-nav-link:hover {
 
 .my-profile-detail h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 24px;
 }
 
 .my-profile-detail p {
   margin: 12px 0 0;
   color: var(--color-secondary-text);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.7;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -2577,8 +2602,8 @@ a.explore-nav-link:hover {
   border: 2px solid var(--color-borders);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 22%, transparent), transparent 45%),
-    linear-gradient(135deg, var(--color-warm-beige), #e9ded0);
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 18%, transparent), transparent 45%),
+    linear-gradient(135deg, var(--color-surface), var(--color-light-orange));
   color: var(--color-deep-brown);
   font-size: 30px;
   font-weight: 700;
@@ -2593,14 +2618,14 @@ a.explore-nav-link:hover {
 
 .edit-profile-photo-details h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
 }
 
 .edit-profile-photo-details > p {
   max-width: 430px;
   margin: 0;
   color: var(--color-secondary-text);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.55;
 }
 
@@ -2655,7 +2680,7 @@ a.explore-nav-link:hover {
 .edit-profile-field label {
   padding-top: 9px;
   color: var(--color-deep-brown);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -2675,7 +2700,7 @@ a.explore-nav-link:hover {
   background: transparent;
   color: var(--color-deep-brown);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -2797,7 +2822,7 @@ a.explore-nav-link:hover {
   }
 
   .my-activity-card-content {
-    padding: 15px;
+    padding: 18px;
   }
 
   .my-activity-card-heading {
@@ -2805,6 +2830,6 @@ a.explore-nav-link:hover {
   }
 
   .my-activity-card-content h3 {
-    font-size: 17px;
+    font-size: 19px;
   }
 }
