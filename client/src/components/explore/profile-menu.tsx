@@ -1,7 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  CalendarDays,
+  ChevronDown,
+  LogOut,
+  UserRound,
+} from "lucide-react";
+import { useApolloClient } from "@apollo/client/react";
+import { logoutSession } from "@/lib/apollo/refresh-session";
 import { useAuthContext } from "@/providers/auth-provider";
 
 function initials(name: string | undefined) {
@@ -15,7 +24,32 @@ function initials(name: string | undefined) {
 }
 
 export default function ProfileMenu() {
-  const { user, isRestoring } = useAuthContext();
+  const { user, isRestoring, clearAuthentication } = useAuthContext();
+  const apolloClient = useApolloClient();
+  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+    const logoutRequest = logoutSession();
+    clearAuthentication();
+
+    try {
+      await logoutRequest;
+    } catch (error) {
+      console.error("Logout request failed.", error);
+    }
+
+    try {
+      await apolloClient.clearStore();
+    } catch (error) {
+      console.error("Apollo cache could not be cleared after logout.", error);
+    }
+
+    router.replace("/explore");
+  }
 
   return (
     <details aria-busy={isRestoring} className="profile-menu">
@@ -54,9 +88,6 @@ export default function ProfileMenu() {
       <div hidden={isRestoring} className="profile-popover ui-dropdown-menu">
         {user ? (
           <>
-            <strong>{user.name}</strong>
-            <span className="profile-email">{user.email}</span>
-            <span className="profile-role">{user.role.toLowerCase()}</span>
             <Link
               className="profile-menu-link"
               href="/profile"
@@ -65,7 +96,8 @@ export default function ProfileMenu() {
                 if (menu) menu.open = false;
               }}
             >
-              My Profile
+              <UserRound aria-hidden="true" size={16} />
+              Profile
             </Link>
             <Link
               className="profile-menu-link"
@@ -75,8 +107,22 @@ export default function ProfileMenu() {
                 if (menu) menu.open = false;
               }}
             >
+              <CalendarDays aria-hidden="true" size={16} />
               My Activities
             </Link>
+            <button
+              className="profile-menu-link profile-logout"
+              disabled={isLoggingOut}
+              onClick={(event) => {
+                const menu = event.currentTarget.closest("details");
+                if (menu) menu.open = false;
+                void handleLogout();
+              }}
+              type="button"
+            >
+              <LogOut aria-hidden="true" size={16} />
+              Logout
+            </button>
           </>
         ) : (
           <>

@@ -17,6 +17,7 @@ const AUTH_OPERATION_NAMES = new Set([
   "Login",
   "Register",
   "RefreshToken",
+  "Logout",
 ]);
 
 export function createErrorLink() {

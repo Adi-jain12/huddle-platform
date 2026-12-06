@@ -32,7 +32,9 @@ export const createContext = async ({
 
   const authorization = req.get("authorization");
 
-  if (authorization) {
+  const isLogoutOperation = req.body?.operationName === "Logout";
+
+  if (authorization && !isLogoutOperation) {
     const [scheme, token, ...extra] = authorization.split(" ");
 
     if (

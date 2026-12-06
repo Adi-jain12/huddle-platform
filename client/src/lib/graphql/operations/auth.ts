@@ -81,6 +81,12 @@ export type RefreshData = {
   };
 };
 
+export type LogoutData = {
+  logout: {
+    success: boolean;
+  };
+};
+
 export const ME: TypedDocumentNode<
   MyProfileData,
   Record<string, never>
@@ -166,6 +172,17 @@ export const REFRESH_TOKEN: TypedDocumentNode<
         email
         role
       }
+    }
+  }
+`;
+
+export const LOGOUT: TypedDocumentNode<
+  LogoutData,
+  Record<string, never>
+> = gql`
+  mutation Logout {
+    logout {
+      success
     }
   }
 `;

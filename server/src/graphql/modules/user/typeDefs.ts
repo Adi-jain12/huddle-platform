@@ -64,6 +64,10 @@ export const userTypeDefs = `#graphql
     user: RegisteredUser!
   }
 
+  type LogoutPayload {
+    success: Boolean!
+  }
+
   type Query {
     users: [User!]!
     checkEmail(email: String!): EmailCheckResponse!
@@ -74,6 +78,7 @@ export const userTypeDefs = `#graphql
     register(input: RegisterInput!): RegisterPayload!
     login(input: LoginInput!): LoginPayload!
     refreshToken: RefreshPayload!
+    logout: LogoutPayload!
     updateMyProfile(input: UpdateMyProfileInput!): MyProfile!
   }
 `;

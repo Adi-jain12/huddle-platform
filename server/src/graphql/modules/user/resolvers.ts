@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 import type { GraphQLContext } from "../../context.js";
-import { checkEmailExists, getMyProfile, loginUser, refreshAccessToken, registerUser, updateMyProfile } from './service.js';
+import { checkEmailExists, getMyProfile, loginUser, refreshAccessToken, registerUser, revokeRefreshSession, updateMyProfile } from './service.js';
 import { requireAuth, requireRole } from '../../utils.js';
 
 export const userResolvers = {
@@ -125,6 +125,28 @@ export const userResolvers = {
         accessToken: result.accessToken,
         user: result.user,
       };
+    },
+
+    logout: async (
+      _: unknown,
+      __: unknown,
+      { req, res, db }: GraphQLContext,
+    ) => {
+      try {
+        const refreshToken = req.cookies?.refreshToken;
+        if (refreshToken) {
+          await revokeRefreshSession(refreshToken, db);
+        }
+
+        return { success: true };
+      } finally {
+        res.clearCookie("refreshToken", {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+          path: "/graphql",
+        });
+      }
     },
 
     updateMyProfile: async (

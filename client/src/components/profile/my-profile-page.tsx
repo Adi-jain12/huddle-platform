@@ -148,7 +148,7 @@ export default function MyProfilePage() {
         <div className="my-profile-content">
           <header className="my-activities-intro">
             <p className="eyebrow">YOUR HUDDLE ACCOUNT</p>
-            <h1 className="type-display">My Profile</h1>
+            <h1 className="type-display">Profile</h1>
           </header>
 
           {authStatus === "loading" ? (

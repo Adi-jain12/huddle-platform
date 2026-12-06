@@ -47,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     tokenManager.clearAccessToken();
     setUser(null);
     setStatus("unauthenticated");
+    setRestoreError(null);
   }, []);
 
   const updateAuthenticatedUserName = useCallback((name: string) => {

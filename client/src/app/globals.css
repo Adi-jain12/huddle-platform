@@ -920,32 +920,11 @@ a.explore-nav-link:hover {
   font-size: 14px;
 }
 
-.profile-popover strong {
-  font-size: 15px;
-}
-
 .profile-popover p {
   margin: 0;
   color: var(--color-secondary-text);
   font-size: 13px;
   line-height: 1.5;
-}
-
-.profile-email {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  color: var(--color-secondary-text);
-  font-size: 13px;
-}
-
-.profile-role {
-  margin-top: 3px;
-  padding: 4px 7px;
-  border-radius: 20px;
-  background: var(--color-warm-beige);
-  color: var(--color-deep-brown);
-  font-size: 12px;
-  text-transform: capitalize;
 }
 
 .profile-action {
@@ -966,6 +945,9 @@ a.explore-nav-link:hover {
 }
 
 .profile-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   width: 100%;
   margin-top: 5px;
   padding: 10px 12px;
@@ -980,6 +962,25 @@ a.explore-nav-link:hover {
 .profile-menu-link:focus-visible {
   background: var(--color-soft-cream);
   color: var(--color-deep-brown);
+}
+
+.profile-logout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border: 0;
+  border-top: 1px solid var(--color-borders);
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.profile-logout:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .explore-search-wrap {

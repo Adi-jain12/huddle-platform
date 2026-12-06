@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 import type { GraphQLContext } from "../../context.js";
-import { loginSchema, registerSchema, updateMyProfileSchema } from './validation';
+import { loginSchema, registerSchema, updateMyProfileSchema } from './validation.js';
 import bcrypt from 'bcryptjs';
 import jwt from "jsonwebtoken";
 import { randomBytes, createHash, randomUUID } from "node:crypto";
@@ -351,4 +351,26 @@ export const refreshAccessToken = async (
   }
 
   return result;
+};
+
+export const revokeRefreshSession = async (
+  rawRefreshToken: string,
+  db: GraphQLContext["db"],
+) => {
+  const tokenHash = hashToken(rawRefreshToken);
+
+  await db.transaction(async (tx: any) => {
+    const session = await tx.orm.public.RefreshSession
+      .where({ tokenHash })
+      .forUpdate()
+      .first();
+
+    if (!session || session.revokedAt) {
+      return;
+    }
+
+    await tx.orm.public.RefreshSession
+      .where({ id: session.id })
+      .update({ revokedAt: new Date() });
+  });
 };
