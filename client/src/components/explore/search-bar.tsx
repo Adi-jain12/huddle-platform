@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, MapPin, Search, UsersRound } from "lucide-react";
+import { Search } from "lucide-react";
 import type { SearchCriteria, SearchDate } from "@/hooks/use-explore-activities";
 import type { ActivityCategory } from "@/types/activity";
 
@@ -33,7 +33,6 @@ export default function SearchBar({
       }}
     >
       <label className="search-field search-location">
-        <MapPin aria-hidden="true" size={20} strokeWidth={1.5} />
         <span className="search-field-copy">
           <span className="search-field-label">Location</span>
           <input
@@ -48,7 +47,6 @@ export default function SearchBar({
       </label>
 
       <label className="search-field">
-        <CalendarDays aria-hidden="true" size={20} strokeWidth={1.5} />
         <span className="search-field-copy">
           <span className="search-field-label">Date</span>
           <select
@@ -72,7 +70,6 @@ export default function SearchBar({
       </label>
 
       <label className="search-field search-category">
-        <UsersRound aria-hidden="true" size={20} strokeWidth={1.5} />
         <span className="search-field-copy">
           <span className="search-field-label">Activity</span>
           <select
@@ -96,9 +93,12 @@ export default function SearchBar({
         </span>
       </label>
 
-      <button className="search-submit ui-button ui-button-primary" type="submit">
+      <button
+        aria-label="Search"
+        className="search-submit ui-button ui-button-primary"
+        type="submit"
+      >
         <Search aria-hidden="true" size={20} strokeWidth={1.7} />
-        <span>Search</span>
       </button>
     </form>
   );

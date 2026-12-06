@@ -290,11 +290,11 @@ export default function ActivityDetailPage({
     (participationLoading || Boolean(participationError));
   const actionLabel = (() => {
     if (authStatus === "unauthenticated") {
-      return availabilityNotice?.buttonLabel ?? "Log in to request to join";
+      return availabilityNotice?.buttonLabel ?? "Log in to Join";
     }
     if (participationNotice) return participationNotice.buttonLabel;
     if (availabilityNotice) return availabilityNotice.buttonLabel;
-    return "Join In";
+    return "Request to Join";
   })();
   const actionPending =
     authStatus === "loading" || participationLoading || submitting;
@@ -404,7 +404,7 @@ export default function ActivityDetailPage({
                         />
                       )}
                       {actionLabel}
-                      {actionLabel === "Join In" && (
+                      {actionLabel === "Request to Join" && (
                         <ArrowRight aria-hidden="true" size={18} />
                       )}
                     </button>
