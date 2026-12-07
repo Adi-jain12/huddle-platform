@@ -761,8 +761,9 @@ button {
   align-items: center;
   gap: 20px;
   padding: 0 40px;
-  border-bottom: 1px solid var(--color-borders);
-  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-deep-brown);
+  background: var(--color-deep-brown);
+  color: var(--color-surface);
 }
 
 .explore-brand {
@@ -770,7 +771,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-deep-brown);
+  color: var(--color-surface);
   font-size: 23px;
   font-weight: 720;
   letter-spacing: -1.1px;
@@ -805,7 +806,7 @@ button {
   justify-content: center;
   padding: 0 13px;
   border-radius: 10px;
-  color: var(--color-secondary-text);
+  color: var(--color-surface);
   font-size: 14px;
   font-weight: 540;
   text-decoration: none;
@@ -813,23 +814,23 @@ button {
 }
 
 a.explore-nav-link:hover {
-  background: var(--color-soft-cream);
-  color: var(--color-deep-brown);
+  background: var(--color-action-hover);
+  color: var(--color-surface);
 }
 
 .explore-nav-link.is-active {
-  color: var(--color-deep-brown);
+  color: var(--color-surface);
   font-weight: 670;
 }
 
 .explore-nav-link.is-unavailable {
-  color: var(--color-secondary-text);
+  color: color-mix(in srgb, var(--color-surface) 68%, transparent);
   cursor: default;
 }
 
 .explore-nav-link.is-unavailable:hover {
-  background: var(--color-soft-cream);
-  color: var(--color-deep-brown);
+  background: var(--color-action-hover);
+  color: var(--color-surface);
 }
 
 .profile-menu {
@@ -865,7 +866,7 @@ a.explore-nav-link:hover {
 .profile-name {
   max-width: 130px;
   overflow: hidden;
-  color: var(--color-deep-brown);
+  color: var(--color-surface);
   font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -873,7 +874,7 @@ a.explore-nav-link:hover {
 }
 
 .profile-caption {
-  color: var(--color-secondary-text);
+  color: color-mix(in srgb, var(--color-surface) 72%, transparent);
   font-size: 12px;
 }
 
@@ -883,7 +884,7 @@ a.explore-nav-link:hover {
   height: 40px;
   flex: 0 0 auto;
   place-items: center;
-  border: 2px solid var(--color-borders);
+  border: 2px solid color-mix(in srgb, var(--color-surface) 28%, transparent);
   border-radius: 50%;
   background: var(--color-light-orange);
   color: var(--color-deep-brown);
@@ -894,7 +895,7 @@ a.explore-nav-link:hover {
 .profile-chevron {
   width: 14px;
   height: 14px;
-  color: var(--color-secondary-text);
+  color: var(--color-surface);
 }
 
 .profile-menu[open] .profile-chevron {
@@ -2193,6 +2194,38 @@ a.explore-nav-link:hover {
   box-shadow: none;
 }
 
+.explore-backdrop.explore-results-backdrop {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.explore-shell.explore-results-shell {
+  display: grid;
+  height: 100vh;
+  min-height: 0;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.explore-results-shell > .explore-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.explore-results-shell > .explore-search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
+
+.explore-results-shell > .activity-results {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .explore-shell.explore-page-shell.activity-detail-shell {
   background: var(--color-soft-cream);
 }
@@ -2200,6 +2233,11 @@ a.explore-nav-link:hover {
 @media (max-width: 680px) {
   .explore-shell.explore-page-shell {
     min-height: 100dvh;
+  }
+
+  .explore-backdrop.explore-results-backdrop,
+  .explore-shell.explore-results-shell {
+    height: 100dvh;
   }
 
   .activity-detail-copy {
