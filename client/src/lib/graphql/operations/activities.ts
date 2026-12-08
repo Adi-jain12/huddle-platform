@@ -53,6 +53,17 @@ export type ActivitiesData = {
   activities: GraphQLActivity[];
 };
 
+export type MyHostedActivitiesData = {
+  myHostedActivities: GraphQLActivity[];
+};
+
+export type MyHostedActivitiesVariables = {
+  input?: {
+    limit?: number;
+    offset?: number;
+  };
+};
+
 export type ActivityCategoriesData = {
   activityCategories: ActivityCategory[];
 };
@@ -94,6 +105,37 @@ export const ACTIVITIES: TypedDocumentNode<
       coverImage
       locationName
       address
+      startsAt
+      endsAt
+      capacity
+      approvedCount
+      status
+      category {
+        id
+        name
+        slug
+        isActive
+      }
+      host {
+        id
+        name
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const MY_HOSTED_ACTIVITIES: TypedDocumentNode<
+  MyHostedActivitiesData,
+  MyHostedActivitiesVariables
+> = gql`
+  query MyHostedActivities($input: GetMyHostedActivitiesInput) {
+    myHostedActivities(input: $input) {
+      id
+      title
+      coverImage
+      locationName
       startsAt
       endsAt
       capacity

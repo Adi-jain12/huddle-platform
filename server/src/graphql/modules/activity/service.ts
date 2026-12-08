@@ -297,17 +297,20 @@ export async function getMyHostedActivities(
   const limit = input.limit ?? 20;
   const offset = input.offset ?? 0;
 
-  const activities = await db.orm.public.Activity
-    .where({ hostId: userId })
-    .orderBy([
-      (activity : { createdAt: any }) => activity.createdAt.desc(),
-      (activity : { id: any }) => activity.id.desc(),
-    ])
-    .limit(limit)
-    .offset(offset)
-    .all();
-
-  return activities;
+  return withActiveHostAccess(
+    { id: userId, role: "HOST" },
+    db,
+    async (transaction) =>
+      transaction.orm.public.Activity
+        .where({ hostId: userId })
+        .orderBy([
+          (activity: { createdAt: any }) => activity.createdAt.desc(),
+          (activity: { id: any }) => activity.id.desc(),
+        ])
+        .limit(limit)
+        .offset(offset)
+        .all(),
+  );
 }
 
 

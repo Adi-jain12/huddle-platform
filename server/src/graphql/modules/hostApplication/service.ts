@@ -102,6 +102,12 @@ export async function getLatestHostApplication(
     .first();
 }
 
+export async function getMyHostProfile(userId: string, db: Database) {
+  return db.orm.public.HostProfile
+    .where({ userId })
+    .first();
+}
+
 export async function getHostApplicationHistory(
   userId: string,
   db: Database,

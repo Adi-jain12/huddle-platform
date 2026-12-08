@@ -40,6 +40,7 @@ export const hostApplicationTypeDefs = `#graphql
   type Query {
     myLatestHostApplication: HostApplication
     myHostApplicationHistory: [HostApplication!]!
+    myHostProfile: HostProfile
     pendingHostApplications: [HostApplication!]!
     hostApplication(id: ID!): HostApplication
   }

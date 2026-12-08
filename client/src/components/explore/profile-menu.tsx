@@ -122,7 +122,7 @@ export default function ProfileMenu() {
             {user.role !== "ADMIN" && (
               <Link
                 className="profile-menu-link"
-                href="/become-a-host"
+                href={user.role === "HOST" ? "/host" : "/become-a-host"}
                 onClick={(event) => {
                   const menu = event.currentTarget.closest("details");
                   if (menu) menu.open = false;
@@ -130,7 +130,7 @@ export default function ProfileMenu() {
               >
                 <ClipboardList aria-hidden="true" size={16} />
                 {user.role === "HOST"
-                  ? "Host status"
+                  ? "Host Dashboard"
                   : hostApplicationData?.myLatestHostApplication?.status ===
                       "PENDING"
                     ? "Application pending"

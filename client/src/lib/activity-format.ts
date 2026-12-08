@@ -1,4 +1,5 @@
 import type { ExploreActivity } from "@/types/activity";
+import type { GraphQLActivity } from "@/lib/graphql/operations/activities";
 
 export function availableSpots(
   activity: Pick<ExploreActivity, "capacity" | "approvedCount">,
@@ -14,4 +15,15 @@ export function formatActivityPrice(price: number | null | undefined) {
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(price);
+}
+
+export const activityStatusLabels = {
+  PUBLISHED: "Published",
+  DRAFT: "Draft",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+} satisfies Record<GraphQLActivity["status"], string>;
+
+export function getActivityStatusLabel(status: GraphQLActivity["status"]) {
+  return activityStatusLabels[status];
 }

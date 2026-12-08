@@ -7,6 +7,7 @@ import {
   getHostApplicationById,
   getHostApplicationHistory,
   getLatestHostApplication,
+  getMyHostProfile,
   getPendingHostApplications,
   rejectHostApplication,
   revokeHostAccess,
@@ -28,6 +29,15 @@ export const hostApplicationResolvers = {
     ) => {
       const user = requireAuth(context);
       return getLatestHostApplication(user.id, context.db);
+    },
+
+    myHostProfile: (
+      _parent: unknown,
+      _args: unknown,
+      context: GraphQLContext,
+    ) => {
+      const user = requireRole(context, ["HOST"]);
+      return getMyHostProfile(user.id, context.db);
     },
 
     myHostApplicationHistory: (

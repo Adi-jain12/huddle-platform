@@ -32,6 +32,19 @@ export type MyHostApplicationHistoryData = {
   myHostApplicationHistory: HostApplication[];
 };
 
+export type HostProfileStatus = "ACTIVE" | "SUSPENDED" | "REVOKED";
+
+export type HostProfile = {
+  userId: string;
+  status: HostProfileStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type MyHostProfileData = {
+  myHostProfile: HostProfile | null;
+};
+
 export type SubmitHostApplicationInput = {
   motivation: string;
   hasOrganizedBefore: boolean;
@@ -94,6 +107,20 @@ export const MY_HOST_APPLICATION_HISTORY: TypedDocumentNode<
       }
       reviewedAt
       rejectionReason
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const MY_HOST_PROFILE: TypedDocumentNode<
+  MyHostProfileData,
+  Record<string, never>
+> = gql`
+  query MyHostProfile {
+    myHostProfile {
+      userId
+      status
       createdAt
       updatedAt
     }

@@ -110,7 +110,6 @@ type Participation {
 type Query {
   activity(id: ID!): Activity
   activityCategories: [ActivityCategory!]!
-  myHostedActivities: [Activity!]!
   activities(input: GetActivitiesInput): [Activity!]!
   myHostedActivities(input: GetMyHostedActivitiesInput): [Activity!]!
   myParticipation(activityId: ID!): Participation
