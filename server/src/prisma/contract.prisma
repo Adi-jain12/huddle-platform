@@ -7,6 +7,18 @@ enum UserRole {
   ADMIN
 }
 
+enum HostApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum HostAccessStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
 model User {
   id           String   @id @onCreate(uuid())
   name         String
@@ -22,9 +34,51 @@ model User {
 
   hostedActivities Activity[]
   participations   Participation[]
+  hostApplications HostApplication[] @relation("HostApplicationApplicant")
+  reviewedHostApplications HostApplication[] @relation("HostApplicationReviewer")
+  hostProfile HostProfile?
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @onCreate(now()) @onUpdate(now())
+}
+
+model HostApplication {
+  id              String                @id @onCreate(uuid())
+  userId          String
+  user            User                  @relation("HostApplicationApplicant", fields: [userId], references: [id], onDelete: Restrict)
+  motivation      String
+  status          HostApplicationStatus @default(PENDING)
+  reviewedById    String?
+  reviewedBy      User?                 @relation("HostApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt      DateTime?
+  rejectionReason String?
+  categories      HostApplicationCategory[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @onCreate(now()) @onUpdate(now())
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([reviewedById])
+}
+
+model HostApplicationCategory {
+  id                  String           @id @onCreate(uuid())
+  hostApplicationId   String
+  hostApplication     HostApplication  @relation(fields: [hostApplicationId], references: [id], onDelete: Cascade)
+  categoryId          String
+  category            ActivityCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([hostApplicationId, categoryId])
+  @@index([categoryId])
+}
+
+model HostProfile {
+  id        String           @id @onCreate(uuid())
+  userId    String           @unique
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    HostAccessStatus @default(ACTIVE)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @onCreate(now()) @onUpdate(now())
 }
 
 model RefreshSession {
@@ -73,6 +127,7 @@ model ActivityCategory {
   isActive  Boolean    @default(true)
 
   activities Activity[]
+  hostApplications HostApplicationCategory[]
 
   createdAt DateTime   @default(now())
   updatedAt DateTime   @onCreate(now()) @onUpdate(now())

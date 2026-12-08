@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8cfd020abcb9dece954dc264724d1c70facc2f84b97c2ce121b98689065fa9b3'>;
+  StorageHashBase<'d76febc00147cf945ef5301ebba7fb423940c75bcf1f41a1b0588a01b2e9cbbc'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d3cff5d24cc4bf956f7d7a3cae303e47c79c78ab99ab74479901e9e6efef27eb'>;
+  ExecutionHashBase<'886bbc347c6fcc2a5f4ce23d983f91d15250bcf95bd126e87729b71c0824dae1'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -279,6 +279,18 @@ type FieldTypeOverrides = {
           readonly input: 'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'COMPLETED';
         };
       };
+      readonly HostApplication: {
+        readonly status: {
+          readonly output: 'PENDING' | 'APPROVED' | 'REJECTED';
+          readonly input: 'PENDING' | 'APPROVED' | 'REJECTED';
+        };
+      };
+      readonly HostProfile: {
+        readonly status: {
+          readonly output: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+          readonly input: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+        };
+      };
       readonly Participation: {
         readonly status: {
           readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'CANCELLED';
@@ -316,6 +328,18 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'COMPLETED';
         readonly input: 'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'COMPLETED';
+      };
+    };
+    readonly HostApplication: {
+      readonly status: {
+        readonly output: 'PENDING' | 'APPROVED' | 'REJECTED';
+        readonly input: 'PENDING' | 'APPROVED' | 'REJECTED';
+      };
+    };
+    readonly HostProfile: {
+      readonly status: {
+        readonly output: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+        readonly input: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
       };
     };
     readonly Participation: {
@@ -376,7 +400,40 @@ export namespace Models {
     slug: FieldOutputTypes['public']['ActivityCategory']['slug'];
     updatedAt: FieldOutputTypes['public']['ActivityCategory']['updatedAt'];
     activities: public_Activity[];
-    readonly [RelationKeys]?: 'activities';
+    hostApplications: public_HostApplicationCategory[];
+    readonly [RelationKeys]?: 'activities' | 'hostApplications';
+  };
+  export type public_HostApplication = {
+    createdAt: FieldOutputTypes['public']['HostApplication']['createdAt'];
+    id: FieldOutputTypes['public']['HostApplication']['id'];
+    motivation: FieldOutputTypes['public']['HostApplication']['motivation'];
+    rejectionReason: FieldOutputTypes['public']['HostApplication']['rejectionReason'];
+    reviewedAt: FieldOutputTypes['public']['HostApplication']['reviewedAt'];
+    reviewedById: FieldOutputTypes['public']['HostApplication']['reviewedById'];
+    status: FieldOutputTypes['public']['HostApplication']['status'];
+    updatedAt: FieldOutputTypes['public']['HostApplication']['updatedAt'];
+    userId: FieldOutputTypes['public']['HostApplication']['userId'];
+    categories: public_HostApplicationCategory[];
+    reviewedBy: public_User | null;
+    user: public_User;
+    readonly [RelationKeys]?: 'categories' | 'reviewedBy' | 'user';
+  };
+  export type public_HostApplicationCategory = {
+    categoryId: FieldOutputTypes['public']['HostApplicationCategory']['categoryId'];
+    hostApplicationId: FieldOutputTypes['public']['HostApplicationCategory']['hostApplicationId'];
+    id: FieldOutputTypes['public']['HostApplicationCategory']['id'];
+    category: public_ActivityCategory;
+    hostApplication: public_HostApplication;
+    readonly [RelationKeys]?: 'category' | 'hostApplication';
+  };
+  export type public_HostProfile = {
+    createdAt: FieldOutputTypes['public']['HostProfile']['createdAt'];
+    id: FieldOutputTypes['public']['HostProfile']['id'];
+    status: FieldOutputTypes['public']['HostProfile']['status'];
+    updatedAt: FieldOutputTypes['public']['HostProfile']['updatedAt'];
+    userId: FieldOutputTypes['public']['HostProfile']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_Participation = {
     activityId: FieldOutputTypes['public']['Participation']['activityId'];
@@ -413,10 +470,19 @@ export namespace Models {
     profileImage: FieldOutputTypes['public']['User']['profileImage'];
     role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    hostApplications: public_HostApplication[];
+    hostProfile: public_HostProfile | null;
     hostedActivities: public_Activity[];
     participations: public_Participation[];
+    reviewedHostApplications: public_HostApplication[];
     sessions: public_RefreshSession[];
-    readonly [RelationKeys]?: 'hostedActivities' | 'participations' | 'sessions';
+    readonly [RelationKeys]?:
+      | 'hostApplications'
+      | 'hostProfile'
+      | 'hostedActivities'
+      | 'participations'
+      | 'reviewedHostApplications'
+      | 'sessions';
   };
 }
 
@@ -424,6 +490,9 @@ export declare const models: {
   public: {
     Activity: Models.public_Activity;
     ActivityCategory: Models.public_ActivityCategory;
+    HostApplication: Models.public_HostApplication;
+    HostApplicationCategory: Models.public_HostApplicationCategory;
+    HostProfile: Models.public_HostProfile;
     Participation: Models.public_Participation;
     RefreshSession: Models.public_RefreshSession;
     User: Models.public_User;
@@ -652,6 +721,250 @@ type ContractBase = Omit<
               ];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly HostApplication: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly motivation: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rejectionReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly reviewedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly reviewedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'HostApplication_reviewedById_idx_e2835478';
+                  readonly prefix: 'HostApplication_reviewedById_idx';
+                  readonly columns: readonly ['reviewedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HostApplication_status_createdAt_idx_58610442';
+                  readonly prefix: 'HostApplication_status_createdAt_idx';
+                  readonly columns: readonly ['status', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HostApplication_userId_createdAt_idx_f726f04a';
+                  readonly prefix: 'HostApplication_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HostApplication_userId_idx_a489d58a';
+                  readonly prefix: 'HostApplication_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HostApplication';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HostApplication';
+                    readonly columns: readonly ['reviewedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HostApplicationCategory: {
+              columns: {
+                readonly categoryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly hostApplicationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['hostApplicationId', 'categoryId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'HostApplicationCategory_categoryId_idx_15c304f2';
+                  readonly prefix: 'HostApplicationCategory_categoryId_idx';
+                  readonly columns: readonly ['categoryId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'HostApplicationCategory_hostApplicationId_idx_f0582572';
+                  readonly prefix: 'HostApplicationCategory_hostApplicationId_idx';
+                  readonly columns: readonly ['hostApplicationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HostApplicationCategory';
+                    readonly columns: readonly ['hostApplicationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HostApplication';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HostApplicationCategory';
+                    readonly columns: readonly ['categoryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ActivityCategory';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly HostProfile: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'HostProfile';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly Participation: {
               columns: {
@@ -937,6 +1250,14 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED'];
             };
+            readonly HostAccessStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'SUSPENDED', 'REVOKED'];
+            };
+            readonly HostApplicationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED'];
+            };
             readonly ParticipationStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -966,6 +1287,18 @@ type ContractBase = Omit<
     readonly ActivityCategory: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ActivityCategory';
+    };
+    readonly HostApplication: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'HostApplication';
+    };
+    readonly HostApplicationCategory: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'HostApplicationCategory';
+    };
+    readonly HostProfile: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'HostProfile';
     };
     readonly Participation: {
       readonly namespace: 'public' & NamespaceId;
@@ -1158,6 +1491,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['categoryId'];
                 };
               };
+              readonly hostApplications: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HostApplicationCategory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['categoryId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'ActivityCategory';
@@ -1169,6 +1513,209 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly slug: { readonly column: 'slug' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly HostApplication: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly motivation: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rejectionReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reviewedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly reviewedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly categories: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HostApplicationCategory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['hostApplicationId'];
+                };
+              };
+              readonly reviewedBy: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['reviewedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HostApplication';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly motivation: { readonly column: 'motivation' };
+                readonly rejectionReason: { readonly column: 'rejectionReason' };
+                readonly reviewedAt: { readonly column: 'reviewedAt' };
+                readonly reviewedById: { readonly column: 'reviewedById' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly HostApplicationCategory: {
+            readonly fields: {
+              readonly categoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly hostApplicationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly category: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ActivityCategory';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['categoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly hostApplication: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HostApplication';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['hostApplicationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HostApplicationCategory';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly categoryId: { readonly column: 'categoryId' };
+                readonly hostApplicationId: { readonly column: 'hostApplicationId' };
+                readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly HostProfile: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'HostProfile';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -1377,6 +1924,29 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly hostApplications: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HostApplication';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly hostProfile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HostProfile';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly hostedActivities: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1397,6 +1967,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly reviewedHostApplications: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'HostApplication';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['reviewedById'];
                 };
               };
               readonly sessions: {
@@ -1439,6 +2020,22 @@ type ContractBase = Omit<
               { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
             ];
           };
+          readonly HostAccessStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
+              { readonly name: 'REVOKED'; readonly value: 'REVOKED' },
+            ];
+          };
+          readonly HostApplicationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            ];
+          };
           readonly ParticipationStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1464,6 +2061,16 @@ type ContractBase = Omit<
             { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+          ];
+          readonly HostAccessStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
+            { readonly name: 'REVOKED'; readonly value: 'REVOKED' },
+          ];
+          readonly HostApplicationStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
           ];
           readonly ParticipationStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
@@ -1563,6 +2170,64 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'ActivityCategory';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'HostApplication';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'HostApplication';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'HostApplicationCategory';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'HostProfile';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'HostProfile';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

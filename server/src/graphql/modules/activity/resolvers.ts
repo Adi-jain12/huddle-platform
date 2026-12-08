@@ -105,7 +105,7 @@ export const activityResolvers = {
             args.input
         );
 
-        return createActivity(input, user.id, context.db);
+        return createActivity(input, user, context.db);
         },
 
 

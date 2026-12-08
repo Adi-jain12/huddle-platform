@@ -1,0 +1,793 @@
+[
+  {
+    "id": "table.HostApplication",
+    "label": "Create table \"HostApplication\"",
+    "summary": "Creates table \"HostApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostApplication\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostApplication\"",
+        "sql": "CREATE TABLE \"public\".\"HostApplication\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"motivation\" text NOT NULL,\n  \"rejectionReason\" text,\n  \"reviewedAt\" timestamptz(3),\n  \"reviewedById\" text,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"HostApplication_status_check_56005a61\" CHECK (\"status\" IN ('PENDING', 'APPROVED', 'REJECTED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostApplication\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostApplication\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HostApplicationCategory",
+    "label": "Create table \"HostApplicationCategory\"",
+    "summary": "Creates table \"HostApplicationCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostApplicationCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostApplicationCategory\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplicationCategory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostApplicationCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostApplicationCategory\"",
+        "sql": "CREATE TABLE \"public\".\"HostApplicationCategory\" (\n  \"categoryId\" text NOT NULL,\n  \"hostApplicationId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostApplicationCategory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplicationCategory\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostApplicationCategory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.HostProfile",
+    "label": "Create table \"HostProfile\"",
+    "summary": "Creates table \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostProfile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"HostProfile\"",
+        "sql": "CREATE TABLE \"public\".\"HostProfile\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"HostProfile_status_check_b8f8a4d3\" CHECK (\"status\" IN ('ACTIVE', 'SUSPENDED', 'REVOKED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostProfile\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"HostProfile\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostProfile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.HostApplicationCategory.HostApplicationCategory_hostApplicationId_categoryId_key",
+    "label": "Add unique constraint on \"HostApplicationCategory\" (hostApplicationId, categoryId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostApplicationCategory_hostApplicationId_categoryId_key",
+        "table": "HostApplicationCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostApplicationCategory_hostApplicationId_categoryId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostApplicationCategory_hostApplicationId_categoryId_key",
+          "public",
+          "\"public\".\"HostApplicationCategory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostApplicationCategory_hostApplicationId_categoryId_key\" on \"HostApplicationCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostApplicationCategory_hostApplicationId_categoryId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostApplicationCategory\" ADD CONSTRAINT \"HostApplicationCategory_hostApplicationId_categoryId_key\" UNIQUE (\"hostApplicationId\", \"categoryId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostApplicationCategory_hostApplicationId_categoryId_key\" exists on (hostApplicationId, categoryId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostApplicationCategory_hostApplicationId_categoryId_key",
+          "public",
+          "\"public\".\"HostApplicationCategory\"",
+          "u",
+          "[\"hostApplicationId\",\"categoryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.HostProfile.HostProfile_userId_key",
+    "label": "Add unique constraint on \"HostProfile\" (userId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "HostProfile_userId_key",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HostProfile_userId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfile_userId_key",
+          "public",
+          "\"public\".\"HostProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"HostProfile_userId_key\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"HostProfile_userId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\" ADD CONSTRAINT \"HostProfile_userId_key\" UNIQUE (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"HostProfile_userId_key\" exists on (userId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "HostProfile_userId_key",
+          "public",
+          "\"public\".\"HostProfile\"",
+          "u",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostApplication.HostApplication_reviewedById_idx_e2835478",
+    "label": "Create index \"HostApplication_reviewedById_idx_e2835478\" on \"HostApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostApplication_reviewedById_idx_e2835478",
+        "table": "HostApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostApplication_reviewedById_idx_e2835478\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_reviewedById_idx_e2835478\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostApplication_reviewedById_idx_e2835478\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostApplication_reviewedById_idx_e2835478\"",
+        "sql": "CREATE INDEX \"HostApplication_reviewedById_idx_e2835478\" ON \"public\".\"HostApplication\" (\"reviewedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostApplication_reviewedById_idx_e2835478\" exists on \"HostApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_reviewedById_idx_e2835478\"",
+          "i",
+          "I",
+          "\"public\".\"HostApplication\"",
+          "btree",
+          "[\"reviewedById\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostApplication.HostApplication_status_createdAt_idx_58610442",
+    "label": "Create index \"HostApplication_status_createdAt_idx_58610442\" on \"HostApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostApplication_status_createdAt_idx_58610442",
+        "table": "HostApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostApplication_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_status_createdAt_idx_58610442\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostApplication_status_createdAt_idx_58610442\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostApplication_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"HostApplication_status_createdAt_idx_58610442\" ON \"public\".\"HostApplication\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostApplication_status_createdAt_idx_58610442\" exists on \"HostApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_status_createdAt_idx_58610442\"",
+          "i",
+          "I",
+          "\"public\".\"HostApplication\"",
+          "btree",
+          "[\"status\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostApplication.HostApplication_userId_createdAt_idx_f726f04a",
+    "label": "Create index \"HostApplication_userId_createdAt_idx_f726f04a\" on \"HostApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostApplication_userId_createdAt_idx_f726f04a",
+        "table": "HostApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostApplication_userId_createdAt_idx_f726f04a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_userId_createdAt_idx_f726f04a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostApplication_userId_createdAt_idx_f726f04a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostApplication_userId_createdAt_idx_f726f04a\"",
+        "sql": "CREATE INDEX \"HostApplication_userId_createdAt_idx_f726f04a\" ON \"public\".\"HostApplication\" (\"userId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostApplication_userId_createdAt_idx_f726f04a\" exists on \"HostApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_userId_createdAt_idx_f726f04a\"",
+          "i",
+          "I",
+          "\"public\".\"HostApplication\"",
+          "btree",
+          "[\"userId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostApplication.HostApplication_userId_idx_a489d58a",
+    "label": "Create index \"HostApplication_userId_idx_a489d58a\" on \"HostApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostApplication_userId_idx_a489d58a",
+        "table": "HostApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostApplication_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostApplication_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostApplication_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"HostApplication_userId_idx_a489d58a\" ON \"public\".\"HostApplication\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostApplication_userId_idx_a489d58a\" exists on \"HostApplication\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplication_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"HostApplication\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostApplicationCategory.HostApplicationCategory_categoryId_idx_15c304f2",
+    "label": "Create index \"HostApplicationCategory_categoryId_idx_15c304f2\" on \"HostApplicationCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostApplicationCategory_categoryId_idx_15c304f2",
+        "table": "HostApplicationCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostApplicationCategory_categoryId_idx_15c304f2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplicationCategory_categoryId_idx_15c304f2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostApplicationCategory_categoryId_idx_15c304f2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostApplicationCategory_categoryId_idx_15c304f2\"",
+        "sql": "CREATE INDEX \"HostApplicationCategory_categoryId_idx_15c304f2\" ON \"public\".\"HostApplicationCategory\" (\"categoryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostApplicationCategory_categoryId_idx_15c304f2\" exists on \"HostApplicationCategory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplicationCategory_categoryId_idx_15c304f2\"",
+          "i",
+          "I",
+          "\"public\".\"HostApplicationCategory\"",
+          "btree",
+          "[\"categoryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.HostApplicationCategory.HostApplicationCategory_hostApplicationId_idx_f0582572",
+    "label": "Create index \"HostApplicationCategory_hostApplicationId_idx_f0582572\" on \"HostApplicationCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "HostApplicationCategory_hostApplicationId_idx_f0582572",
+        "table": "HostApplicationCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"HostApplicationCategory_hostApplicationId_idx_f0582572\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplicationCategory_hostApplicationId_idx_f0582572\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"HostApplicationCategory_hostApplicationId_idx_f0582572\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"HostApplicationCategory_hostApplicationId_idx_f0582572\"",
+        "sql": "CREATE INDEX \"HostApplicationCategory_hostApplicationId_idx_f0582572\" ON \"public\".\"HostApplicationCategory\" (\"hostApplicationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"HostApplicationCategory_hostApplicationId_idx_f0582572\" exists on \"HostApplicationCategory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"HostApplicationCategory_hostApplicationId_idx_f0582572\"",
+          "i",
+          "I",
+          "\"public\".\"HostApplicationCategory\"",
+          "btree",
+          "[\"hostApplicationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostApplication.HostApplication_userId_fkey",
+    "label": "Add foreign key \"HostApplication_userId_fkey\" on \"HostApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostApplication_userId_fkey",
+        "table": "HostApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostApplication_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostApplication_userId_fkey",
+          "public",
+          "\"public\".\"HostApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostApplication_userId_fkey\" on \"HostApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostApplication_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostApplication\"\nADD CONSTRAINT \"HostApplication_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostApplication_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostApplication_userId_fkey",
+          "public",
+          "\"public\".\"HostApplication\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostApplication.HostApplication_reviewedById_fkey",
+    "label": "Add foreign key \"HostApplication_reviewedById_fkey\" on \"HostApplication\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostApplication_reviewedById_fkey",
+        "table": "HostApplication"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostApplication_reviewedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostApplication_reviewedById_fkey",
+          "public",
+          "\"public\".\"HostApplication\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostApplication_reviewedById_fkey\" on \"HostApplication\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostApplication_reviewedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostApplication\"\nADD CONSTRAINT \"HostApplication_reviewedById_fkey\"\nFOREIGN KEY (\"reviewedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostApplication_reviewedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostApplication_reviewedById_fkey",
+          "public",
+          "\"public\".\"HostApplication\"",
+          "f",
+          "[\"reviewedById\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostApplicationCategory.HostApplicationCategory_hostApplicationId_fkey",
+    "label": "Add foreign key \"HostApplicationCategory_hostApplicationId_fkey\" on \"HostApplicationCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostApplicationCategory_hostApplicationId_fkey",
+        "table": "HostApplicationCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostApplicationCategory_hostApplicationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostApplicationCategory_hostApplicationId_fkey",
+          "public",
+          "\"public\".\"HostApplicationCategory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostApplicationCategory_hostApplicationId_fkey\" on \"HostApplicationCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostApplicationCategory_hostApplicationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostApplicationCategory\"\nADD CONSTRAINT \"HostApplicationCategory_hostApplicationId_fkey\"\nFOREIGN KEY (\"hostApplicationId\")\nREFERENCES \"public\".\"HostApplication\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostApplicationCategory_hostApplicationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostApplicationCategory_hostApplicationId_fkey",
+          "public",
+          "\"public\".\"HostApplicationCategory\"",
+          "f",
+          "[\"hostApplicationId\"]",
+          "\"public\".\"HostApplication\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostApplicationCategory.HostApplicationCategory_categoryId_fkey",
+    "label": "Add foreign key \"HostApplicationCategory_categoryId_fkey\" on \"HostApplicationCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostApplicationCategory_categoryId_fkey",
+        "table": "HostApplicationCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostApplicationCategory_categoryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostApplicationCategory_categoryId_fkey",
+          "public",
+          "\"public\".\"HostApplicationCategory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostApplicationCategory_categoryId_fkey\" on \"HostApplicationCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostApplicationCategory_categoryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostApplicationCategory\"\nADD CONSTRAINT \"HostApplicationCategory_categoryId_fkey\"\nFOREIGN KEY (\"categoryId\")\nREFERENCES \"public\".\"ActivityCategory\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostApplicationCategory_categoryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostApplicationCategory_categoryId_fkey",
+          "public",
+          "\"public\".\"HostApplicationCategory\"",
+          "f",
+          "[\"categoryId\"]",
+          "\"public\".\"ActivityCategory\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HostProfile.HostProfile_userId_fkey",
+    "label": "Add foreign key \"HostProfile_userId_fkey\" on \"HostProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HostProfile_userId_fkey",
+        "table": "HostProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HostProfile_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HostProfile_userId_fkey",
+          "public",
+          "\"public\".\"HostProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"HostProfile_userId_fkey\" on \"HostProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HostProfile_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HostProfile\"\nADD CONSTRAINT \"HostProfile_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HostProfile_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "HostProfile_userId_fkey",
+          "public",
+          "\"public\".\"HostProfile\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

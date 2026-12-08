@@ -1,54 +1,71 @@
 import { GraphQLError } from "graphql";
 import type { createActivitySchema, getActivitiesSchema, getMyHostedActivitiesSchema, updateActivitySchema } from "./validation.js";
 import type { z } from "zod";
+import { requireHostAccess } from "../../utils.js";
 
 interface RequestingUser {
   id: string;
   role: "USER" | "HOST" | "ADMIN";
 }
 
+async function withActiveHostAccess<T>(
+  user: RequestingUser,
+  db: any,
+  operation: (transaction: any) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (transaction: any) => {
+    await requireHostAccess(user, transaction);
+    return operation(transaction);
+  });
+}
+
 export async function createActivity(
   input: z.infer<typeof createActivitySchema>,
-  userId: string,
-  db : any
+  user: RequestingUser,
+  db: any,
 ) {
-  // 1. Check whether the category exists
-  const category = await db.orm.public.ActivityCategory
-    .whereUnique({ id: input.categoryId })
-    .first();
+  return withActiveHostAccess(user, db, async (transaction) => {
+    // 1. Check whether the category exists
+    const category = await transaction.orm.public.ActivityCategory.whereUnique({
+      id: input.categoryId,
+    }).first();
 
-  if (!category) {
-    throw new GraphQLError("Activity category not found.", {
-      extensions: { code: "BAD_USER_INPUT" },
+    if (!category) {
+      throw new GraphQLError("Activity category not found.", {
+        extensions: { code: "BAD_USER_INPUT" },
+      });
+    }
+
+    // 2. Check whether the category is active
+    if (!category.isActive) {
+      throw new GraphQLError(
+        "This activity category is currently unavailable.",
+        {
+          extensions: { code: "BAD_USER_INPUT" },
+        },
+      );
+    }
+
+    // 3. Create the activity
+    const activity = await transaction.orm.public.Activity.create({
+      title: input.title,
+      description: input.description,
+      coverImage: input.coverImage ?? null,
+
+      hostId: user.id,
+      categoryId: input.categoryId,
+
+      locationName: input.locationName,
+      address: input.address ?? null,
+
+      startsAt: new Date(input.startsAt),
+      endsAt: input.endsAt ? new Date(input.endsAt) : null,
+
+      capacity: input.capacity,
     });
-  }
 
-  // 2. Check whether the category is active
-  if (!category.isActive) {
-    throw new GraphQLError("This activity category is currently unavailable.", {
-      extensions: { code: "BAD_USER_INPUT" },
-    });
-  }
-
-  // 3. Create the activity
-  const activity = await db.orm.public.Activity.create({
-    title: input.title,
-    description: input.description,
-    coverImage: input.coverImage ?? null,
-
-    hostId: userId,
-    categoryId: input.categoryId,
-
-    locationName: input.locationName,
-    address: input.address ?? null,
-
-    startsAt: new Date(input.startsAt),
-    endsAt: input.endsAt ? new Date(input.endsAt) : null,
-
-    capacity: input.capacity,
+    return activity;
   });
-
-  return activity;
 }
 
 
@@ -299,273 +316,264 @@ export async function updateActivity(
   activityId: string,
   input: z.infer<typeof updateActivitySchema>,
   user: RequestingUser,
-  db: any
+  db: any,
 ) {
-  // 1. Find the activity
-  const activity = await db.orm.public.Activity
-    .whereUnique({ id: activityId })
-    .first();
+  return withActiveHostAccess(user, db, async (transaction) => {
+    // 1. Find the activity
+    const activity = await transaction.orm.public.Activity.whereUnique({
+      id: activityId,
+    }).first();
 
-  if (!activity) {
-    throw new GraphQLError("Activity not found.", {
-      extensions: { code: "NOT_FOUND" },
-    });
-  }
+    if (!activity) {
+      throw new GraphQLError("Activity not found.", {
+        extensions: { code: "NOT_FOUND" },
+      });
+    }
 
-  // 2. Check ownership
-  if (user.role !== "ADMIN" && activity.hostId !== user.id) {
-    throw new GraphQLError(
-      "You are not authorized to edit this activity.",
-      { extensions: { code: "FORBIDDEN" } }
-    );
-  }
+    // 2. Check ownership
+    if (user.role !== "ADMIN" && activity.hostId !== user.id) {
+      throw new GraphQLError("You are not authorized to edit this activity.", {
+        extensions: { code: "FORBIDDEN" },
+      });
+    }
 
-  // 3. Check activity status
-  if (
-    activity.status === "CANCELLED" ||
-    activity.status === "COMPLETED"
-  ) {
-    throw new GraphQLError(
-      "Cancelled or completed activities cannot be edited.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
-
-  // 4. Validate category if being changed
-  if (input.categoryId !== undefined) {
-    const category = await db.orm.public.ActivityCategory
-      .whereUnique({ id: input.categoryId })
-      .first();
-
-    if (!category || !category.isActive) {
+    // 3. Check activity status
+    if (activity.status === "CANCELLED" || activity.status === "COMPLETED") {
       throw new GraphQLError(
-        "Selected activity category is unavailable.",
-        { extensions: { code: "BAD_USER_INPUT" } }
+        "Cancelled or completed activities cannot be edited.",
+        { extensions: { code: "BAD_USER_INPUT" } },
       );
     }
-  }
 
-  // 5. Validate the combined dates
-  const nextStartsAt =
-    input.startsAt !== undefined
-      ? new Date(input.startsAt)
-      : activity.startsAt;
+    // 4. Validate category if being changed
+    if (input.categoryId !== undefined) {
+      const category =
+        await transaction.orm.public.ActivityCategory.whereUnique({
+          id: input.categoryId,
+        }).first();
 
-  const nextEndsAt =
-    input.endsAt !== undefined ? input.endsAt ? new Date(input.endsAt) : null : activity.endsAt;
-
-  if (nextEndsAt && nextEndsAt <= nextStartsAt) {
-    throw new GraphQLError(
-      "End date must be later than start date.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
-
-  // 6. Prevent capacity from going below approved participants
-  if (input.capacity !== undefined) {
-    const { approvedCount } = await db.orm.public.Participation
-      .where({
-        activityId,
-        status: "APPROVED",
-      })
-      .aggregate((aggregate : { count: () => number }) => ({
-        approvedCount: aggregate.count(),
-      }));
-
-    if (input.capacity < approvedCount) {
-      throw new GraphQLError(
-        `Capacity cannot be lower than the ${approvedCount} approved participants.`,
-        { extensions: { code: "BAD_USER_INPUT" } }
-      );
+      if (!category || !category.isActive) {
+        throw new GraphQLError("Selected activity category is unavailable.", {
+          extensions: { code: "BAD_USER_INPUT" },
+        });
+      }
     }
-  }
 
-  // 7. Build update data
-  const updateData = {
-    ...(input.title !== undefined && {
-      title: input.title,
-    }),
-    ...(input.description !== undefined && {
-      description: input.description,
-    }),
-    ...(input.coverImage !== undefined && {
-      coverImage: input.coverImage,
-    }),
-    ...(input.categoryId !== undefined && {
-      categoryId: input.categoryId,
-    }),
-    ...(input.locationName !== undefined && {
-      locationName: input.locationName,
-    }),
-    ...(input.address !== undefined && {
-      address: input.address,
-    }),
-    ...(input.startsAt !== undefined && {
-      startsAt: nextStartsAt,
-    }),
-    ...(input.endsAt !== undefined && {
-      endsAt: nextEndsAt,
-    }),
-    ...(input.capacity !== undefined && {
-      capacity: input.capacity,
-    }),
-  };
+    // 5. Validate the combined dates
+    const nextStartsAt =
+      input.startsAt !== undefined
+        ? new Date(input.startsAt)
+        : activity.startsAt;
 
-  // 8. Update the activity
-  const updatedActivity = await db.orm.public.Activity
-    .where(
+    const nextEndsAt =
+      input.endsAt !== undefined
+        ? input.endsAt
+          ? new Date(input.endsAt)
+          : null
+        : activity.endsAt;
+
+    if (nextEndsAt && nextEndsAt <= nextStartsAt) {
+      throw new GraphQLError("End date must be later than start date.", {
+        extensions: { code: "BAD_USER_INPUT" },
+      });
+    }
+
+    // 6. Prevent capacity from going below approved participants
+    if (input.capacity !== undefined) {
+      const { approvedCount } =
+        await transaction.orm.public.Participation.where({
+          activityId,
+          status: "APPROVED",
+        }).aggregate((aggregate: { count: () => number }) => ({
+          approvedCount: aggregate.count(),
+        }));
+
+      if (input.capacity < approvedCount) {
+        throw new GraphQLError(
+          `Capacity cannot be lower than the ${approvedCount} approved participants.`,
+          { extensions: { code: "BAD_USER_INPUT" } },
+        );
+      }
+    }
+
+    // 7. Build update data
+    const updateData = {
+      ...(input.title !== undefined && {
+        title: input.title,
+      }),
+      ...(input.description !== undefined && {
+        description: input.description,
+      }),
+      ...(input.coverImage !== undefined && {
+        coverImage: input.coverImage,
+      }),
+      ...(input.categoryId !== undefined && {
+        categoryId: input.categoryId,
+      }),
+      ...(input.locationName !== undefined && {
+        locationName: input.locationName,
+      }),
+      ...(input.address !== undefined && {
+        address: input.address,
+      }),
+      ...(input.startsAt !== undefined && {
+        startsAt: nextStartsAt,
+      }),
+      ...(input.endsAt !== undefined && {
+        endsAt: nextEndsAt,
+      }),
+      ...(input.capacity !== undefined && {
+        capacity: input.capacity,
+      }),
+    };
+
+    // 8. Update the activity
+    const updatedActivity = await transaction.orm.public.Activity.where(
       user.role === "ADMIN"
         ? { id: activityId }
-        : { id: activityId, hostId: user.id }
-    )
-    .update(updateData);
+        : { id: activityId, hostId: user.id },
+    ).update(updateData);
 
-  if (!updatedActivity) {
-    throw new GraphQLError("Unable to update activity.", {
-      extensions: { code: "INTERNAL_SERVER_ERROR" },
-    });
-  }
+    if (!updatedActivity) {
+      throw new GraphQLError("Unable to update activity.", {
+        extensions: { code: "INTERNAL_SERVER_ERROR" },
+      });
+    }
 
-  return updatedActivity;
+    return updatedActivity;
+  });
 }
 
 
 export async function publishActivity(
   activityId: string,
   user: RequestingUser,
-  db: any
+  db: any,
 ) {
-  // 1. Find activity
-  const activity = await db.orm.public.Activity
-    .whereUnique({ id: activityId })
-    .first();
+  return withActiveHostAccess(user, db, async (transaction) => {
+    // 1. Find activity
+    const activity = await transaction.orm.public.Activity.whereUnique({
+      id: activityId,
+    }).first();
 
-  if (!activity) {
-    throw new GraphQLError("Activity not found.", {
-      extensions: { code: "NOT_FOUND" },
-    });
-  }
+    if (!activity) {
+      throw new GraphQLError("Activity not found.", {
+        extensions: { code: "NOT_FOUND" },
+      });
+    }
 
-  // 2. Check ownership
-  if (user.role !== "ADMIN" && activity.hostId !== user.id) {
-    throw new GraphQLError(
-      "You are not authorized to publish this activity.",
-      { extensions: { code: "FORBIDDEN" } }
-    );
-  }
+    // 2. Check ownership
+    if (user.role !== "ADMIN" && activity.hostId !== user.id) {
+      throw new GraphQLError(
+        "You are not authorized to publish this activity.",
+        { extensions: { code: "FORBIDDEN" } },
+      );
+    }
 
-  // 3. Only drafts can be published
-  if (activity.status !== "DRAFT") {
-    throw new GraphQLError(
-      "Only draft activities can be published.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
+    // 3. Only drafts can be published
+    if (activity.status !== "DRAFT") {
+      throw new GraphQLError("Only draft activities can be published.", {
+        extensions: { code: "BAD_USER_INPUT" },
+      });
+    }
 
-  // 4. Activity must be in the future
-  if (activity.startsAt <= new Date()) {
-    throw new GraphQLError(
-      "An activity must have a future start date to be published.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
+    // 4. Activity must be in the future
+    if (activity.startsAt <= new Date()) {
+      throw new GraphQLError(
+        "An activity must have a future start date to be published.",
+        { extensions: { code: "BAD_USER_INPUT" } },
+      );
+    }
 
-  // 5. Category must still be active
-  const category = await db.orm.public.ActivityCategory
-    .whereUnique({ id: activity.categoryId })
-    .first();
+    // 5. Category must still be active
+    const category = await transaction.orm.public.ActivityCategory.whereUnique({
+      id: activity.categoryId,
+    }).first();
 
-  if (!category || !category.isActive) {
-    throw new GraphQLError(
-      "This activity's category is unavailable.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
+    if (!category || !category.isActive) {
+      throw new GraphQLError("This activity's category is unavailable.", {
+        extensions: { code: "BAD_USER_INPUT" },
+      });
+    }
 
-  // 6. Update only if the activity is still a draft
-  const updatedActivity =
-    user.role === "ADMIN"
-      ? await db.orm.public.Activity
-          .where({
+    // 6. Update only if the activity is still a draft
+    const updatedActivity =
+      user.role === "ADMIN"
+        ? await transaction.orm.public.Activity.where({
             id: activityId,
             status: "DRAFT",
-          })
-          .update({ status: "PUBLISHED" })
-      : await db.orm.public.Activity
-          .where({
+          }).update({ status: "PUBLISHED" })
+        : await transaction.orm.public.Activity.where({
             id: activityId,
             hostId: user.id,
             status: "DRAFT",
-          })
-          .update({ status: "PUBLISHED" });
+          }).update({ status: "PUBLISHED" });
 
-  if (!updatedActivity) {
-    throw new GraphQLError(
-      "Activity could not be published. Its status may have changed.",
-      { extensions: { code: "CONFLICT" } }
-    );
-  }
+    if (!updatedActivity) {
+      throw new GraphQLError(
+        "Activity could not be published. Its status may have changed.",
+        { extensions: { code: "CONFLICT" } },
+      );
+    }
 
-  return updatedActivity;
+    return updatedActivity;
+  });
 }
 
 export async function cancelActivity(
   activityId: string,
   user: RequestingUser,
-  db: any
+  db: any,
 ) {
-  // 1. Find activity
-  const activity = await db.orm.public.Activity
-    .whereUnique({ id: activityId })
-    .first();
+  return withActiveHostAccess(user, db, async (transaction) => {
+    // 1. Find activity
+    const activity = await transaction.orm.public.Activity.whereUnique({
+      id: activityId,
+    }).first();
 
-  if (!activity) {
-    throw new GraphQLError("Activity not found.", {
-      extensions: { code: "NOT_FOUND" },
-    });
-  }
+    if (!activity) {
+      throw new GraphQLError("Activity not found.", {
+        extensions: { code: "NOT_FOUND" },
+      });
+    }
 
-  // 2. Check ownership
-  if (user.role !== "ADMIN" && activity.hostId !== user.id) {
-    throw new GraphQLError(
-      "You are not authorized to cancel this activity.",
-      { extensions: { code: "FORBIDDEN" } }
-    );
-  }
+    // 2. Check ownership
+    if (user.role !== "ADMIN" && activity.hostId !== user.id) {
+      throw new GraphQLError(
+        "You are not authorized to cancel this activity.",
+        { extensions: { code: "FORBIDDEN" } },
+      );
+    }
 
-  // 3. Only published activities can be cancelled
-  if (activity.status !== "PUBLISHED") {
-    throw new GraphQLError(
-      "Only published activities can be cancelled.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
+    // 3. Only published activities can be cancelled
+    if (activity.status !== "PUBLISHED") {
+      throw new GraphQLError("Only published activities can be cancelled.", {
+        extensions: { code: "BAD_USER_INPUT" },
+      });
+    }
 
-  // 4. Update only if the activity is still published
-  const updatedActivity =
-    user.role === "ADMIN"
-      ? await db.orm.public.Activity
-          .where({
+    // 4. Update only if the activity is still published
+    const updatedActivity =
+      user.role === "ADMIN"
+        ? await transaction.orm.public.Activity.where({
             id: activityId,
             status: "PUBLISHED",
-          })
-          .update({ status: "CANCELLED" })
-      : await db.orm.public.Activity
-          .where({
+          }).update({ status: "CANCELLED" })
+        : await transaction.orm.public.Activity.where({
             id: activityId,
             hostId: user.id,
             status: "PUBLISHED",
-          })
-          .update({ status: "CANCELLED" });
+          }).update({ status: "CANCELLED" });
 
-  if (!updatedActivity) {
-    throw new GraphQLError(
-      "Activity could not be cancelled. Its status may have changed.",
-      { extensions: { code: "CONFLICT" } }
-    );
-  }
+    if (!updatedActivity) {
+      throw new GraphQLError(
+        "Activity could not be cancelled. Its status may have changed.",
+        { extensions: { code: "CONFLICT" } },
+      );
+    }
 
-  return updatedActivity;
+    return updatedActivity;
+  });
 }
 
 

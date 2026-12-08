@@ -35,3 +35,29 @@ export const requireRole = (
 
   return user;
 };
+
+export const requireHostAccess = async (
+  user: Pick<AuthenticatedUser, "id" | "role">,
+  db: GraphQLContext["db"],
+): Promise<void> => {
+  if (user.role === "ADMIN") {
+    return;
+  }
+
+  if (user.role !== "HOST") {
+    throw new GraphQLError("Host access is required.", {
+      extensions: { code: "FORBIDDEN" },
+    });
+  }
+
+  const hostProfile = await db.orm.public.HostProfile
+    .where({ userId: user.id })
+    .forUpdate()
+    .first();
+
+  if (hostProfile?.status !== "ACTIVE") {
+    throw new GraphQLError("Host access is not active.", {
+      extensions: { code: "FORBIDDEN" },
+    });
+  }
+};
