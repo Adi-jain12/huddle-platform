@@ -477,6 +477,13 @@
                   }
                 }
               },
+              "hasOrganizedBefore": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -599,6 +606,9 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "hasOrganizedBefore": {
+                  "column": "hasOrganizedBefore"
                 },
                 "id": {
                   "column": "id"
@@ -1543,6 +1553,11 @@
                     "precision": 3
                   }
                 },
+                "hasOrganizedBefore": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2298,7 +2313,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d76febc00147cf945ef5301ebba7fb423940c75bcf1f41a1b0588a01b2e9cbbc"
+    "storageHash": "1d1866635439b12b0285bef301ba0c474afdfe72aa5d7f6bc6c067eea8ab2f27"
   },
   "execution": {
     "executionHash": "886bbc347c6fcc2a5f4ce23d983f91d15250bcf95bd126e87729b71c0824dae1",

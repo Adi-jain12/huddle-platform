@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d76febc00147cf945ef5301ebba7fb423940c75bcf1f41a1b0588a01b2e9cbbc'>;
+  StorageHashBase<'1d1866635439b12b0285bef301ba0c474afdfe72aa5d7f6bc6c067eea8ab2f27'>;
 export type ExecutionHash =
   ExecutionHashBase<'886bbc347c6fcc2a5f4ce23d983f91d15250bcf95bd126e87729b71c0824dae1'>;
 export type ProfileHash =
@@ -405,6 +405,7 @@ export namespace Models {
   };
   export type public_HostApplication = {
     createdAt: FieldOutputTypes['public']['HostApplication']['createdAt'];
+    hasOrganizedBefore: FieldOutputTypes['public']['HostApplication']['hasOrganizedBefore'];
     id: FieldOutputTypes['public']['HostApplication']['id'];
     motivation: FieldOutputTypes['public']['HostApplication']['motivation'];
     rejectionReason: FieldOutputTypes['public']['HostApplication']['rejectionReason'];
@@ -730,6 +731,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly hasOrganizedBefore: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -1526,6 +1533,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly hasOrganizedBefore: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1603,6 +1614,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly hasOrganizedBefore: { readonly column: 'hasOrganizedBefore' };
                 readonly id: { readonly column: 'id' };
                 readonly motivation: { readonly column: 'motivation' };
                 readonly rejectionReason: { readonly column: 'rejectionReason' };

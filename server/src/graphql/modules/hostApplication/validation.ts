@@ -8,6 +8,7 @@ export const submitHostApplicationSchema = z
       .trim()
       .min(1, "Motivation is required.")
       .max(3000, "Motivation must be 3000 characters or fewer."),
+    hasOrganizedBefore: z.boolean(),
     categoryIds: z
       .array(z.string().trim().min(1))
       .min(1, "Select at least one activity category.")

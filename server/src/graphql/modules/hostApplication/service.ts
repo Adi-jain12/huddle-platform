@@ -75,6 +75,7 @@ export async function submitHostApplication(
     const application = await tx.orm.public.HostApplication.create({
       userId,
       motivation: input.motivation,
+      hasOrganizedBefore: input.hasOrganizedBefore,
     });
 
     for (const categoryId of input.categoryIds) {

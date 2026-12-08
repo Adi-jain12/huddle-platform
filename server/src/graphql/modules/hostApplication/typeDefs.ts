@@ -20,6 +20,7 @@ export const hostApplicationTypeDefs = `#graphql
   type HostApplication {
     id: ID!
     motivation: String!
+    hasOrganizedBefore: Boolean
     status: HostApplicationStatus!
     applicant: MyProfile!
     categories: [HostApplicationCategory!]!
@@ -32,6 +33,7 @@ export const hostApplicationTypeDefs = `#graphql
 
   input SubmitHostApplicationInput {
     motivation: String!
+    hasOrganizedBefore: Boolean!
     categoryIds: [ID!]!
   }
 

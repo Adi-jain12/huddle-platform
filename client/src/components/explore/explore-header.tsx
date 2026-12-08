@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProfileMenu from "@/components/explore/profile-menu";
+import HostEntryLink from "@/components/host-onboarding/host-entry-link";
 
 function HuddleMark() {
   return (
@@ -34,9 +35,7 @@ export default function ExploreHeader() {
         <Link aria-current="page" className="explore-nav-link is-active" href="/explore">
           Explore
         </Link>
-        <span aria-disabled="true" className="explore-nav-link is-unavailable">
-          Become a Host
-        </span>
+        <HostEntryLink />
       </nav>
 
       <ProfileMenu />

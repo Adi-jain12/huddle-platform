@@ -47,6 +47,7 @@ model HostApplication {
   userId          String
   user            User                  @relation("HostApplicationApplicant", fields: [userId], references: [id], onDelete: Restrict)
   motivation      String
+  hasOrganizedBefore Boolean?
   status          HostApplicationStatus @default(PENDING)
   reviewedById    String?
   reviewedBy      User?                 @relation("HostApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)

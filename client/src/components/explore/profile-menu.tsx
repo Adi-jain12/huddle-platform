@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   ChevronDown,
+  ClipboardList,
   LogOut,
   UserRound,
 } from "lucide-react";
-import { useApolloClient } from "@apollo/client/react";
+import { useApolloClient, useQuery } from "@apollo/client/react";
 import { logoutSession } from "@/lib/apollo/refresh-session";
+import { MY_LATEST_HOST_APPLICATION } from "@/lib/graphql/operations/host-applications";
 import { useAuthContext } from "@/providers/auth-provider";
 
 function initials(name: string | undefined) {
@@ -24,10 +26,17 @@ function initials(name: string | undefined) {
 }
 
 export default function ProfileMenu() {
-  const { user, isRestoring, clearAuthentication } = useAuthContext();
+  const { user, status, isRestoring, clearAuthentication } = useAuthContext();
   const apolloClient = useApolloClient();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { data: hostApplicationData } = useQuery(
+    MY_LATEST_HOST_APPLICATION,
+    {
+      skip: status !== "authenticated" || user?.role !== "USER",
+      fetchPolicy: "network-only",
+    },
+  );
 
   async function handleLogout() {
     if (isLoggingOut) return;
@@ -110,6 +119,30 @@ export default function ProfileMenu() {
               <CalendarDays aria-hidden="true" size={16} />
               My Activities
             </Link>
+            {user.role !== "ADMIN" && (
+              <Link
+                className="profile-menu-link"
+                href="/become-a-host"
+                onClick={(event) => {
+                  const menu = event.currentTarget.closest("details");
+                  if (menu) menu.open = false;
+                }}
+              >
+                <ClipboardList aria-hidden="true" size={16} />
+                {user.role === "HOST"
+                  ? "Host status"
+                  : hostApplicationData?.myLatestHostApplication?.status ===
+                      "PENDING"
+                    ? "Application pending"
+                    : hostApplicationData?.myLatestHostApplication?.status ===
+                        "REJECTED"
+                      ? "Reapply to host"
+                      : hostApplicationData?.myLatestHostApplication?.status ===
+                          "APPROVED"
+                        ? "Host status"
+                        : "Host application"}
+              </Link>
+            )}
             <button
               className="profile-menu-link profile-logout"
               disabled={isLoggingOut}
