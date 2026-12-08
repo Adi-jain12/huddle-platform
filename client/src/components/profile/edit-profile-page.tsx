@@ -11,6 +11,10 @@ import { useForm } from "react-hook-form";
 import { ImagePlus, RotateCcw } from "lucide-react";
 import ExploreHeader from "@/components/explore/explore-header";
 import {
+  getRequestErrorMessage,
+  isUnauthenticatedError,
+} from "@/lib/graphql/errors";
+import {
   ME,
   UPDATE_MY_PROFILE,
   type MyProfileData,
@@ -20,46 +24,9 @@ import {
   type EditProfileFormValues,
 } from "@/lib/profile-validation";
 import { useAuthContext } from "@/providers/auth-provider";
+import { personInitials } from "@/utils/format.utils";
 
 const profileFields = ["name", "bio", "location"] as const;
-
-function getInitials(name: string) {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0] ?? "")
-      .join("")
-      .toUpperCase() || "U"
-  );
-}
-
-function isUnauthenticated(error: unknown) {
-  return (
-    CombinedGraphQLErrors.is(error) &&
-    error.errors.some(
-      (graphQLError) => graphQLError.extensions?.code === "UNAUTHENTICATED",
-    )
-  );
-}
-
-function requestErrorMessage(error: unknown) {
-  if (CombinedGraphQLErrors.is(error)) {
-    return (
-      error.errors[0]?.message ?? "We couldn't save your profile. Try again."
-    );
-  }
-
-  if (error instanceof Error && error.message === "Failed to fetch") {
-    return "We couldn't reach Huddle. Check your connection and try again.";
-  }
-
-  return error instanceof Error
-    ? error.message
-    : "We couldn't save your profile. Try again.";
-}
 
 function ProfileState({
   error,
@@ -149,7 +116,7 @@ export default function EditProfilePage() {
   }, [authStatus, router]);
 
   useEffect(() => {
-    if (isUnauthenticated(profileError)) clearAuthentication();
+    if (isUnauthenticatedError(profileError)) clearAuthentication();
   }, [clearAuthentication, profileError]);
 
   useEffect(() => {
@@ -211,7 +178,12 @@ export default function EditProfilePage() {
       }
 
       if (!hasFieldErrors) {
-        setError("root.server", { message: requestErrorMessage(requestError) });
+        setError("root.server", {
+          message: getRequestErrorMessage(
+            requestError,
+            "We couldn't save your profile. Try again.",
+          ),
+        });
       }
     } finally {
       setSaving(false);
@@ -287,7 +259,7 @@ export default function EditProfilePage() {
                       width={112}
                     />
                   ) : (
-                    <span aria-hidden="true">{getInitials(profile.name)}</span>
+                    <span aria-hidden="true">{personInitials(profile.name, "U")}</span>
                   )}
                 </div>
                 <div className="edit-profile-photo-details">

@@ -2,10 +2,10 @@ import Link from "next/link";
 import { CalendarDays, MapPin } from "lucide-react";
 import {
   availableSpots,
-  formatActivityDate,
   formatActivityPrice,
-  personInitials,
 } from "@/lib/activity-format";
+import { formatTime } from "@/utils/date.utils";
+import { personInitials } from "@/utils/format.utils";
 import type { ExploreActivity } from "@/types/activity";
 
 export default function ActivityCard({
@@ -17,7 +17,7 @@ export default function ActivityCard({
 
   return (
     <Link
-      aria-label={`${activity.title}, ${activity.locationName}, ${formatActivityDate(activity.startsAt)}`}
+      aria-label={`${activity.title}, ${activity.locationName}, ${formatTime(activity.startsAt)}`}
       className="activity-card ui-card"
       href={`/activities/${activity.id}`}
     >
@@ -45,7 +45,7 @@ export default function ActivityCard({
         </p>
         <p className="activity-card-date">
           <CalendarDays aria-hidden="true" size={16} strokeWidth={1.3} />
-          {formatActivityDate(activity.startsAt)}
+          {formatTime(activity.startsAt)}
         </p>
 
         <div className="activity-card-footer">

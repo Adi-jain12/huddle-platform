@@ -15,6 +15,7 @@ import {
   type LoginFormValues,
   type SignupFormValues,
 } from "@/lib/auth-validation";
+import { getNetworkErrorMessage } from "@/lib/graphql/errors";
 import { CHECK_EMAIL, LOGIN, REGISTER } from "@/lib/graphql/operations/auth";
 import { useAuthContext } from "@/providers/auth-provider";
 
@@ -36,14 +37,12 @@ function getErrorMessage(error: unknown) {
     return graphQLError?.message ?? "We couldn't complete that request.";
   }
 
-  if (error instanceof Error) {
-    if (error.message === "Failed to fetch") {
-      return "We couldn't reach Huddle. Check your connection and try again.";
-    }
-    return error.message;
-  }
-
-  return "Something went wrong. Please try again.";
+  return getNetworkErrorMessage(
+    error,
+    error instanceof Error
+      ? error.message
+      : "Something went wrong. Please try again.",
+  );
 }
 
 function Spinner() {

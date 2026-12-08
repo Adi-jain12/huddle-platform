@@ -17,6 +17,14 @@ import { useForm } from "react-hook-form";
 import ExploreHeader from "@/components/explore/explore-header";
 import HostPromotionPanel from "@/components/host-onboarding/host-promotion-panel";
 import {
+  getHostApplicationStatusLabel,
+  getHostApplicationValidationField,
+} from "@/components/host-onboarding/host-application-utils";
+import {
+  getRequestErrorMessage,
+  isUnauthenticatedError,
+} from "@/lib/graphql/errors";
+import {
   ACTIVITY_CATEGORIES,
   type ActivityCategoriesData,
 } from "@/lib/graphql/operations/activities";
@@ -34,62 +42,13 @@ import {
   type HostApplicationSubmissionValues,
 } from "@/lib/host-application-validation";
 import { useAuthContext } from "@/providers/auth-provider";
+import { formatDateOnly } from "@/utils/date.utils";
 
 const emptyForm: HostApplicationFormValues = {
   categoryIds: [],
   motivation: "",
   hasOrganizedBefore: "",
 };
-
-function isUnauthenticated(error: unknown) {
-  return (
-    CombinedGraphQLErrors.is(error) &&
-    error.errors.some(
-      (graphQLError) => graphQLError.extensions?.code === "UNAUTHENTICATED",
-    )
-  );
-}
-
-function getRequestErrorMessage(error: unknown) {
-  if (CombinedGraphQLErrors.is(error)) {
-    return (
-      error.errors[0]?.message ??
-      "We couldn't submit your application. Please try again."
-    );
-  }
-
-  if (error instanceof Error && error.message === "Failed to fetch") {
-    return "We couldn't reach Huddle. Check your connection and try again.";
-  }
-
-  return error instanceof Error
-    ? error.message
-    : "We couldn't submit your application. Please try again.";
-}
-
-function formatDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(date);
-}
-
-function getStatusLabel(status: HostApplication["status"]) {
-  switch (status) {
-    case "PENDING":
-      return "In review";
-    case "APPROVED":
-      return "Approved";
-    case "REJECTED":
-      return "Not approved";
-  }
-}
-
-function getValidationField(field: unknown) {
-  if (field === "motivation") return "motivation" as const;
-  if (field === "categoryIds") return "categoryIds" as const;
-  if (field === "hasOrganizedBefore") return "hasOrganizedBefore" as const;
-  return null;
-}
 
 function LoadingState() {
   return (
@@ -173,7 +132,7 @@ function ApplicationStatus({
         <span
           className={`host-status-badge host-status-badge-${status.toLowerCase()}`}
         >
-          {isHost ? "Host access active" : getStatusLabel(status)}
+          {isHost ? "Host access active" : getHostApplicationStatusLabel(status)}
         </span>
         {application && (
           <p className="host-status-date">
@@ -181,7 +140,7 @@ function ApplicationStatus({
             <span>
               {isPending ? "Submitted" : "Application date"}{" "}
               <time dateTime={application.createdAt}>
-                {formatDate(application.createdAt)}
+                {formatDateOnly(application.createdAt, "Date unavailable")}
               </time>
             </span>
           </p>
@@ -278,10 +237,10 @@ function ApplicationHistory({
                 <span
                   className={`host-status-badge host-status-badge-${application.status.toLowerCase()}`}
                 >
-                  {getStatusLabel(application.status)}
+                  {getHostApplicationStatusLabel(application.status)}
                 </span>
                 <time dateTime={application.createdAt}>
-                  {formatDate(application.createdAt)}
+                  {formatDateOnly(application.createdAt, "Date unavailable")}
                 </time>
               </div>
               <p className="host-history-categories">
@@ -414,9 +373,9 @@ export default function HostApplicationPage() {
 
   useEffect(() => {
     if (
-      isUnauthenticated(latestQuery.error) ||
-      isUnauthenticated(historyQuery.error) ||
-      isUnauthenticated(categoriesQuery.error)
+      isUnauthenticatedError(latestQuery.error) ||
+      isUnauthenticatedError(historyQuery.error) ||
+      isUnauthenticatedError(categoriesQuery.error)
     ) {
       clearAuthentication();
     }
@@ -450,7 +409,7 @@ export default function HostApplicationPage() {
       setShowReapplicationForm(false);
       reset(emptyForm);
     } catch (requestError) {
-      if (isUnauthenticated(requestError)) {
+      if (isUnauthenticatedError(requestError)) {
         clearAuthentication();
         return;
       }
@@ -472,7 +431,9 @@ export default function HostApplicationPage() {
               continue;
             }
 
-            const field = getValidationField(validationError.field);
+            const field = getHostApplicationValidationField(
+              validationError.field,
+            );
             if (!field) continue;
 
             setError(field, { message: validationError.message });
@@ -483,7 +444,10 @@ export default function HostApplicationPage() {
 
       if (!hasFieldErrors) {
         setError("root.server", {
-          message: getRequestErrorMessage(requestError),
+          message: getRequestErrorMessage(
+            requestError,
+            "We couldn't submit your application. Please try again.",
+          ),
         });
       }
     }

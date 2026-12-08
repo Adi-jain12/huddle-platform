@@ -14,11 +14,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ExploreHeader from "@/components/explore/explore-header";
 import {
-  availableSpots,
-  formatActivityDateOnly,
-  formatActivityTime,
-  personInitials,
-} from "@/lib/activity-format";
+  getNetworkErrorMessage,
+  isUnauthenticatedError,
+} from "@/lib/graphql/errors";
+import { availableSpots } from "@/lib/activity-format";
+import { formatCompactTime, formatDateOnly } from "@/utils/date.utils";
+import { personInitials } from "@/utils/format.utils";
 import type { ActivityDetails } from "@/lib/graphql/operations/activities";
 import {
   MY_PARTICIPATION,
@@ -62,15 +63,6 @@ const participationNotices: Record<ParticipationStatus, JoinNotice> = {
   },
 };
 
-function isUnauthenticated(error: unknown) {
-  return (
-    CombinedGraphQLErrors.is(error) &&
-    error.errors.some(
-      (graphQLError) => graphQLError.extensions?.code === "UNAUTHENTICATED",
-    )
-  );
-}
-
 function getJoinErrorMessage(error: unknown) {
   if (CombinedGraphQLErrors.is(error)) {
     const graphQLError = error.errors[0];
@@ -97,11 +89,10 @@ function getJoinErrorMessage(error: unknown) {
     }
   }
 
-  if (error instanceof Error && error.message === "Failed to fetch") {
-    return "We couldn’t reach Huddle. Check your connection and try again.";
-  }
-
-  return "We couldn’t complete your request. Please try again.";
+  return getNetworkErrorMessage(
+    error,
+    "We couldn't complete your request. Please try again.",
+  );
 }
 
 export default function ActivityDetailPage({
@@ -112,9 +103,9 @@ export default function ActivityDetailPage({
   const router = useRouter();
   const { status: authStatus, user, clearAuthentication } = useAuthContext();
   const spots = availableSpots(activity);
-  const activityDate = formatActivityDateOnly(activity.startsAt, "Date TBD");
+  const activityDate = formatDateOnly(activity.startsAt, "Date TBD");
   const activityEndDate = activity.endsAt
-    ? formatActivityDateOnly(activity.endsAt, "Date TBD")
+    ? formatDateOnly(activity.endsAt, "Date TBD")
     : null;
   const [feedback, setFeedback] = useState<JoinFeedback | null>(null);
   const [participationOverride, setParticipationOverride] = useState<{
@@ -174,7 +165,7 @@ export default function ActivityDetailPage({
 }, [activity.startsAt]);
 
   useEffect(() => {
-    if (isUnauthenticated(participationError)) {
+    if (isUnauthenticatedError(participationError)) {
       clearAuthentication();
     }
   }, [clearAuthentication, participationError]);
@@ -276,7 +267,7 @@ export default function ActivityDetailPage({
         status: nextStatus,
       });
     } catch (error) {
-      if (isUnauthenticated(error)) {
+      if (isUnauthenticatedError(error)) {
         clearAuthentication();
       }
       setFeedback({ message: getJoinErrorMessage(error) });
@@ -376,9 +367,9 @@ export default function ActivityDetailPage({
                     <div>
                       <Clock3 aria-hidden="true" />
                       <strong>
-                        {formatActivityTime(activity.startsAt, "Time TBD")}
+                        {formatCompactTime(activity.startsAt, "Time TBD")}
                         {activity.endsAt
-                          ? ` – ${formatActivityTime(activity.endsAt, "Time TBD")}`
+                          ? ` – ${formatCompactTime(activity.endsAt, "Time TBD")}`
                           : ""}
                       </strong>
                     </div>

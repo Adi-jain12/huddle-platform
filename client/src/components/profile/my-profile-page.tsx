@@ -1,42 +1,21 @@
 "use client";
 
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { useQuery } from "@apollo/client/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
 import ExploreHeader from "@/components/explore/explore-header";
+import { isUnauthenticatedError } from "@/lib/graphql/errors";
 import { ME, type MyProfile } from "@/lib/graphql/operations/auth";
 import { useAuthContext } from "@/providers/auth-provider";
+import { personInitials } from "@/utils/format.utils";
 
 const roleLabels: Record<MyProfile["role"], string> = {
   USER: "User",
   HOST: "Host",
   ADMIN: "Admin",
 };
-
-function isUnauthenticated(error: unknown) {
-  return (
-    CombinedGraphQLErrors.is(error) &&
-    error.errors.some(
-      (graphQLError) => graphQLError.extensions?.code === "UNAUTHENTICATED",
-    )
-  );
-}
-
-function getInitials(name: string) {
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0] ?? "")
-    .join("")
-    .toUpperCase();
-
-  return initials || "U";
-}
 
 function ProfileLoading() {
   return (
@@ -82,7 +61,7 @@ function ProfileDetails({ profile }: { profile: MyProfile }) {
               width={112}
             />
           ) : (
-            <span aria-hidden="true">{getInitials(profile.name)}</span>
+            <span aria-hidden="true">{personInitials(profile.name, "U")}</span>
           )}
         </div>
         <div className="my-profile-identity">
@@ -136,7 +115,7 @@ export default function MyProfilePage() {
   }, [authStatus, router]);
 
   useEffect(() => {
-    if (isUnauthenticated(error)) clearAuthentication();
+    if (isUnauthenticatedError(error)) clearAuthentication();
   }, [clearAuthentication, error]);
 
   const profile = data?.me;

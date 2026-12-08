@@ -1,16 +1,7 @@
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { ErrorLink } from "@apollo/client/link/error";
 import { from, switchMap, throwError } from "rxjs";
+import { isUnauthenticatedError } from "@/lib/graphql/errors";
 import { refreshSession } from "@/lib/apollo/refresh-session";
-
-function isUnauthenticated(error: unknown) {
-  return (
-    CombinedGraphQLErrors.is(error) &&
-    error.errors.some(
-      (graphQLError) => graphQLError.extensions?.code === "UNAUTHENTICATED",
-    )
-  );
-}
 
 const AUTH_OPERATION_NAMES = new Set([
   "CheckEmail",
@@ -27,7 +18,7 @@ export function createErrorLink() {
     if (
       AUTH_OPERATION_NAMES.has(operationName) ||
       operation.getContext().retryAfterRefresh ||
-      !isUnauthenticated(error)
+      !isUnauthenticatedError(error)
     ) {
       return;
     }

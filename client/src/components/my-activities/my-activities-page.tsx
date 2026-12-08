@@ -1,19 +1,19 @@
 "use client";
 
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { useQuery } from "@apollo/client/react";
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ExploreHeader from "@/components/explore/explore-header";
-import { formatActivityDateTime } from "@/lib/activity-format";
+import { isUnauthenticatedError } from "@/lib/graphql/errors";
 import {
   MY_PARTICIPATIONS,
   type MyActivityParticipation,
   type ParticipationStatus,
 } from "@/lib/graphql/operations/participation";
 import { useAuthContext } from "@/providers/auth-provider";
+import { formatDateTime } from "@/utils/date.utils";
 
 const statusLabels: Record<ParticipationStatus, string> = {
   PENDING: "Waiting for approval",
@@ -38,15 +38,6 @@ const participationStatuses: ParticipationStatus[] = [
   "WITHDRAWN",
   "CANCELLED",
 ];
-
-function isUnauthenticated(error: unknown) {
-  return (
-    CombinedGraphQLErrors.is(error) &&
-    error.errors.some(
-      (graphQLError) => graphQLError.extensions?.code === "UNAUTHENTICATED",
-    )
-  );
-}
 
 function MyActivityCard({
   participation,
@@ -89,7 +80,7 @@ function MyActivityCard({
         <h3 className="type-heading">{activity.title}</h3>
         <p className="my-activity-fact">
           <CalendarDays aria-hidden="true" size={16} strokeWidth={1.5} />
-          <span>{formatActivityDateTime(activity.startsAt, "Date TBD")}</span>
+          <span>{formatDateTime(activity.startsAt, "Date TBD")}</span>
         </p>
         <p className="my-activity-fact">
           <MapPin aria-hidden="true" size={16} strokeWidth={1.5} />
@@ -122,7 +113,7 @@ export default function MyActivitiesPage() {
   }, [authStatus, router]);
 
   useEffect(() => {
-    if (isUnauthenticated(error)) clearAuthentication();
+    if (isUnauthenticatedError(error)) clearAuthentication();
   }, [clearAuthentication, error]);
 
   const participations = data?.myParticipations ?? [];
