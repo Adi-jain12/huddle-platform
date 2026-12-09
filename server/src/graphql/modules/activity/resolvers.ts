@@ -98,7 +98,7 @@ export const activityResolvers = {
         args : any,
         context: GraphQLContext
         ) => {
-        const user = requireRole(context, ["HOST", "ADMIN"]);
+        const user = requireRole(context, ["HOST"]);
 
         const input = validateInput(
             createActivitySchema,

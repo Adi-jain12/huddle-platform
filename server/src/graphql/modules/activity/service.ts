@@ -1,5 +1,6 @@
 import { GraphQLError } from "graphql";
-import type { createActivitySchema, getActivitiesSchema, getMyHostedActivitiesSchema, updateActivitySchema } from "./validation.js";
+import { createActivitySchema } from "./validation.js";
+import type { getActivitiesSchema, getMyHostedActivitiesSchema, updateActivitySchema } from "./validation.js";
 import type { z } from "zod";
 import { requireHostAccess } from "../../utils.js";
 
@@ -480,6 +481,33 @@ export async function publishActivity(
       });
     }
 
+    const validation = createActivitySchema.safeParse({
+      title: activity.title,
+      description: activity.description,
+      coverImage: activity.coverImage,
+      categoryId: activity.categoryId,
+      locationName: activity.locationName,
+      address: activity.address,
+      startsAt: activity.startsAt.toISOString(),
+      endsAt: activity.endsAt?.toISOString() ?? null,
+      capacity: activity.capacity,
+    });
+
+    if (!validation.success) {
+      throw new GraphQLError(
+        "Activity details must be complete and valid before publishing.",
+        {
+          extensions: {
+            code: "BAD_USER_INPUT",
+            validationErrors: validation.error.issues.map((issue) => ({
+              field: issue.path.join("."),
+              message: issue.message,
+            })),
+          },
+        },
+      );
+    }
+
     // 4. Activity must be in the future
     if (activity.startsAt <= new Date()) {
       throw new GraphQLError(
@@ -585,85 +613,83 @@ export async function requestToJoinActivity(
   userId: string,
   db: any
 ) {
-  // 1. Find the activity
-  const activity = await db.orm.public.Activity
-    .whereUnique({ id: activityId })
-    .first();
+  let participationCreateAttempted = false;
 
-  if (!activity) {
-    throw new GraphQLError("Activity not found.", {
-      extensions: { code: "NOT_FOUND" },
-    });
-  }
-
-  // 2. Only published activities accept join requests
-  if (activity.status !== "PUBLISHED") {
-    throw new GraphQLError(
-      "This activity is not accepting join requests.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
-
-  // 3. Prevent the host from joining their own activity
-  if (activity.hostId === userId) {
-    throw new GraphQLError(
-      "You cannot join your own activity.",
-      { extensions: { code: "FORBIDDEN" } }
-    );
-  }
-
-  // 4. Check for an existing participation
-  const existingParticipation = await db.orm.public.Participation
-    .where({ activityId, userId })
-    .first();
-
-  if (existingParticipation) {
-    return existingParticipation;
-  }
-
-  // 5. Prevent joining past activities
-  if (activity.startsAt <= new Date()) {
-    throw new GraphQLError(
-      "You cannot join an activity that has already started.",
-      { extensions: { code: "BAD_USER_INPUT" } }
-    );
-  }
-
-  // 6. Count approved participants
-  const { approvedCount } = await db.orm.public.Participation
-    .where({
-      activityId,
-      status: "APPROVED",
-    })
-    .aggregate((aggregate : { count: () => number }) => ({
-      approvedCount: aggregate.count(),
-    }));
-
-  // 7. Check activity capacity
-  if (approvedCount >= activity.capacity) {
-    throw new GraphQLError(
-      "This activity is full.",
-      { extensions: { code: "CONFLICT" } }
-    );
-  }
-
-  // 8. Create participation request
   try {
-    return await db.orm.public.Participation.create({
-      activityId,
-      userId,
-      status: "PENDING",
-    });
-  } catch (error) {
-    // Another simultaneous request might have created
-    // the participation after our initial duplicate check.
-    const participationAfterConflict =
-      await db.orm.public.Participation
+    return await db.transaction(async (transaction: any) => {
+      const activity = await transaction.orm.public.Activity
+        .whereUnique({ id: activityId })
+        .forUpdate()
+        .first();
+
+      if (!activity) {
+        throw new GraphQLError("Activity not found.", {
+          extensions: { code: "NOT_FOUND" },
+        });
+      }
+
+      if (activity.status !== "PUBLISHED") {
+        throw new GraphQLError(
+          "This activity is not accepting join requests.",
+          { extensions: { code: "BAD_USER_INPUT" } }
+        );
+      }
+
+      if (activity.hostId === userId) {
+        throw new GraphQLError(
+          "You cannot join your own activity.",
+          { extensions: { code: "FORBIDDEN" } }
+        );
+      }
+
+      const existingParticipation = await transaction.orm.public.Participation
         .where({ activityId, userId })
         .first();
 
-    if (participationAfterConflict) {
-      return participationAfterConflict;
+      if (existingParticipation) {
+        return existingParticipation;
+      }
+
+      if (activity.startsAt <= new Date()) {
+        throw new GraphQLError(
+          "You cannot join an activity that has already started.",
+          { extensions: { code: "BAD_USER_INPUT" } }
+        );
+      }
+
+      const { approvedCount } =
+        await transaction.orm.public.Participation
+          .where({
+            activityId,
+            status: "APPROVED",
+          })
+          .aggregate((aggregate: { count: () => number }) => ({
+            approvedCount: aggregate.count(),
+          }));
+
+      if (approvedCount >= activity.capacity) {
+        throw new GraphQLError(
+          "This activity is full.",
+          { extensions: { code: "CONFLICT" } }
+        );
+      }
+
+      participationCreateAttempted = true;
+      return transaction.orm.public.Participation.create({
+        activityId,
+        userId,
+        status: "PENDING",
+      });
+    });
+  } catch (error) {
+    if (participationCreateAttempted) {
+      const participationAfterConflict = await db.orm.public.Participation
+        .where({ activityId, userId })
+        .first();
+
+      if (participationAfterConflict) {
+        return participationAfterConflict;
+      }
     }
 
     throw error;

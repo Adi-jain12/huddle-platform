@@ -68,6 +68,53 @@ export type ActivityCategoriesData = {
   activityCategories: ActivityCategory[];
 };
 
+export type CreateActivityInput = {
+  title: string;
+  description: string;
+  coverImage: string | null;
+  categoryId: string;
+  locationName: string;
+  address: string | null;
+  startsAt: string;
+  endsAt: string | null;
+  capacity: number;
+};
+
+export type CreateActivityVariables = {
+  input: CreateActivityInput;
+};
+
+export type CreateActivityData = {
+  createActivity: GraphQLActivity;
+};
+
+export type UpdateActivityInput = Partial<CreateActivityInput>;
+
+export type UpdateActivityVariables = {
+  id: string;
+  input: UpdateActivityInput;
+};
+
+export type UpdateActivityData = {
+  updateActivity: GraphQLActivity;
+};
+
+export type PublishActivityVariables = {
+  id: string;
+};
+
+export type PublishActivityData = {
+  publishActivity: GraphQLActivity;
+};
+
+export type CancelActivityVariables = {
+  id: string;
+};
+
+export type CancelActivityData = {
+  cancelActivity: GraphQLActivity;
+};
+
 export type ActivityDetails = Pick<
   GraphQLActivity,
   | "id"
@@ -125,6 +172,7 @@ export const ACTIVITIES: TypedDocumentNode<
     }
   }
 `;
+
 
 export const MY_HOSTED_ACTIVITIES: TypedDocumentNode<
   MyHostedActivitiesData,
@@ -198,6 +246,138 @@ export const ACTIVITY_CATEGORIES: TypedDocumentNode<
       name
       slug
       isActive
+    }
+  }
+`;
+
+export const CREATE_ACTIVITY: TypedDocumentNode<
+  CreateActivityData,
+  CreateActivityVariables
+> = gql`
+  mutation CreateActivity($input: CreateActivityInput!) {
+    createActivity(input: $input) {
+      id
+      title
+      description
+      coverImage
+      locationName
+      address
+      startsAt
+      endsAt
+      capacity
+      approvedCount
+      status
+      category {
+        id
+        name
+        slug
+        isActive
+      }
+      host {
+        id
+        name
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const UPDATE_ACTIVITY: TypedDocumentNode<
+  UpdateActivityData,
+  UpdateActivityVariables
+> = gql`
+  mutation UpdateActivity($id: ID!, $input: UpdateActivityInput!) {
+    updateActivity(id: $id, input: $input) {
+      id
+      title
+      description
+      coverImage
+      locationName
+      address
+      startsAt
+      endsAt
+      capacity
+      approvedCount
+      status
+      category {
+        id
+        name
+        slug
+        isActive
+      }
+      host {
+        id
+        name
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const PUBLISH_ACTIVITY: TypedDocumentNode<
+  PublishActivityData,
+  PublishActivityVariables
+> = gql`
+  mutation PublishActivity($id: ID!) {
+    publishActivity(id: $id) {
+      id
+      title
+      description
+      coverImage
+      locationName
+      address
+      startsAt
+      endsAt
+      capacity
+      approvedCount
+      status
+      category {
+        id
+        name
+        slug
+        isActive
+      }
+      host {
+        id
+        name
+      }
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const CANCEL_ACTIVITY: TypedDocumentNode<
+  CancelActivityData,
+  CancelActivityVariables
+> = gql`
+  mutation CancelActivity($id: ID!) {
+    cancelActivity(id: $id) {
+      id
+      title
+      description
+      coverImage
+      locationName
+      address
+      startsAt
+      endsAt
+      capacity
+      approvedCount
+      status
+      category {
+        id
+        name
+        slug
+        isActive
+      }
+      host {
+        id
+        name
+      }
+      createdAt
+      updatedAt
     }
   }
 `;

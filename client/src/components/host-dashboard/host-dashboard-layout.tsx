@@ -2,23 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ArrowLeft,
-  CalendarDays,
-  ClipboardList,
-  Menu,
-  X,
-} from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
 import ProfileMenu from "@/components/explore/profile-menu";
 import { useHostAccess } from "./host-access";
 
 const navigation = [
-  { label: "My Activities", href: "/host/activities", icon: CalendarDays },
+  { label: "My Activities", href: "/host/activities" },
   {
     label: "Participation Requests",
     href: "/host/requests",
-    icon: ClipboardList,
   },
 ];
 
@@ -49,7 +42,6 @@ export default function HostDashboardLayout({
 }) {
   const pathname = usePathname();
   const { accessState, error, refetch } = useHostAccess();
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   if (accessState === "error") {
     return (
@@ -85,119 +77,49 @@ export default function HostDashboardLayout({
     return <DeniedHostAccess status={accessState === "suspended" ? "SUSPENDED" : "REVOKED"} />;
   }
 
-  const nav = (
-    <nav aria-label="Host dashboard" className="flex flex-col gap-1">
-      {navigation.map((item) => {
-        const Icon = item.icon;
-        const active = pathname.startsWith(item.href);
-        return (
-          <Link
-            aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-              active
-                ? "bg-[var(--color-light-orange)] text-[var(--color-primary-orange)]"
-                : "text-[var(--color-secondary-text)] hover:bg-[var(--color-soft-cream)] hover:text-[var(--color-deep-brown)]"
-            }`}
-            href={item.href}
-            key={item.href}
-            onClick={() => setMobileOpen(false)}
-          >
-            <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
-            {item.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-
-  const sectionTitle =
-    navigation.find((item) => pathname.startsWith(item.href))?.label ??
-    (pathname.startsWith("/host/create") ? "Create Activity" : "Host Workspace");
+  const activeHref = pathname.startsWith("/host/requests")
+    ? "/host/requests"
+    : "/host/activities";
 
   return (
-    <div className="min-h-screen bg-[var(--color-soft-cream)] lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="hidden lg:flex lg:flex-col lg:border-r lg:border-[var(--color-borders)] lg:bg-white lg:p-5">
-        <Link className="mb-8 px-3 text-xl font-bold" href="/explore">
-          huddle
-        </Link>
-        {nav}
-        <Link
-          className="ui-button ui-button-primary mt-5 w-full"
-          href="/host/create"
+    <div className="min-h-screen bg-[var(--color-soft-cream)]">
+      <header className="sticky top-0 z-20 border-b border-[var(--color-borders)] bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <Link className="text-xl font-bold" href="/explore">
+            huddle
+          </Link>
+          <ProfileMenu />
+        </div>
+      </header>
+
+      <div className="border-b border-[var(--color-borders)] px-4 py-3">
+        <nav
+          aria-label="Host workspace"
+          className="mx-auto flex w-fit max-w-full items-center gap-1 rounded-full border border-[var(--color-borders)] bg-white p-1"
         >
-          Create Activity
-        </Link>
-        <Link
-          className="mt-auto flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--color-secondary-text)] hover:bg-[var(--color-soft-cream)]"
-          href="/explore"
-        >
-          <ArrowLeft aria-hidden="true" size={16} />
-          Back to Huddle
-        </Link>
-      </aside>
-
-      <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-[var(--color-borders)] bg-white px-4 lg:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              aria-label="Open host navigation"
-              className="grid size-10 place-items-center rounded-lg border border-[var(--color-borders)] lg:hidden"
-              onClick={() => setMobileOpen(true)}
-              type="button"
-            >
-              <Menu aria-hidden="true" size={20} />
-            </button>
-            <h1 className="type-heading text-lg">{sectionTitle}</h1>
-          </div>
-          <div className="flex items-center gap-3">
-            <ProfileMenu />
-          </div>
-        </header>
-
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <button
-              aria-label="Close host navigation"
-              className="absolute inset-0 bg-black/30"
-              onClick={() => setMobileOpen(false)}
-              type="button"
-            />
-            <aside className="relative h-full w-[280px] bg-white p-5 shadow-xl">
-              <div className="mb-6 flex items-center justify-between">
-                <Link className="text-xl font-bold" href="/explore">huddle</Link>
-                <button
-                  aria-label="Close navigation"
-                  className="grid size-9 place-items-center rounded-lg"
-                  onClick={() => setMobileOpen(false)}
-                  type="button"
-                >
-                  <X aria-hidden="true" size={20} />
-                </button>
-              </div>
-              {nav}
+          {navigation.map((item) => {
+            const active = activeHref === item.href;
+            return (
               <Link
-                className="ui-button ui-button-primary mt-5 w-full"
-                href="/host/create"
-                onClick={() => setMobileOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors sm:px-4 ${
+                  active
+                    ? "bg-[var(--color-light-orange)] text-[var(--color-primary-orange)] shadow-sm"
+                    : "text-[var(--color-secondary-text)] hover:bg-[var(--color-soft-cream)] hover:text-[var(--color-deep-brown)]"
+                }`}
+                href={item.href}
+                key={item.href}
               >
-                Create Activity
+                {item.label}
               </Link>
-              <Link
-                className="mt-3 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--color-secondary-text)] hover:bg-[var(--color-soft-cream)]"
-                href="/explore"
-                onClick={() => setMobileOpen(false)}
-              >
-                <ArrowLeft aria-hidden="true" size={16} />
-                Back to Huddle
-              </Link>
-            </aside>
-          </div>
-        )}
-
-        <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+            );
+          })}
+        </nav>
       </div>
+
+      <main className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
+        {children}
+      </main>
     </div>
   );
 }
