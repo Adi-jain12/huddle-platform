@@ -105,6 +105,20 @@ type Participation {
   createdAt: String!
   updatedAt: String!
   activity: Activity!
+  user: ParticipationParticipant!
+}
+
+type ParticipationParticipant {
+  id: ID!
+  name: String!
+  profileImage: String
+  bio: String
+  location: String
+}
+
+type HostParticipationRequestGroup {
+  activity: Activity!
+  requests: [Participation!]!
 }
 
 type Query {
@@ -112,6 +126,7 @@ type Query {
   activityCategories: [ActivityCategory!]!
   activities(input: GetActivitiesInput): [Activity!]!
   myHostedActivities(input: GetMyHostedActivitiesInput): [Activity!]!
+  myHostedParticipationRequests: [HostParticipationRequestGroup!]!
   myParticipation(activityId: ID!): Participation
   myParticipations: [Participation!]!
 }
@@ -122,6 +137,8 @@ type Mutation {
   publishActivity(id: ID!): Activity!
   cancelActivity(id: ID!): Activity!
   requestToJoinActivity(activityId: ID!): Participation!
+  approveParticipationRequest(participationId: ID!): Participation!
+  rejectParticipationRequest(participationId: ID!): Participation!
 }
 
 `;

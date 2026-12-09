@@ -2,8 +2,8 @@ import { GraphQLError } from 'graphql';
 import type { GraphQLContext } from "../../context.js";
 
 import { requireAuth, requireRole } from '../../utils.js';
-import { createActivitySchema, getActivitiesSchema, getMyHostedActivitiesSchema, myParticipationSchema, requestToJoinActivitySchema, updateActivitySchema, validateInput } from './validation.js';
-import { cancelActivity, createActivity, getActivities, getActivityById, getActivityCategories, getMyHostedActivities, getMyParticipation, getMyParticipations, publishActivity, requestToJoinActivity, updateActivity } from './service.js';
+import { createActivitySchema, getActivitiesSchema, getMyHostedActivitiesSchema, myParticipationSchema, requestToJoinActivitySchema, reviewParticipationRequestSchema, updateActivitySchema, validateInput } from './validation.js';
+import { approveParticipationRequest, cancelActivity, createActivity, getActivities, getActivityById, getActivityCategories, getMyHostedActivities, getMyHostedParticipationRequests, getMyParticipation, getMyParticipations, publishActivity, rejectParticipationRequest, requestToJoinActivity, updateActivity } from './service.js';
 
 export const activityResolvers = {
   Query: {
@@ -59,6 +59,16 @@ export const activityResolvers = {
         input,
         context.db
       );
+    },
+
+    myHostedParticipationRequests: async (
+      _parent: unknown,
+      _args: unknown,
+      context: GraphQLContext
+    ) => {
+      const user = requireRole(context, ["HOST"]);
+
+      return getMyHostedParticipationRequests(user.id, context.db);
     },
 
     myParticipation: async (
@@ -178,6 +188,36 @@ export const activityResolvers = {
         context.db
       );
 },
+
+    approveParticipationRequest: async (
+      _parent: unknown,
+      args: { participationId: string },
+      context: GraphQLContext
+    ) => {
+      const user = requireRole(context, ["HOST"]);
+      const input = validateInput(reviewParticipationRequestSchema, args);
+
+      return approveParticipationRequest(
+        input.participationId,
+        user,
+        context.db,
+      );
+    },
+
+    rejectParticipationRequest: async (
+      _parent: unknown,
+      args: { participationId: string },
+      context: GraphQLContext
+    ) => {
+      const user = requireRole(context, ["HOST"]);
+      const input = validateInput(reviewParticipationRequestSchema, args);
+
+      return rejectParticipationRequest(
+        input.participationId,
+        user,
+        context.db,
+      );
+    },
     
   },
 
@@ -245,6 +285,24 @@ export const activityResolvers = {
   Participation: {
     createdAt: (parent: { createdAt: Date }) => parent.createdAt.toISOString(),
     updatedAt: (parent: { updatedAt: Date }) => parent.updatedAt.toISOString(),
+    activity: async (
+      parent: { activityId: string; activity?: unknown },
+      _args: unknown,
+      context: GraphQLContext,
+    ) =>
+      parent.activity ??
+      context.db.orm.public.Activity
+        .whereUnique({ id: parent.activityId })
+        .first(),
+    user: async (
+      parent: { userId: string; user?: unknown },
+      _args: unknown,
+      context: GraphQLContext,
+    ) =>
+      parent.user ??
+      context.db.orm.public.User
+        .whereUnique({ id: parent.userId })
+        .first(),
   },
 
 };

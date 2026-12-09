@@ -136,6 +136,12 @@ export const requestToJoinActivitySchema = z
   })
   .strict();
 
+export const reviewParticipationRequestSchema = z
+  .object({
+    participationId: z.string().min(1),
+  })
+  .strict();
+
   export const myParticipationSchema = z
   .object({
     activityId: z.string().min(1),

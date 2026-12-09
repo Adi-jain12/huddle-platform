@@ -314,6 +314,55 @@ export async function getMyHostedActivities(
   );
 }
 
+export async function getMyHostedParticipationRequests(
+  userId: string,
+  db: any,
+) {
+  const requestStatuses = [
+    "PENDING",
+    "APPROVED",
+    "REJECTED",
+    "WITHDRAWN",
+    "CANCELLED",
+  ];
+
+  return withActiveHostAccess(
+    { id: userId, role: "HOST" },
+    db,
+    async (transaction) => {
+      const activities = await transaction.orm.public.Activity
+        .where({ hostId: userId })
+        .orderBy([
+          (activity: { startsAt: any }) => activity.startsAt.asc(),
+          (activity: { id: any }) => activity.id.asc(),
+        ])
+        .include("participations", (participations: any) =>
+          participations
+            .where((participation: any) => participation.status.in(requestStatuses))
+            .include("user"),
+        )
+        .all();
+
+      return activities.flatMap((activity: any) => {
+        const requests = activity.participations;
+        if (requests.length === 0) return [];
+
+        return [
+          {
+            activity: {
+              ...activity,
+              approvedCount: requests.filter(
+                (participation: any) => participation.status === "APPROVED",
+              ).length,
+            },
+            requests,
+          },
+        ];
+      });
+    },
+  );
+}
+
 
 
 export async function updateActivity(
@@ -323,10 +372,10 @@ export async function updateActivity(
   db: any,
 ) {
   return withActiveHostAccess(user, db, async (transaction) => {
-    // 1. Find the activity
+    // Serialize capacity and date changes with participation approvals.
     const activity = await transaction.orm.public.Activity.whereUnique({
       id: activityId,
-    }).first();
+    }).forUpdate().first();
 
     if (!activity) {
       throw new GraphQLError("Activity not found.", {
@@ -605,6 +654,137 @@ export async function cancelActivity(
 
     return updatedActivity;
   });
+}
+
+async function reviewParticipationRequest(
+  participationId: string,
+  status: "APPROVED" | "REJECTED",
+  user: RequestingUser,
+  db: any,
+) {
+  return withActiveHostAccess(user, db, async (transaction) => {
+    const existingParticipation =
+      await transaction.orm.public.Participation.whereUnique({
+        id: participationId,
+      }).first();
+
+    if (!existingParticipation) {
+      throw new GraphQLError("Participation request not found.", {
+        extensions: { code: "NOT_FOUND" },
+      });
+    }
+
+    const activity = await transaction.orm.public.Activity
+      .whereUnique({ id: existingParticipation.activityId })
+      .forUpdate()
+      .first();
+
+    if (!activity) {
+      throw new GraphQLError("Activity not found.", {
+        extensions: { code: "NOT_FOUND" },
+      });
+    }
+
+    if (activity.hostId !== user.id) {
+      throw new GraphQLError(
+        "You are not authorized to manage requests for this activity.",
+        { extensions: { code: "FORBIDDEN" } },
+      );
+    }
+
+    const participation =
+      await transaction.orm.public.Participation.whereUnique({
+        id: participationId,
+      }).first();
+
+    if (!participation || participation.activityId !== activity.id) {
+      throw new GraphQLError("Participation request not found.", {
+        extensions: { code: "NOT_FOUND" },
+      });
+    }
+
+    if (participation.status !== "PENDING") {
+      throw new GraphQLError(
+        "Only pending participation requests can be processed.",
+        { extensions: { code: "CONFLICT" } },
+      );
+    }
+
+    if (status === "APPROVED") {
+      if (activity.status === "CANCELLED") {
+        throw new GraphQLError(
+          "Cancelled activities cannot approve participation requests.",
+          { extensions: { code: "BAD_USER_INPUT" } },
+        );
+      }
+
+      if (activity.status !== "PUBLISHED") {
+        throw new GraphQLError(
+          "Only published activities can approve participation requests.",
+          { extensions: { code: "BAD_USER_INPUT" } },
+        );
+      }
+
+      // Advance the locked row version so stricter isolation levels reject stale waiters.
+      await transaction.orm.public.Activity
+        .where({ id: activity.id })
+        .update({ updatedAt: new Date() });
+
+      const { approvedCount } =
+        await transaction.orm.public.Participation.where({
+          activityId: activity.id,
+          status: "APPROVED",
+        }).aggregate((aggregate: { count: () => number }) => ({
+          approvedCount: aggregate.count(),
+        }));
+
+      if (activity.startsAt <= new Date()) {
+        throw new GraphQLError(
+          "Participation requests cannot be approved after the activity has started.",
+          { extensions: { code: "BAD_USER_INPUT" } },
+        );
+      }
+
+      if (approvedCount >= activity.capacity) {
+        throw new GraphQLError("This activity is full.", {
+          extensions: { code: "CONFLICT" },
+        });
+      }
+    }
+
+    const updatedParticipation = await transaction.orm.public.Participation
+      .where({
+        id: participationId,
+        activityId: activity.id,
+        status: "PENDING",
+      })
+      .update({ status });
+
+    if (!updatedParticipation) {
+      throw new GraphQLError(
+        "Participation request has already been processed.",
+        { extensions: { code: "CONFLICT" } },
+      );
+    }
+
+    return updatedParticipation;
+  });
+}
+
+export async function approveParticipationRequest(
+  participationId: string,
+  user: RequestingUser,
+  db: any,
+) {
+  return reviewParticipationRequest(participationId, "APPROVED", user, db);
+}
+
+export async function rejectParticipationRequest(
+  participationId: string,
+  user: RequestingUser,
+  db: any,
+) {
+  return reviewParticipationRequest(participationId, "REJECTED", user, db);
 }
 
 

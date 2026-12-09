@@ -12,6 +12,65 @@ export type ActivityParticipation = {
   status: ParticipationStatus;
 };
 
+export type HostParticipationRequest = {
+  id: string;
+  activityId: string;
+  userId: string;
+  status: ParticipationStatus;
+  createdAt: string;
+  updatedAt: string;
+  user: {
+    id: string;
+    name: string;
+    profileImage: string | null;
+    bio: string | null;
+    location: string | null;
+  };
+};
+
+export type HostParticipationRequestGroup = {
+  activity: {
+    id: string;
+    title: string;
+    startsAt: string;
+    capacity: number;
+    approvedCount: number;
+    status: "DRAFT" | "PUBLISHED" | "CANCELLED" | "COMPLETED";
+  };
+  requests: HostParticipationRequest[];
+};
+
+export type MyHostedParticipationRequestsData = {
+  myHostedParticipationRequests: HostParticipationRequestGroup[];
+};
+
+export type ParticipationRequestReviewData = {
+  approveParticipationRequest?: {
+    id: string;
+    activityId: string;
+    userId: string;
+    status: ParticipationStatus;
+    createdAt: string;
+    updatedAt: string;
+    activity: {
+      id: string;
+      approvedCount: number;
+    };
+  };
+  rejectParticipationRequest?: {
+    id: string;
+    activityId: string;
+    userId: string;
+    status: ParticipationStatus;
+    createdAt: string;
+    updatedAt: string;
+    activity: {
+      id: string;
+      approvedCount: number;
+    };
+  };
+};
+
 export type MyActivityDetails = Pick<
   GraphQLActivity,
   "id" | "title" | "coverImage" | "locationName" | "startsAt" | "category" | "host"
@@ -30,7 +89,9 @@ export type MyParticipationsData = {
 };
 
 export type MyParticipationData = {
-  myParticipation: ActivityParticipation | null;
+  myParticipation:
+    | (ActivityParticipation & { id: string; activityId: string })
+    | null;
 };
 
 export type ParticipationVariables = {
@@ -47,7 +108,42 @@ export const MY_PARTICIPATION: TypedDocumentNode<
 > = gql`
   query MyParticipation($activityId: ID!) {
     myParticipation(activityId: $activityId) {
+      id
+      activityId
       status
+    }
+  }
+`;
+
+export const MY_HOSTED_PARTICIPATION_REQUESTS: TypedDocumentNode<
+  MyHostedParticipationRequestsData,
+  Record<string, never>
+> = gql`
+  query MyHostedParticipationRequests {
+    myHostedParticipationRequests {
+      activity {
+        id
+        title
+        startsAt
+        capacity
+        approvedCount
+        status
+      }
+      requests {
+        id
+        activityId
+        userId
+        status
+        createdAt
+        updatedAt
+        user {
+          id
+          name
+          profileImage
+          bio
+          location
+        }
+      }
     }
   }
 `;
@@ -79,6 +175,50 @@ export const MY_PARTICIPATIONS: TypedDocumentNode<
           id
           name
         }
+      }
+    }
+  }
+`;
+
+export type ParticipationRequestVariables = {
+  participationId: string;
+};
+
+export const APPROVE_PARTICIPATION_REQUEST: TypedDocumentNode<
+  ParticipationRequestReviewData,
+  ParticipationRequestVariables
+> = gql`
+  mutation ApproveParticipationRequest($participationId: ID!) {
+    approveParticipationRequest(participationId: $participationId) {
+      id
+      activityId
+      userId
+      status
+      createdAt
+      updatedAt
+      activity {
+        id
+        approvedCount
+      }
+    }
+  }
+`;
+
+export const REJECT_PARTICIPATION_REQUEST: TypedDocumentNode<
+  ParticipationRequestReviewData,
+  ParticipationRequestVariables
+> = gql`
+  mutation RejectParticipationRequest($participationId: ID!) {
+    rejectParticipationRequest(participationId: $participationId) {
+      id
+      activityId
+      userId
+      status
+      createdAt
+      updatedAt
+      activity {
+        id
+        approvedCount
       }
     }
   }
