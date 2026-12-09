@@ -186,3 +186,34 @@ export const LOGOUT: TypedDocumentNode<
     }
   }
 `;
+
+export type ImageUploadPurpose = "PROFILE_IMAGE" | "ACTIVITY_COVER";
+export type CloudinaryUploadSignature = {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  publicId: string;
+  signature: string;
+  resourceType: string;
+};
+export type CreateImageUploadSignatureData = {
+  createImageUploadSignature: CloudinaryUploadSignature;
+};
+export type CreateImageUploadSignatureVariables = {
+  purpose: ImageUploadPurpose;
+};
+export const CREATE_IMAGE_UPLOAD_SIGNATURE: TypedDocumentNode<
+  CreateImageUploadSignatureData,
+  CreateImageUploadSignatureVariables
+> = gql`
+  mutation CreateImageUploadSignature($purpose: ImageUploadPurpose!) {
+    createImageUploadSignature(purpose: $purpose) {
+      cloudName
+      apiKey
+      timestamp
+      publicId
+      signature
+      resourceType
+    }
+  }
+`;

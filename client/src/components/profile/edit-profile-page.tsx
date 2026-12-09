@@ -17,6 +17,7 @@ import {
 import {
   ME,
   UPDATE_MY_PROFILE,
+  CREATE_IMAGE_UPLOAD_SIGNATURE,
   type MyProfileData,
 } from "@/lib/graphql/operations/auth";
 import {
@@ -25,6 +26,7 @@ import {
 } from "@/lib/profile-validation";
 import { useAuthContext } from "@/providers/auth-provider";
 import { personInitials } from "@/utils/format.utils";
+import { uploadImageToCloudinary } from "@/lib/upload-image";
 
 const profileFields = ["name", "bio", "location"] as const;
 
@@ -80,11 +82,13 @@ export default function EditProfilePage() {
   });
   const [updateProfile, { loading: submitting }] =
     useMutation(UPDATE_MY_PROFILE);
+  const [createUploadSignature] = useMutation(CREATE_IMAGE_UPLOAD_SIGNATURE);
   const [saving, setSaving] = useState(false);
   const [localPhotoPreview, setLocalPhotoPreview] = useState<string | null>(
     null,
   );
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [selectedPhotoFile, setSelectedPhotoFile] = useState<File | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const {
     register,
@@ -134,13 +138,28 @@ export default function EditProfilePage() {
     clearErrors("root.server");
 
     try {
+      let profileImage = data?.me?.profileImage ?? null;
+      if (selectedPhotoFile) {
+        const { data: signatureData } = await createUploadSignature({
+          variables: { purpose: "PROFILE_IMAGE" },
+        });
+        if (!signatureData?.createImageUploadSignature) {
+          throw new Error("Could not authorize the image upload.");
+        }
+        const uploaded = await uploadImageToCloudinary(
+          selectedPhotoFile,
+          signatureData.createImageUploadSignature,
+        );
+        profileImage = uploaded.secureUrl;
+      }
+
       const { data: result } = await updateProfile({
         variables: {
           input: {
             name: values.name.trim(),
             bio: values.bio.trim() || null,
             location: values.location.trim() || null,
-            profileImage: data?.me?.profileImage ?? null,
+            profileImage,
           },
         },
         update(cache, { data: mutationData }) {
@@ -204,6 +223,7 @@ export default function EditProfilePage() {
       return;
     }
 
+    setSelectedPhotoFile(file);
     setLocalPhotoPreview(URL.createObjectURL(file));
   }
 
@@ -267,7 +287,7 @@ export default function EditProfilePage() {
                     Profile photo
                   </h2>
                   <p>
-                    Local preview only. Photo uploads aren&apos;t saved yet.
+                    Your photo will upload securely when you save your profile.
                   </p>
                   <div className="edit-profile-photo-actions">
                     <input
@@ -294,6 +314,7 @@ export default function EditProfilePage() {
                         className="edit-profile-photo-reset"
                         onClick={() => {
                           setLocalPhotoPreview(null);
+                          setSelectedPhotoFile(null);
                           setPhotoError(null);
                         }}
                         type="button"

@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
+import { CREATE_IMAGE_UPLOAD_SIGNATURE } from "@/lib/graphql/operations/auth";
+import { uploadImageToCloudinary } from "@/lib/upload-image";
 import { FormProvider, useForm } from "react-hook-form";
 import ActivityCreationSteps from "@/components/host-dashboard/activity-creation-steps";
 import {
@@ -64,6 +66,9 @@ export default function ActivityCreationForm({
     useMutation(CREATE_ACTIVITY);
   const [updateActivity, { loading: updateLoading }] =
     useMutation(UPDATE_ACTIVITY);
+  const [createUploadSignature] = useMutation(CREATE_IMAGE_UPLOAD_SIGNATURE);
+  const [selectedCoverFile, setSelectedCoverFile] = useState<File | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [savedActivityId, setSavedActivityId] = useState<string | null>(null);
   const [formStep, setFormStep] = useState<ActivityCreationStep>(1);
   const submissionLock = useRef(false);
@@ -109,7 +114,7 @@ export default function ActivityCreationForm({
     formState: { errors, isSubmitting, isValidating },
   } = formMethods;
   const isBusy =
-    mutationLoading || updateLoading || isSubmitting || isValidating;
+    mutationLoading || updateLoading || isSubmitting || isValidating || uploadingCover;
   const availableCategories = categoriesQuery.data?.activityCategories ?? [];
   const categories =
     activity &&
@@ -148,10 +153,26 @@ export default function ActivityCreationForm({
     clearErrors();
 
     try {
+      let coverImage = values.coverImage.trim() || null;
+      if (selectedCoverFile) {
+        setUploadingCover(true);
+        const { data: signatureData } = await createUploadSignature({
+          variables: { purpose: "ACTIVITY_COVER" },
+        });
+        if (!signatureData?.createImageUploadSignature) {
+          throw new Error("Could not authorize the image upload.");
+        }
+        const uploaded = await uploadImageToCloudinary(
+          selectedCoverFile,
+          signatureData.createImageUploadSignature,
+        );
+        coverImage = uploaded.secureUrl;
+      }
+
       const input = {
         title: values.title.trim(),
         description: values.description.trim(),
-        coverImage: values.coverImage.trim() || null,
+        coverImage,
         categoryId: values.categoryId,
         locationName: values.locationName.trim(),
         address: values.address.trim() || null,
@@ -253,6 +274,8 @@ export default function ActivityCreationForm({
           ),
         });
       }
+    } finally {
+      setUploadingCover(false);
     }
   }
 
@@ -379,6 +402,7 @@ export default function ActivityCreationForm({
               categoriesLoading={categoriesQuery.loading}
               disabled={fieldsetDisabled}
               onRetryCategories={() => void categoriesQuery.refetch()}
+              onCoverFileChange={setSelectedCoverFile}
               step={formStep}
             />
 

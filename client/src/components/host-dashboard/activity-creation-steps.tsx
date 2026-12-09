@@ -17,6 +17,7 @@ type ActivityCreationStepsProps = {
   categoriesError: boolean;
   onRetryCategories: () => void;
   disabled: boolean;
+  onCoverFileChange: (file: File | null) => void;
 };
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -285,7 +286,7 @@ function LocationTimingStep({ disabled }: { disabled: boolean }) {
   );
 }
 
-function CoverImageStep({ disabled }: { disabled: boolean }) {
+function CoverImageStep({ disabled, onCoverFileChange }: { disabled: boolean; onCoverFileChange: (file: File | null) => void }) {
   const {
     register,
     control,
@@ -325,11 +326,13 @@ function CoverImageStep({ disabled }: { disabled: boolean }) {
       return;
     }
 
+    onCoverFileChange(file);
     setLocalImagePreview(URL.createObjectURL(file));
   }
 
   function removeImage() {
     setLocalImagePreview(null);
+    onCoverFileChange(null);
     setImageError(null);
     setValue("coverImage", "", { shouldDirty: true, shouldValidate: true });
     clearErrors("coverImage");
@@ -381,8 +384,7 @@ function CoverImageStep({ disabled }: { disabled: boolean }) {
               Activity cover
             </h3>
             <p>
-              Local file previews are temporary and can’t be saved yet. Paste a
-              hosted image URL below to include a cover image with your draft.
+              Choose an image from your device. It will upload securely when you save the activity.
             </p>
             <div className="edit-profile-photo-actions">
               <input
@@ -440,6 +442,7 @@ function CoverImageStep({ disabled }: { disabled: boolean }) {
                 inputMode="url"
                 onChange={(event) => {
                   coverImageRegistration.onChange(event);
+                  onCoverFileChange(null);
                   setLocalImagePreview(null);
                 }}
                 placeholder="https://example.com/image.jpg"
@@ -455,7 +458,7 @@ function CoverImageStep({ disabled }: { disabled: boolean }) {
                   className="text-sm text-[var(--color-secondary-text)]"
                   id="cover-image-hint"
                 >
-                  Only a hosted URL can be saved with the activity.
+                  Or paste an existing hosted image URL.
                 </p>
               )}
             </div>
@@ -480,7 +483,7 @@ export default function ActivityCreationSteps(
         <LocationTimingStep disabled={props.disabled} />
       </div>
       <div hidden={step !== 3}>
-        <CoverImageStep disabled={props.disabled} />
+        <CoverImageStep disabled={props.disabled} onCoverFileChange={props.onCoverFileChange} />
       </div>
     </>
   );
