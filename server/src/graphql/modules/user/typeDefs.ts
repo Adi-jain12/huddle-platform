@@ -1,4 +1,18 @@
 export const userTypeDefs = `#graphql
+  enum ImageUploadPurpose {
+    PROFILE_IMAGE
+    ACTIVITY_COVER
+  }
+
+  type CloudinaryUploadSignature {
+    cloudName: String!
+    apiKey: String!
+    timestamp: Int!
+    publicId: String!
+    signature: String!
+    resourceType: String!
+  }
+
   enum UserRole {
     USER
     HOST
@@ -80,5 +94,6 @@ export const userTypeDefs = `#graphql
     refreshToken: RefreshPayload!
     logout: LogoutPayload!
     updateMyProfile(input: UpdateMyProfileInput!): MyProfile!
+    createImageUploadSignature(purpose: ImageUploadPurpose!): CloudinaryUploadSignature!
   }
 `;

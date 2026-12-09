@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 import type { GraphQLContext } from "../../context.js";
 import { checkEmailExists, getMyProfile, loginUser, refreshAccessToken, registerUser, revokeRefreshSession, updateMyProfile } from './service.js';
 import { requireAuth, requireRole } from '../../utils.js';
+import { createImageUploadSignature } from './cloudinary.js';
 
 export const userResolvers = {
   Query: {
@@ -40,6 +41,17 @@ export const userResolvers = {
 
   },
   Mutation: {
+    createImageUploadSignature: (
+      _parent: unknown,
+      args: { purpose: 'PROFILE_IMAGE' | 'ACTIVITY_COVER' },
+      context: GraphQLContext,
+    ) => {
+      const user = args.purpose === 'ACTIVITY_COVER'
+        ? requireRole(context, ['HOST', 'ADMIN'])
+        : requireAuth(context);
+
+      return createImageUploadSignature(user, args.purpose);
+    },
     // createUser: (
     //   _parent: unknown,
     //   args: { name: string; email: string },
