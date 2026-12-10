@@ -12,12 +12,6 @@ export const activityCreationSchema = z
       .trim()
       .min(20, "Description must be at least 20 characters.")
       .max(5000, "Description must be 5,000 characters or fewer."),
-    coverImage: z
-      .string()
-      .refine(
-        (value) => value === "" || z.url().safeParse(value).success,
-        "Enter a valid image URL.",
-      ),
     categoryId: z.string().min(1, "Choose an activity category."),
     locationName: z
       .string()
@@ -66,7 +60,6 @@ export function getActivityCreationValidationField(
   switch (field) {
     case "title":
     case "description":
-    case "coverImage":
     case "categoryId":
     case "locationName":
     case "address":

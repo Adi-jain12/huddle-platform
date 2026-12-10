@@ -37,7 +37,7 @@ const activityStepFields: Record<
 > = {
   1: ["title", "description", "categoryId"],
   2: ["locationName", "address", "startsAt", "endsAt", "capacity"],
-  3: ["coverImage"],
+  3: [],
 };
 
 type ActivityCreationStep = 1 | 2 | 3;
@@ -68,6 +68,7 @@ export default function ActivityCreationForm({
     useMutation(UPDATE_ACTIVITY);
   const [createUploadSignature] = useMutation(CREATE_IMAGE_UPLOAD_SIGNATURE);
   const [selectedCoverFile, setSelectedCoverFile] = useState<File | null>(null);
+  const [removeCoverImage, setRemoveCoverImage] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [savedActivityId, setSavedActivityId] = useState<string | null>(null);
   const [formStep, setFormStep] = useState<ActivityCreationStep>(1);
@@ -79,7 +80,6 @@ export default function ActivityCreationForm({
         ? {
             title: activity.title,
             description: activity.description,
-            coverImage: activity.coverImage ?? "",
             categoryId: activity.category.id,
             locationName: activity.locationName,
             address: activity.address ?? "",
@@ -95,7 +95,6 @@ export default function ActivityCreationForm({
     defaultValues: {
       title: "",
       description: "",
-      coverImage: "",
       categoryId: "",
       locationName: "",
       address: "",
@@ -123,6 +122,11 @@ export default function ActivityCreationForm({
       : availableCategories;
   const fieldsetDisabled =
     isBusy || Boolean(savedActivityId) || categoriesQuery.loading;
+
+  function handleCoverFileChange(file: File | null) {
+    setSelectedCoverFile(file);
+    setRemoveCoverImage(file === null);
+  }
 
   async function goToNextStep() {
     if (formStep === 3 || isBusy) return;
@@ -153,7 +157,7 @@ export default function ActivityCreationForm({
     clearErrors();
 
     try {
-      let coverImage = values.coverImage.trim() || null;
+      let coverImage = removeCoverImage ? null : (activity?.coverImage ?? null);
       if (selectedCoverFile) {
         setUploadingCover(true);
         const { data: signatureData } = await createUploadSignature({
@@ -401,8 +405,9 @@ export default function ActivityCreationForm({
               categoriesError={Boolean(categoriesQuery.error)}
               categoriesLoading={categoriesQuery.loading}
               disabled={fieldsetDisabled}
+              initialCoverImage={activity?.coverImage ?? null}
               onRetryCategories={() => void categoriesQuery.refetch()}
-              onCoverFileChange={setSelectedCoverFile}
+              onCoverFileChange={handleCoverFileChange}
               step={formStep}
             />
 

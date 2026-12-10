@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { ImagePlus, RotateCcw } from "lucide-react";
+import { Plus } from "lucide-react";
 import ExploreHeader from "@/components/explore/explore-header";
 import {
   getRequestErrorMessage,
@@ -210,21 +210,26 @@ export default function EditProfilePage() {
   }
 
   function chooseLocalPhoto(file: File | undefined) {
-    setPhotoError(null);
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setPhotoError("Choose an image file.");
+    if (file.size === 0) {
+      setPhotoError("Choose a non-empty image file.");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setPhotoError("Choose an image smaller than 5 MB.");
+      setPhotoError("Choose an image that is 5 MB or smaller.");
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setPhotoError("Choose a JPEG, PNG, or WebP image.");
       return;
     }
 
     setSelectedPhotoFile(file);
     setLocalPhotoPreview(URL.createObjectURL(file));
+    setPhotoError(null);
   }
 
   const profile = data?.me;
@@ -260,76 +265,57 @@ export default function EditProfilePage() {
               onSubmit={handleSubmit(submitProfile)}
             >
               <section aria-labelledby="edit-profile-photo-heading" className="edit-profile-photo">
-                <div
-                  aria-label={
-                    localPhotoPreview
-                      ? "Selected local profile photo preview"
-                      : `${profile.name}'s profile picture`
-                  }
-                  className="edit-profile-photo-preview"
-                  role="img"
+                <button
+                  aria-describedby={photoError ? "profile-photo-error" : undefined}
+                  aria-label="Change profile photo"
+                  className="edit-profile-photo-trigger"
+                  disabled={isBusy}
+                  onClick={() => photoInputRef.current?.click()}
+                  type="button"
                 >
-                  {localPhotoPreview || profile.profileImage ? (
-                    <Image
-                      alt=""
-                      className="my-profile-avatar-image"
-                      height={112}
-                      src={localPhotoPreview ?? profile.profileImage!}
-                      unoptimized
-                      width={112}
-                    />
-                  ) : (
-                    <span aria-hidden="true">{personInitials(profile.name, "U")}</span>
-                  )}
-                </div>
+                  <span className="edit-profile-photo-preview">
+                    {localPhotoPreview || profile.profileImage ? (
+                      <Image
+                        alt=""
+                        className="my-profile-avatar-image"
+                        height={112}
+                        src={localPhotoPreview ?? profile.profileImage!}
+                        unoptimized
+                        width={112}
+                      />
+                    ) : (
+                      <span aria-hidden="true">{personInitials(profile.name, "U")}</span>
+                    )}
+                  </span>
+                  <span aria-hidden="true" className="edit-profile-photo-add">
+                    <Plus size={16} strokeWidth={2.5} />
+                  </span>
+                </button>
                 <div className="edit-profile-photo-details">
                   <h2 className="type-heading" id="edit-profile-photo-heading">
                     Profile photo
                   </h2>
-                  <p>
-                    Your photo will upload securely when you save your profile.
-                  </p>
-                  <div className="edit-profile-photo-actions">
-                    <input
-                      accept="image/*"
-                      className="edit-profile-file-input"
-                      onChange={(event) => {
-                        chooseLocalPhoto(event.currentTarget.files?.[0]);
-                        event.currentTarget.value = "";
-                      }}
-                      ref={photoInputRef}
-                      tabIndex={-1}
-                      type="file"
-                    />
-                    <button
-                      className="ui-button ui-button-secondary"
-                      onClick={() => photoInputRef.current?.click()}
-                      type="button"
-                    >
-                      <ImagePlus aria-hidden="true" size={17} />
-                      Choose photo
-                    </button>
-                    {localPhotoPreview && (
-                      <button
-                        className="edit-profile-photo-reset"
-                        onClick={() => {
-                          setLocalPhotoPreview(null);
-                          setSelectedPhotoFile(null);
-                          setPhotoError(null);
-                        }}
-                        type="button"
-                      >
-                        <RotateCcw aria-hidden="true" size={15} />
-                        Use current photo
-                      </button>
-                    )}
-                  </div>
                   {photoError && (
-                    <p className="edit-profile-field-error" role="alert">
+                    <p
+                      className="edit-profile-field-error"
+                      id="profile-photo-error"
+                      role="alert"
+                    >
                       {photoError}
                     </p>
                   )}
                 </div>
+                <input
+                  accept="image/jpeg,image/png,image/webp"
+                  className="edit-profile-file-input"
+                  onChange={(event) => {
+                    chooseLocalPhoto(event.currentTarget.files?.[0]);
+                    event.currentTarget.value = "";
+                  }}
+                  ref={photoInputRef}
+                  tabIndex={-1}
+                  type="file"
+                />
               </section>
 
               <div className="edit-profile-fields">

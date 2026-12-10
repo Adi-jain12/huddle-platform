@@ -3,10 +3,9 @@
 import Image from "next/image";
 import { ImagePlus, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import type { ActivityCategory } from "@/lib/graphql/operations/activities";
 import type { ActivityCreationFormValues } from "@/lib/activity-creation-validation";
-import { activityCreationSchema } from "@/lib/activity-creation-validation";
 
 type ActivityCreationStep = 1 | 2 | 3;
 
@@ -18,6 +17,7 @@ type ActivityCreationStepsProps = {
   onRetryCategories: () => void;
   disabled: boolean;
   onCoverFileChange: (file: File | null) => void;
+  initialCoverImage: string | null;
 };
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -35,14 +35,14 @@ function StepHeading({
 }: {
   id: string;
   title: string;
-  description: string;
+  description?: string;
 }) {
   return (
     <div className="host-step-heading">
       <h2 className="type-heading" id={id}>
         {title}
       </h2>
-      <p>{description}</p>
+      {description && <p>{description}</p>}
     </div>
   );
 }
@@ -286,26 +286,23 @@ function LocationTimingStep({ disabled }: { disabled: boolean }) {
   );
 }
 
-function CoverImageStep({ disabled, onCoverFileChange }: { disabled: boolean; onCoverFileChange: (file: File | null) => void }) {
-  const {
-    register,
-    control,
-    setValue,
-    clearErrors,
-    formState: { errors },
-  } = useFormContext<ActivityCreationFormValues>();
+function CoverImageStep({
+  disabled,
+  initialCoverImage,
+  onCoverFileChange,
+}: {
+  disabled: boolean;
+  initialCoverImage: string | null;
+  onCoverFileChange: (file: File | null) => void;
+}) {
   const [localImagePreview, setLocalImagePreview] = useState<string | null>(
     null,
   );
+  const [imageRemoved, setImageRemoved] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
-  const coverImageUrl = useWatch({ control, name: "coverImage" });
-  const coverImageRegistration = register("coverImage");
-  const isCoverImageUrlValid =
-    activityCreationSchema.shape.coverImage.safeParse(coverImageUrl).success;
   const imagePreview =
-    localImagePreview ??
-    (coverImageUrl.trim() && isCoverImageUrlValid ? coverImageUrl : null);
+    localImagePreview ?? (imageRemoved ? null : initialCoverImage);
 
   useEffect(() => {
     if (!localImagePreview) return;
@@ -328,26 +325,25 @@ function CoverImageStep({ disabled, onCoverFileChange }: { disabled: boolean; on
 
     onCoverFileChange(file);
     setLocalImagePreview(URL.createObjectURL(file));
+    setImageRemoved(false);
   }
 
   function removeImage() {
     setLocalImagePreview(null);
+    setImageRemoved(true);
     onCoverFileChange(null);
     setImageError(null);
-    setValue("coverImage", "", { shouldDirty: true, shouldValidate: true });
-    clearErrors("coverImage");
   }
 
   return (
     <div aria-labelledby="activity-cover-image-heading" className="host-form-step">
       <StepHeading
-        description="Choose an image to represent your activity."
         id="activity-cover-image-heading"
         title="Cover image"
       />
       <fieldset className="min-w-0 border-0 p-0" disabled={disabled}>
         <section
-          aria-labelledby="activity-cover-preview-heading"
+          aria-labelledby="activity-cover-image-heading"
           className="edit-profile-photo"
         >
           <div
@@ -375,17 +371,9 @@ function CoverImageStep({ disabled, onCoverFileChange }: { disabled: boolean; on
                 unoptimized
                 width={560}
               />
-            ) : (
-              <span aria-hidden="true">No image selected</span>
-            )}
+            ) : null}
           </div>
           <div className="edit-profile-photo-details">
-            <h3 className="type-heading" id="activity-cover-preview-heading">
-              Activity cover
-            </h3>
-            <p>
-              Choose an image from your device. It will upload securely when you save the activity.
-            </p>
             <div className="edit-profile-photo-actions">
               <input
                 accept="image/*"
@@ -424,46 +412,6 @@ function CoverImageStep({ disabled, onCoverFileChange }: { disabled: boolean; on
             )}
           </div>
         </section>
-
-        <div className="edit-profile-fields">
-          <div className="edit-profile-field">
-            <label htmlFor="coverImage">Cover image URL</label>
-            <div className="edit-profile-field-content">
-              <input
-                {...coverImageRegistration}
-                aria-describedby={
-                  errors.coverImage
-                    ? "cover-image-error"
-                    : "cover-image-hint"
-                }
-                aria-invalid={Boolean(errors.coverImage)}
-                className="edit-profile-control"
-                id="coverImage"
-                inputMode="url"
-                onChange={(event) => {
-                  coverImageRegistration.onChange(event);
-                  onCoverFileChange(null);
-                  setLocalImagePreview(null);
-                }}
-                placeholder="https://example.com/image.jpg"
-                type="url"
-              />
-              {errors.coverImage ? (
-                <FieldError
-                  id="cover-image-error"
-                  message={errors.coverImage.message}
-                />
-              ) : (
-                <p
-                  className="text-sm text-[var(--color-secondary-text)]"
-                  id="cover-image-hint"
-                >
-                  Or paste an existing hosted image URL.
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
       </fieldset>
     </div>
   );
@@ -483,7 +431,11 @@ export default function ActivityCreationSteps(
         <LocationTimingStep disabled={props.disabled} />
       </div>
       <div hidden={step !== 3}>
-        <CoverImageStep disabled={props.disabled} onCoverFileChange={props.onCoverFileChange} />
+        <CoverImageStep
+          disabled={props.disabled}
+          initialCoverImage={props.initialCoverImage}
+          onCoverFileChange={props.onCoverFileChange}
+        />
       </div>
     </>
   );
