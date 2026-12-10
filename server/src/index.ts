@@ -12,6 +12,13 @@ const server = new ApolloServer<GraphQLContext>({ typeDefs, resolvers });
 
 await server.start(); // Apollo must start before it's attached to Express
 
+app.get("/health", (_req, res) => {
+  res.status(200).json({
+    status: "ok",
+    service: "huddle-api",
+  });
+});
+
 app.use(
   "/graphql",
   cors({ origin: process.env.CLIENT_URL, credentials: true, }),
