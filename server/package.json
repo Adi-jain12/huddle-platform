@@ -9,8 +9,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "contract:emit": "prisma contract emit",
-    "seed": "tsx src/prisma/seed.ts"
+    "contract:emit": "prisma contract emit"
   },
   "keywords": [],
   "author": "",
