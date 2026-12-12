@@ -46,7 +46,7 @@ export default function ActivityResults({
     <section aria-labelledby="results-heading" className="activity-results" id="activities">
       <div className="results-toolbar">
         <div className="results-leading">
-          <div>
+          {/* <div>
             <h1 className="type-heading" id="results-heading">
               {activities.length}{" "}
               {activities.length === 1 ? "activity" : "activities"}
@@ -56,7 +56,7 @@ export default function ActivityResults({
               Find your next good plan
               {location ? ` around ${location}` : ""}.
             </p>
-          </div>
+          </div> */}
           <button
             aria-haspopup="dialog"
             className="filters-trigger ui-button ui-button-secondary"

@@ -75,16 +75,6 @@ export default function ProfileMenu() {
           if (isRestoring) event.preventDefault();
         }}
       >
-        <span className="profile-summary">
-          <span className="profile-name">{user?.name ?? "Your account"}</span>
-          <span aria-hidden={isRestoring} className="profile-caption">
-            {isRestoring
-              ? "\u00a0"
-              : user
-                ? "Huddle member"
-                : "Join the community"}
-          </span>
-        </span>
         <span aria-hidden="true" className="profile-avatar">
           {isRestoring ? (
             <span className="auth-spinner" />
