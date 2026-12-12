@@ -5,7 +5,6 @@ import type { GraphQLActivity } from "@/lib/graphql/operations/activities";
 
 type ActivityCancellationDialogProps = {
   activity: GraphQLActivity | null;
-  error: string | null;
   isSubmitting: boolean;
   onKeepActivity: () => void;
   onConfirmCancellation: () => void;
@@ -13,7 +12,6 @@ type ActivityCancellationDialogProps = {
 
 export default function ActivityCancellationDialog({
   activity,
-  error,
   isSubmitting,
   onKeepActivity,
   onConfirmCancellation,
@@ -67,11 +65,6 @@ export default function ActivityCancellationDialog({
           </strong>{" "}
           will no longer be available for participation. The activity and its
           existing participation records will be kept.
-        </p>
-      )}
-      {error && (
-        <p className="edit-profile-server-error mt-4" role="alert">
-          {error}
         </p>
       )}
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

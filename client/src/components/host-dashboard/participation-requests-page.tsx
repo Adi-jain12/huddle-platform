@@ -13,9 +13,9 @@ import {
   type ParticipationStatus,
 } from "@/lib/graphql/operations/participation";
 import {
-  getRequestErrorMessage,
   isUnauthenticatedError,
 } from "@/lib/graphql/errors";
+import { notifyError, notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
 import { formatDateTime } from "@/utils/date.utils";
 import { personInitials } from "@/utils/format.utils";
@@ -45,13 +45,11 @@ const statusLabels: Record<ParticipationStatus, string> = {
 
 function RequestReviewDialog({
   selection,
-  error,
   isSubmitting,
   onClose,
   onConfirm,
 }: {
   selection: SelectedRequest | null;
-  error: string | null;
   isSubmitting: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -106,11 +104,6 @@ function RequestReviewDialog({
             {selection.activityTitle}
           </strong>
           ?
-        </p>
-      )}
-      {error && (
-        <p className="edit-profile-server-error mt-4" role="alert">
-          {error}
         </p>
       )}
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -336,11 +329,9 @@ export default function ParticipationRequestsPage() {
   const initializedActivityIds = useRef(new Set<string>());
   const reviewInProgress = useRef(false);
   const [selection, setSelection] = useState<SelectedRequest | null>(null);
-  const [reviewError, setReviewError] = useState<string | null>(null);
   const [submittingRequestId, setSubmittingRequestId] = useState<string | null>(
     null,
   );
-  const [feedback, setFeedback] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const {
     data,
@@ -426,8 +417,6 @@ export default function ParticipationRequestsPage() {
     action: ReviewAction,
   ) {
     if (request.status !== "PENDING" || reviewInProgress.current) return;
-    setFeedback(null);
-    setReviewError(null);
     setSelection({ action, activityTitle: group.activity.title, request });
   }
 
@@ -438,7 +427,6 @@ export default function ParticipationRequestsPage() {
     if (currentSelection.request.status !== "PENDING") return;
     reviewInProgress.current = true;
     setSubmittingRequestId(currentSelection.request.id);
-    setReviewError(null);
 
     try {
       const { data: result } =
@@ -457,19 +445,17 @@ export default function ParticipationRequestsPage() {
         throw new Error("The server returned no updated participation request.");
       }
 
-      setFeedback(
-        `${currentSelection.request.user.name}’s request was ${
-          currentSelection.action === "approve" ? "approved" : "rejected"
-        }.`,
+      notifySuccess(
+        currentSelection.action === "approve"
+          ? "Participation request approved."
+          : "Participation request rejected.",
       );
       setSelection(null);
     } catch (requestError) {
       if (isUnauthenticatedError(requestError)) clearAuthentication();
-      setReviewError(
-        getRequestErrorMessage(
-          requestError,
-          "We couldn’t update this request. Please try again.",
-        ),
+      notifyError(
+        requestError,
+        "We couldn’t update this request. Please try again.",
       );
     } finally {
       reviewInProgress.current = false;
@@ -520,12 +506,6 @@ export default function ParticipationRequestsPage() {
           </button>
         ))}
       </div>
-
-      {feedback && (
-        <p className="mt-4 text-sm text-green-800" role="status">
-          {feedback}
-        </p>
-      )}
 
       {loading ? (
         <div
@@ -582,11 +562,9 @@ export default function ParticipationRequestsPage() {
       )}
 
       <RequestReviewDialog
-        error={reviewError}
         isSubmitting={submittingRequestId !== null}
         onClose={() => {
           if (submittingRequestId !== null) return;
-          setReviewError(null);
           setSelection(null);
         }}
         onConfirm={() => void confirmReview()}

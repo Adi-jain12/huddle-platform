@@ -21,9 +21,9 @@ import {
   getHostApplicationValidationField,
 } from "@/components/host-onboarding/host-application-utils";
 import {
-  getRequestErrorMessage,
   isUnauthenticatedError,
 } from "@/lib/graphql/errors";
+import { notifyError, notifySuccess } from "@/lib/notifications";
 import {
   ACTIVITY_CATEGORIES,
   type ActivityCategoriesData,
@@ -326,7 +326,6 @@ export default function HostApplicationPage() {
     handleSubmit,
     trigger,
     setError,
-    clearErrors,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<
@@ -388,7 +387,6 @@ export default function HostApplicationPage() {
 
   async function onSubmit(values: HostApplicationSubmissionValues) {
     if (isBusy || user?.role !== "USER") return;
-    clearErrors("root.server");
 
     try {
       const { data } = await submitApplication({
@@ -408,6 +406,7 @@ export default function HostApplicationPage() {
       setSubmittedApplication(data.submitHostApplication);
       setShowReapplicationForm(false);
       reset(emptyForm);
+      notifySuccess("Host application submitted successfully.");
     } catch (requestError) {
       if (isUnauthenticatedError(requestError)) {
         clearAuthentication();
@@ -443,12 +442,10 @@ export default function HostApplicationPage() {
       }
 
       if (!hasFieldErrors) {
-        setError("root.server", {
-          message: getRequestErrorMessage(
-            requestError,
-            "We couldn't submit your application. Please try again.",
-          ),
-        });
+        notifyError(
+          requestError,
+          "We couldn't submit your application. Please try again.",
+        );
       }
     }
   }
@@ -728,12 +725,6 @@ export default function HostApplicationPage() {
                               )}
                             </fieldset>
                           </div>
-
-                          {errors.root?.server?.message && (
-                            <p className="host-server-error" role="alert">
-                              {errors.root.server.message}
-                            </p>
-                          )}
 
                           <div className="host-step-actions host-step-actions-split">
                             <button

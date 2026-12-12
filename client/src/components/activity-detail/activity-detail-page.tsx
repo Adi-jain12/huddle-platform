@@ -17,6 +17,7 @@ import {
   getNetworkErrorMessage,
   isUnauthenticatedError,
 } from "@/lib/graphql/errors";
+import { notifyError, notifySuccess } from "@/lib/notifications";
 import { availableSpots } from "@/lib/activity-format";
 import { formatCompactTime, formatDateOnly } from "@/utils/date.utils";
 import { personInitials } from "@/utils/format.utils";
@@ -28,10 +29,6 @@ import {
 } from "@/lib/graphql/operations/participation";
 import { useAuthContext } from "@/providers/auth-provider";
 
-type JoinFeedback = {
-  message: string;
-};
-
 type JoinNotice = {
   buttonLabel: string;
   kind?: "success" | "error";
@@ -42,8 +39,6 @@ const participationNotices: Record<ParticipationStatus, JoinNotice> = {
   PENDING: {
     kind: "success",
     buttonLabel: "Request Sent",
-    message:
-      "Your request has been sent. The host will review it and you’ll see an update here.",
   },
   APPROVED: {
     kind: "success",
@@ -107,7 +102,6 @@ export default function ActivityDetailPage({
   const activityEndDate = activity.endsAt
     ? formatDateOnly(activity.endsAt, "Date TBD")
     : null;
-  const [feedback, setFeedback] = useState<JoinFeedback | null>(null);
   const [participationOverride, setParticipationOverride] = useState<{
     activityId: string;
     userId: string;
@@ -227,8 +221,6 @@ export default function ActivityDetailPage({
     : null;
 
   async function handleJoin() {
-    setFeedback(null);
-
     if (authStatus === "unauthenticated") {
       const returnTo = `/activities/${encodeURIComponent(activity.id)}`;
       const query = new URLSearchParams({ returnTo });
@@ -266,11 +258,12 @@ export default function ActivityDetailPage({
         userId: user.id,
         status: nextStatus,
       });
+      notifySuccess("Join request submitted successfully.");
     } catch (error) {
       if (isUnauthenticatedError(error)) {
         clearAuthentication();
       }
-      setFeedback({ message: getJoinErrorMessage(error) });
+      notifyError(error, getJoinErrorMessage(error));
     } finally {
       submissionInProgress.current = false;
     }
@@ -411,9 +404,7 @@ export default function ActivityDetailPage({
                             onClick={() => {
                               refetchParticipation().catch(
                                 (error: unknown) => {
-                                  setFeedback({
-                                    message: getJoinErrorMessage(error),
-                                  });
+                                  notifyError(error, getJoinErrorMessage(error));
                                 },
                               );
                             }}
@@ -441,14 +432,6 @@ export default function ActivityDetailPage({
                           }
                         </p>
                       )}
-                    {!participationError && feedback && (
-                      <p
-                        className="form-message form-message-error activity-join-feedback"
-                        role="alert"
-                      >
-                        {feedback.message}
-                      </p>
-                    )}
                   </div>
                   <p className="activity-availability">
                     <UsersRound aria-hidden="true" />

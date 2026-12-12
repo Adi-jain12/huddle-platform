@@ -24,9 +24,9 @@ import {
   type MyHostedActivitiesData,
 } from "@/lib/graphql/operations/activities";
 import {
-  getRequestErrorMessage,
   isUnauthenticatedError,
 } from "@/lib/graphql/errors";
+import { notifyError, notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
 import { formatDateTimeLocalInput } from "@/utils/date.utils";
 
@@ -110,7 +110,7 @@ export default function ActivityCreationForm({
     trigger,
     setError,
     clearErrors,
-    formState: { errors, isSubmitting, isValidating },
+    formState: { isSubmitting, isValidating },
   } = formMethods;
   const isBusy =
     mutationLoading || updateLoading || isSubmitting || isValidating || uploadingCover;
@@ -134,7 +134,6 @@ export default function ActivityCreationForm({
     const isValid = await trigger(activityStepFields[formStep]);
     if (!isValid) return;
 
-    clearErrors("root.server");
     setFormStep(formStep === 1 ? 2 : 3);
   }
 
@@ -230,6 +229,11 @@ export default function ActivityCreationForm({
       }
 
       setSavedActivityId(savedActivityId);
+      notifySuccess(
+        activityId
+          ? "Activity updated successfully."
+          : "Activity created successfully.",
+      );
     } catch (requestError) {
       if (isUnauthenticatedError(requestError)) {
         clearAuthentication();
@@ -269,14 +273,12 @@ export default function ActivityCreationForm({
       if (firstInvalidStep) setFormStep(firstInvalidStep);
 
       if (!hasFieldErrors) {
-        setError("root.server", {
-          message: getRequestErrorMessage(
-            requestError,
-            activityId
-              ? "We couldn’t save your changes. Please try again."
-              : "We couldn’t save your draft. Please try again.",
-          ),
-        });
+        notifyError(
+          requestError,
+          activityId
+            ? "We couldn’t save your changes. Please try again."
+            : "We couldn’t save your draft. Please try again.",
+        );
       }
     } finally {
       setUploadingCover(false);
@@ -411,19 +413,8 @@ export default function ActivityCreationForm({
               step={formStep}
             />
 
-            {errors.root?.server?.message && (
-              <p className="edit-profile-server-error" role="alert">
-                {errors.root.server.message}
-              </p>
-            )}
-
             {savedActivityId ? (
-              <div className="edit-profile-actions" role="status">
-                <p className="text-sm font-medium text-green-800">
-                  {activityId
-                    ? "Changes saved. Your activity has been updated."
-                    : "Draft saved. You can find it in My Activities."}
-                </p>
+              <div className="edit-profile-actions">
                 <Link
                   className="ui-button ui-button-primary"
                   href="/host/activities"
@@ -448,7 +439,6 @@ export default function ActivityCreationForm({
                     className="ui-button ui-button-secondary"
                     disabled={isBusy}
                     onClick={() => {
-                      clearErrors("root.server");
                       setFormStep(formStep === 3 ? 2 : 1);
                     }}
                     type="button"

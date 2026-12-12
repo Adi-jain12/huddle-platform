@@ -4487,3 +4487,18 @@ a.explore-nav-link:hover {
     animation: none;
   }
 }
+
+@media (max-width: 600px) {
+  [data-sonner-toaster][data-x-position="right"] {
+    left: 50% !important;
+    right: auto !important;
+    width: min(var(--width), calc(100vw - 32px)) !important;
+    transform: translateX(-50%) !important;
+  }
+
+  [data-sonner-toaster][data-x-position="right"] [data-sonner-toast] {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+  }
+}

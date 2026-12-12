@@ -17,25 +17,14 @@ import {
   getActivityStatusLabel,
 } from "@/lib/activity-format";
 import {
-  getRequestErrorMessage,
   isUnauthenticatedError,
 } from "@/lib/graphql/errors";
+import { notifyError, notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
 import { formatDateTime } from "@/utils/date.utils";
 
 const pageSize = 20;
 type ActivityFilter = "ALL" | GraphQLActivity["status"];
-
-type PublishFeedback = {
-  activityId: string;
-  kind: "error" | "success";
-  message: string;
-};
-
-type CancellationFeedback = {
-  activityId: string;
-  message: string;
-};
 
 function getPublishErrorMessage(error: unknown): string {
   if (CombinedGraphQLErrors.is(error)) {
@@ -62,32 +51,25 @@ function getPublishErrorMessage(error: unknown): string {
     }
   }
 
-  return getRequestErrorMessage(
-    error,
-    "We couldn’t publish this activity. Please try again.",
-  );
+  return "We couldn’t publish this activity. Please try again.";
 }
 
 function HostedActivityCard({
   activity,
-  cancellationFeedback,
   isCancelDisabled,
   isCancelling,
   isPublishDisabled,
   isPublishing,
   onCancel,
   onPublish,
-  publishFeedback,
 }: {
   activity: GraphQLActivity;
-  cancellationFeedback: CancellationFeedback | null;
   isCancelDisabled: boolean;
   isCancelling: boolean;
   isPublishDisabled: boolean;
   isPublishing: boolean;
   onCancel: (activity: GraphQLActivity) => void;
   onPublish: (activity: GraphQLActivity) => void;
-  publishFeedback: PublishFeedback | null;
 }) {
   const canEdit =
     activity.status === "DRAFT" || activity.status === "PUBLISHED";
@@ -135,7 +117,7 @@ function HostedActivityCard({
           </span>
         </div>
       </div>
-      {(canEdit || publishFeedback || cancellationFeedback) && (
+      {canEdit && (
         <div className="flex shrink-0 flex-col gap-2 sm:items-end">
           <div className="flex flex-wrap gap-2">
             {canEdit && (
@@ -178,23 +160,6 @@ function HostedActivityCard({
               </button>
             )}
           </div>
-          {publishFeedback && (
-            <p
-              className={
-                publishFeedback.kind === "error"
-                  ? "max-w-72 text-sm text-red-700"
-                  : "max-w-72 text-sm text-green-800"
-              }
-              role={publishFeedback.kind === "error" ? "alert" : "status"}
-            >
-              {publishFeedback.message}
-            </p>
-          )}
-          {cancellationFeedback && (
-            <p className="max-w-72 text-sm text-green-800" role="status">
-              {cancellationFeedback.message}
-            </p>
-          )}
         </div>
       )}
     </article>
@@ -209,15 +174,8 @@ export default function HostedActivitiesPage() {
   const [publishingActivityId, setPublishingActivityId] = useState<
     string | null
   >(null);
-  const [publishFeedback, setPublishFeedback] =
-    useState<PublishFeedback | null>(null);
   const [activityToCancel, setActivityToCancel] =
     useState<GraphQLActivity | null>(null);
-  const [cancellationError, setCancellationError] = useState<string | null>(
-    null,
-  );
-  const [cancellationFeedback, setCancellationFeedback] =
-    useState<CancellationFeedback | null>(null);
   const [cancellingActivityId, setCancellingActivityId] = useState<
     string | null
   >(null);
@@ -274,7 +232,6 @@ export default function HostedActivitiesPage() {
 
     publishLock.current = true;
     setPublishingActivityId(activity.id);
-    setPublishFeedback(null);
 
     try {
       const { data: result } = await publishActivity({
@@ -285,22 +242,17 @@ export default function HostedActivitiesPage() {
       }
 
       setSelectedFilter("ALL");
-      setPublishFeedback({
-        activityId: activity.id,
-        kind: "success",
-        message: "Activity published and now visible in Explore.",
-      });
+      notifySuccess("Activity published successfully.");
     } catch (requestError) {
       if (isUnauthenticatedError(requestError)) {
         clearAuthentication();
         return;
       }
 
-      setPublishFeedback({
-        activityId: activity.id,
-        kind: "error",
-        message: getPublishErrorMessage(requestError),
-      });
+      notifyError(
+        requestError,
+        getPublishErrorMessage(requestError),
+      );
     } finally {
       publishLock.current = false;
       setPublishingActivityId(null);
@@ -308,7 +260,6 @@ export default function HostedActivitiesPage() {
   }
 
   function openCancellationDialog(activity: GraphQLActivity) {
-    setCancellationError(null);
     setActivityToCancel(activity);
   }
 
@@ -318,7 +269,6 @@ export default function HostedActivitiesPage() {
     const activity = activityToCancel;
     cancellationLock.current = true;
     setCancellingActivityId(activity.id);
-    setCancellationError(null);
 
     try {
       const { data: result } = await cancelActivity({
@@ -329,20 +279,15 @@ export default function HostedActivitiesPage() {
       }
 
       setSelectedFilter("CANCELLED");
-      setCancellationFeedback({
-        activityId: activity.id,
-        message: "Activity cancelled. It remains in your activity history.",
-      });
+      notifySuccess("Activity cancelled successfully.");
       setActivityToCancel(null);
     } catch (requestError) {
       if (isUnauthenticatedError(requestError)) {
         clearAuthentication();
       }
-      setCancellationError(
-        getRequestErrorMessage(
-          requestError,
-          "We couldn’t cancel this activity. Please try again.",
-        ),
+      notifyError(
+        requestError,
+        "We couldn’t cancel this activity. Please try again.",
       );
     } finally {
       cancellationLock.current = false;
@@ -473,11 +418,6 @@ export default function HostedActivitiesPage() {
           {visibleActivities.map((activity) => (
             <HostedActivityCard
               activity={activity}
-              cancellationFeedback={
-                cancellationFeedback?.activityId === activity.id
-                  ? cancellationFeedback
-                  : null
-              }
               isCancelDisabled={cancellingActivityId !== null}
               isCancelling={cancellingActivityId === activity.id}
               isPublishDisabled={publishingActivityId !== null}
@@ -485,11 +425,6 @@ export default function HostedActivitiesPage() {
               key={activity.id}
               onCancel={openCancellationDialog}
               onPublish={handlePublish}
-              publishFeedback={
-                publishFeedback?.activityId === activity.id
-                  ? publishFeedback
-                  : null
-              }
             />
           ))}
           {loadMoreErrorMessage}
@@ -498,12 +433,10 @@ export default function HostedActivitiesPage() {
       )}
       <ActivityCancellationDialog
         activity={activityToCancel}
-        error={cancellationError}
         isSubmitting={cancellingActivityId !== null}
         onConfirmCancellation={() => void handleConfirmCancellation()}
         onKeepActivity={() => {
           if (cancellingActivityId !== null) return;
-          setCancellationError(null);
           setActivityToCancel(null);
         }}
       />

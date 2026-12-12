@@ -13,6 +13,7 @@ import {
 import { useApolloClient, useQuery } from "@apollo/client/react";
 import { logoutSession } from "@/lib/apollo/refresh-session";
 import { MY_LATEST_HOST_APPLICATION } from "@/lib/graphql/operations/host-applications";
+import { notifyError, notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
 
 function initials(name: string | undefined) {
@@ -47,8 +48,12 @@ export default function ProfileMenu() {
 
     try {
       await logoutRequest;
+      notifySuccess("You’ve been signed out.");
     } catch (error) {
-      console.error("Logout request failed.", error);
+      notifyError(
+        error,
+        "You were signed out on this device, but we couldn’t end your server session.",
+      );
     }
 
     try {

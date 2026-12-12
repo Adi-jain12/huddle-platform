@@ -17,11 +17,13 @@ import {
 } from "@/lib/auth-validation";
 import { getNetworkErrorMessage } from "@/lib/graphql/errors";
 import { CHECK_EMAIL, LOGIN, REGISTER } from "@/lib/graphql/operations/auth";
+import { notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
 
 type AuthStep = "email" | "login" | "signup";
 
 function getErrorMessage(error: unknown) {
+  const fallback = "Something went wrong. Please try again.";
   if (CombinedGraphQLErrors.is(error)) {
     const graphQLError = error.errors[0];
     const fieldErrors = graphQLError?.extensions?.errors;
@@ -34,15 +36,18 @@ function getErrorMessage(error: unknown) {
       }
     }
 
-    return graphQLError?.message ?? "We couldn't complete that request.";
+    if (graphQLError?.extensions?.code === "UNAUTHENTICATED") {
+      return "We couldn't sign you in with those details.";
+    }
+
+    if (graphQLError?.extensions?.code === "EMAIL_ALREADY_EXISTS") {
+      return "An account with this email already exists.";
+    }
+
+    return fallback;
   }
 
-  return getNetworkErrorMessage(
-    error,
-    error instanceof Error
-      ? error.message
-      : "Something went wrong. Please try again.",
-  );
+  return getNetworkErrorMessage(error, fallback);
 }
 
 function Spinner() {
@@ -184,6 +189,7 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
         throw new Error("The server returned no login response.");
       }
       setAuthenticatedUser(data.login.user, data.login.accessToken);
+      notifySuccess("Signed in successfully.");
     } catch (requestError) {
       loginForm.setError("root", {
         message: getErrorMessage(requestError),
@@ -207,10 +213,7 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
         throw new Error("The server returned no registration response.");
       }
       loginForm.reset();
-      loginForm.setError("root", {
-        type: "success",
-        message: "Your account is ready. Sign in to get started.",
-      });
+      notifySuccess("Your account is ready. Sign in to get started.");
       setStep("login");
     } catch (requestError) {
       signupForm.setError("root", {
@@ -245,8 +248,6 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
         : registerError;
   const requestErrorMessage =
     formError ?? (requestError ? getErrorMessage(requestError) : undefined);
-  const isSuccessMessage = loginForm.formState.errors.root?.type === "success";
-
   return (
     <main className="auth-backdrop min-h-screen flex items-center justify-center px-5 py-10">
       <div className="auth-image-shade" aria-hidden="true" />
@@ -281,12 +282,8 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
               )}
               {requestErrorMessage && (
                 <div
-                  className={
-                    isSuccessMessage
-                      ? "form-message form-message-success"
-                      : "form-message form-message-error"
-                  }
-                  role={isSuccessMessage ? "status" : "alert"}
+                  className="form-message form-message-error"
+                  role="alert"
                 >
                   {requestErrorMessage}
                 </div>

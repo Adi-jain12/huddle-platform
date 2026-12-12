@@ -11,7 +11,6 @@ import { useForm } from "react-hook-form";
 import { Plus } from "lucide-react";
 import ExploreHeader from "@/components/explore/explore-header";
 import {
-  getRequestErrorMessage,
   isUnauthenticatedError,
 } from "@/lib/graphql/errors";
 import {
@@ -20,6 +19,7 @@ import {
   CREATE_IMAGE_UPLOAD_SIGNATURE,
   type MyProfileData,
 } from "@/lib/graphql/operations/auth";
+import { notifyError, notifySuccess } from "@/lib/notifications";
 import {
   editProfileSchema,
   type EditProfileFormValues,
@@ -95,7 +95,6 @@ export default function EditProfilePage() {
     handleSubmit,
     reset,
     setError,
-    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<EditProfileFormValues>({
     resolver: zodResolver(editProfileSchema),
@@ -135,7 +134,6 @@ export default function EditProfilePage() {
   async function submitProfile(values: EditProfileFormValues) {
     if (isBusy) return;
     setSaving(true);
-    clearErrors("root.server");
 
     try {
       let profileImage = data?.me?.profileImage ?? null;
@@ -177,6 +175,7 @@ export default function EditProfilePage() {
       }
 
       updateAuthenticatedUserName(result.updateMyProfile.name);
+      notifySuccess("Profile updated successfully.");
       router.replace("/profile");
     } catch (requestError) {
       let hasFieldErrors = false;
@@ -197,12 +196,7 @@ export default function EditProfilePage() {
       }
 
       if (!hasFieldErrors) {
-        setError("root.server", {
-          message: getRequestErrorMessage(
-            requestError,
-            "We couldn't save your profile. Try again.",
-          ),
-        });
+        notifyError(requestError, "We couldn't save your profile. Try again.");
       }
     } finally {
       setSaving(false);
@@ -381,12 +375,6 @@ export default function EditProfilePage() {
                 </div>
 
               </div>
-
-              {errors.root?.server?.message && (
-                <p className="edit-profile-server-error" role="alert">
-                  {errors.root.server.message}
-                </p>
-              )}
 
               <div className="edit-profile-actions">
                 <Link
