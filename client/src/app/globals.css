@@ -1205,16 +1205,17 @@ a.explore-nav-link:hover {
 }
 
 .activity-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   align-items: start;
-  column-gap: 14px;
+  column-gap: 28px;
   row-gap: 50px;
 }
 
-.activity-card {
-  flex: 0 0 225px;
+@media (max-width: 1360px) {
+  .activity-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  }
 }
 
 .activity-pagination {
@@ -1932,6 +1933,11 @@ a.explore-nav-link:hover {
     padding-left: 23px;
   }
 
+  .activity-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+    column-gap: 20px;
+    row-gap: 20px;
+  }
 }
 
 @media (max-width: 680px) {
