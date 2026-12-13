@@ -126,7 +126,6 @@ export default function MyProfilePage() {
         <ExploreHeader />
         <div className="my-profile-content">
           <header className="my-activities-intro">
-            <p className="eyebrow">YOUR HUDDLE ACCOUNT</p>
             <h1 className="type-display">Profile</h1>
           </header>
 

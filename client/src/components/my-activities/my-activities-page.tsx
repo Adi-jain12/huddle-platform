@@ -141,7 +141,6 @@ export default function MyActivitiesPage() {
         <ExploreHeader />
         <div className="my-activities-content">
           <header className="my-activities-intro">
-            <p className="eyebrow">YOUR HUDDLE PLANS</p>
             <h1 className="type-display">My Activities</h1>
             <p>Keep track of your requests and the activities you’re going to.</p>
           </header>

@@ -234,7 +234,6 @@ export default function EditProfilePage() {
         <ExploreHeader />
         <div className="my-profile-content">
           <header className="my-activities-intro">
-            <p className="eyebrow">YOUR HUDDLE ACCOUNT</p>
             <h1 className="type-display">Edit Profile</h1>
             <p>Update how you appear to the Huddle community.</p>
           </header>

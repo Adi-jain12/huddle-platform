@@ -475,7 +475,6 @@ export default function ParticipationRequestsPage() {
   return (
     <section>
       <div>
-        <p className="eyebrow">HOST WORKSPACE</p>
         <h1 className="type-display mt-1 text-3xl sm:text-4xl">
           Participation Requests
         </h1>

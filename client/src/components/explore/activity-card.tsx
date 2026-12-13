@@ -1,19 +1,27 @@
 import Link from "next/link";
-import { CalendarDays, MapPin } from "lucide-react";
-import {
-  availableSpots,
-  formatActivityPrice,
-} from "@/lib/activity-format";
+import { Clock3, MapPin } from "lucide-react";
 import { formatTime } from "@/utils/date.utils";
-import { personInitials } from "@/utils/format.utils";
 import type { ExploreActivity } from "@/types/activity";
+
+const activityDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  weekday: "short",
+  timeZone: "Asia/Kolkata",
+});
 
 export default function ActivityCard({
   activity,
 }: {
   activity: ExploreActivity;
 }) {
-  const spots = availableSpots(activity);
+  const parsedDate = new Date(activity.startsAt);
+  const dateParts = Number.isNaN(parsedDate.getTime())
+    ? null
+    : activityDateFormatter.formatToParts(parsedDate);
+  const month = dateParts?.find((part) => part.type === "month")?.value;
+  const day = dateParts?.find((part) => part.type === "day")?.value;
+  const weekday = dateParts?.find((part) => part.type === "weekday")?.value;
 
   return (
     <Link
@@ -30,35 +38,32 @@ export default function ActivityCard({
         }}
       >
         <span className="activity-category-badge ui-badge">{activity.category.name}</span>
-        <span
-          className={`activity-spots-badge ui-badge${spots === 0 ? " is-full" : ""}`}
-        >
-          {spots === 0 ? "Full" : `${spots} spots left`}
-        </span>
       </div>
 
       <div className="activity-card-content">
-        <h2 className="type-heading">{activity.title}</h2>
-        <p className="activity-card-location">
-          <MapPin aria-hidden="true" size={16} strokeWidth={1.3} />
-          {activity.locationName}
-        </p>
-        <p className="activity-card-date">
-          <CalendarDays aria-hidden="true" size={16} strokeWidth={1.3} />
-          {formatTime(activity.startsAt)}
-        </p>
+        <div className="activity-card-heading">
+          <h2>{activity.title}</h2>
+          <time
+            className="activity-card-date"
+            dateTime={activity.startsAt}
+          >
+            <span className="activity-card-weekday">{weekday ?? "—"}</span>
+            <span className="activity-card-day">{day ?? "—"}</span>
+            <span className="activity-card-month">{month ?? "TBD"}</span>
+          </time>
+        </div>
 
-        <div className="activity-card-footer">
-          <span className="activity-host">
-            <span aria-hidden="true" className="host-avatar">
-              {personInitials(activity.host.name)}
-            </span>
-            <span className="activity-host-name">{activity.host.name}</span>
-          </span>
-          <span className="activity-price">
-            <strong>{formatActivityPrice(activity.pricePerPerson)}</strong>
-            {typeof activity.pricePerPerson === "number" && <span> / person</span>}
-          </span>
+        <div className="activity-card-meta">
+          <p className="activity-card-location" title={activity.locationName}>
+            <MapPin aria-hidden="true" size={14} strokeWidth={1.6} />
+            <span>{activity.locationName}</span>
+          </p>
+          <p className="activity-card-time">
+            <Clock3 aria-hidden="true" size={14} strokeWidth={1.6} />
+            <time dateTime={activity.startsAt}>
+              {formatTime(activity.startsAt, "Time TBD")}
+            </time>
+          </p>
         </div>
       </div>
     </Link>

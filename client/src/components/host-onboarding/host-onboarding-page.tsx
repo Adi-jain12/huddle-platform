@@ -210,7 +210,6 @@ function ApplicationHistory({
     >
       <div className="host-section-heading">
         <div>
-          <p className="eyebrow">YOUR JOURNEY</p>
           <h2 className="type-heading" id="host-history-heading">
             Application history
           </h2>

@@ -325,7 +325,6 @@ export default function HostedActivitiesPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">HOST WORKSPACE</p>
           <h1 className="type-display mt-1 text-3xl sm:text-4xl">My Activities</h1>
           <p className="mt-2 text-[var(--color-secondary-text)]">
             Manage the activities you have created.
