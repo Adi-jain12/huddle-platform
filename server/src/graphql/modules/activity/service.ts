@@ -159,24 +159,11 @@ export async function getActivities(
   }
 
   if (input.date) {
-    const { start, endExclusive } = getPresetDateRange(input.date, now);
+    const start = getIndiaDayStart(input.date);
+    const endExclusive = getIndiaDayStart(addCalendarDays(input.date, 1));
     query = query
       .where((activity: any) => activity.startsAt.gte(start))
       .where((activity: any) => activity.startsAt.lt(endExclusive));
-  }
-
-  const startDate = input.startDate;
-  if (startDate) {
-    query = query.where((activity: any) =>
-      activity.startsAt.gte(getIndiaDayStart(startDate)),
-    );
-  }
-
-  const endDate = input.endDate;
-  if (endDate) {
-    query = query.where((activity: any) =>
-      activity.startsAt.lt(getIndiaDayStart(addCalendarDays(endDate, 1))),
-    );
   }
 
   if (input.groupSize === "small") {
@@ -238,46 +225,6 @@ export async function getActivities(
     ...activity,
     approvedCount: activity.participations,
   }));
-}
-
-function getPresetDateRange(
-  selection: "today" | "weekend",
-  now: Date,
-) {
-  const dateParts = new Intl.DateTimeFormat("en-CA", {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-  }).formatToParts(now);
-  const year = dateParts.find((part) => part.type === "year")?.value;
-  const month = dateParts.find((part) => part.type === "month")?.value;
-  const day = dateParts.find((part) => part.type === "day")?.value;
-
-  if (!year || !month || !day) {
-    throw new Error("Unable to determine the current date in Asia/Kolkata.");
-  }
-
-  const todayKey = `${year}-${month}-${day}`;
-  let startKey = todayKey;
-  let endKey = todayKey;
-
-  if (selection === "weekend") {
-    const todayUtc = new Date(`${todayKey}T00:00:00.000Z`);
-    const dayOfWeek = todayUtc.getUTCDay();
-    const daysUntilSaturday = dayOfWeek === 0 ? -1 : (6 - dayOfWeek + 7) % 7;
-    const saturday = new Date(todayUtc);
-    saturday.setUTCDate(todayUtc.getUTCDate() + daysUntilSaturday);
-    const sunday = new Date(saturday);
-    sunday.setUTCDate(saturday.getUTCDate() + 1);
-    startKey = saturday.toISOString().slice(0, 10);
-    endKey = sunday.toISOString().slice(0, 10);
-  }
-
-  return {
-    start: getIndiaDayStart(startKey),
-    endExclusive: getIndiaDayStart(addCalendarDays(endKey, 1)),
-  };
 }
 
 function getIndiaDayStart(dateKey: string) {

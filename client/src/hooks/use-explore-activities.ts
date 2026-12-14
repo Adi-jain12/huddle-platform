@@ -5,28 +5,24 @@ import {
   buildExploreHref,
   defaultExploreSearchState,
   getActiveExploreFilterCount,
-  type ExploreDateFilter,
   type ExploreGroupSize,
   type ExploreSearchState,
   type ExploreSort,
 } from "@/lib/explore-search";
 
-export type SearchDate = ExploreDateFilter;
 export type SortOption = ExploreSort;
 export type GroupSize = ExploreGroupSize;
 
 export interface SearchCriteria {
   location: string;
-  date: SearchDate;
+  date: string;
   category: string;
 }
 
 export interface ActivityFilters {
   location: string;
   categories: string[];
-  date: SearchDate;
-  startDate: string;
-  endDate: string;
+  date: string;
   groupSize: GroupSize;
   onlyAvailable: boolean;
 }
@@ -34,9 +30,7 @@ export interface ActivityFilters {
 export const emptyActivityFilters: ActivityFilters = {
   location: "",
   categories: [],
-  date: "any",
-  startDate: "",
-  endDate: "",
+  date: "",
   groupSize: "any",
   onlyAvailable: false,
 };
@@ -46,8 +40,6 @@ export function getActivityFilters(state: ExploreSearchState): ActivityFilters {
     location: state.location,
     categories: [...state.categories],
     date: state.date,
-    startDate: state.startDate,
-    endDate: state.endDate,
     groupSize: state.groupSize,
     onlyAvailable: state.available,
   };
@@ -79,15 +71,11 @@ export function useExploreActivities(state: ExploreSearchState) {
         : criteria.category === "all"
           ? []
           : [criteria.category];
-    const keepCustomRange = criteria.date === "custom";
-
     navigate({
       ...state,
       location: criteria.location.trim(),
       categories,
       date: criteria.date,
-      startDate: keepCustomRange ? state.startDate : "",
-      endDate: keepCustomRange ? state.endDate : "",
       offset: 0,
     });
   }
@@ -98,8 +86,6 @@ export function useExploreActivities(state: ExploreSearchState) {
       location: filters.location.trim(),
       categories: [...filters.categories],
       date: filters.date,
-      startDate: filters.startDate,
-      endDate: filters.endDate,
       groupSize: filters.groupSize,
       available: filters.onlyAvailable,
       offset: 0,

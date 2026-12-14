@@ -7,6 +7,7 @@ import {
   emptyActivityFilters,
   type ActivityFilters,
 } from "@/hooks/use-explore-activities";
+import ExploreDatePicker from "@/components/explore/explore-date-picker";
 
 interface FiltersDialogProps {
   initialFilters: ActivityFilters;
@@ -127,69 +128,13 @@ export default function FiltersDialog({
 
           <fieldset className="filter-section">
             <legend>Date</legend>
-            <div className="filter-choice-grid">
-              {[
-                ["any", "Any date"],
-                ["today", "Today"],
-                ["weekend", "This weekend"],
-                ["custom", "Custom date range"],
-              ].map(([value, label]) => (
-                <label className="filter-radio" key={value}>
-                  <input
-                    checked={draft.date === value}
-                    name="filter-date"
-                    onChange={() =>
-                      setDraft((current) => ({
-                        ...current,
-                        date: value as ActivityFilters["date"],
-                        startDate:
-                          value === "custom" ? current.startDate : "",
-                        endDate: value === "custom" ? current.endDate : "",
-                      }))
-                    }
-                    type="radio"
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
-            </div>
-            {draft.date === "custom" && (
-              <div className="filter-date-range">
-                <label>
-                  <span>From</span>
-                  <input
-                    className="ui-input"
-                    aria-label="Start date"
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        startDate: event.target.value,
-                      }))
-                    }
-                    required={!draft.endDate}
-                    type="date"
-                    value={draft.startDate}
-                  />
-                </label>
-                <label>
-                  <span>To</span>
-                  <input
-                    className="ui-input"
-                    aria-label="End date"
-                    min={draft.startDate || undefined}
-                    onChange={(event) =>
-                      setDraft((current) => ({
-                        ...current,
-                        endDate: event.target.value,
-                      }))
-                    }
-                    required={!draft.startDate}
-                    type="date"
-                    value={draft.endDate}
-                  />
-                </label>
-              </div>
-            )}
+            <ExploreDatePicker
+              className="filter-date-trigger"
+              onChange={(date) =>
+                setDraft((current) => ({ ...current, date }))
+              }
+              value={draft.date}
+            />
           </fieldset>
 
           <fieldset className="filter-section">

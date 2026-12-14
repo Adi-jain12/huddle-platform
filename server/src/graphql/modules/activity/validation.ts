@@ -97,9 +97,7 @@ export const getActivitiesSchema = z
         }
       }),
     location: z.string().trim().min(1).max(150).nullish(),
-    date: z.enum(["today", "weekend"]).nullish(),
-    startDate: z.iso.date().nullish(),
-    endDate: z.iso.date().nullish(),
+    date: z.iso.date().nullish(),
     groupSize: z.enum(["small", "medium", "large"]).nullish(),
     available: z.boolean().nullish(),
     sort: z
@@ -108,20 +106,7 @@ export const getActivitiesSchema = z
     limit: z.number().int().min(1).max(50).nullish(),
     offset: z.number().int().min(0).max(2_147_483_647).nullish(),
   })
-  .strict()
-  .superRefine((data, ctx) => {
-    if (
-      data.startDate &&
-      data.endDate &&
-      data.startDate > data.endDate
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "End date must be on or after start date.",
-      });
-    }
-  });
+  .strict();
 
 export const getMyHostedActivitiesSchema = z
   .object({

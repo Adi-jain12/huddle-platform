@@ -1,3 +1,4 @@
+@import "react-day-picker/style.css";
 @import "tailwindcss";
 
 @theme {
@@ -985,33 +986,39 @@ a.explore-nav-link:hover {
 }
 
 .explore-search-wrap {
-  padding: 8px 40px;
+  padding: 14px 40px;
   border-bottom: 1px solid var(--color-borders);
   background: var(--color-surface);
 }
 
 .explore-search {
-  max-width: 900px;
+  max-width: 1020px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(190px, 1.18fr) minmax(145px, 0.8fr) minmax(200px, 1.14fr) 42px;
-  align-items: stretch;
-  gap: 6px;
-  padding: 3px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 0.95fr) 112px;
+  align-items: center;
+  gap: 4px;
+  padding: 7px;
   border: 1px solid var(--color-borders);
-  border-radius: 16px;
+  border-radius: 22px;
   background: var(--color-surface);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
+  box-shadow: 0 3px 12px rgb(37 30 33 / 5%);
 }
 
 .search-field {
+  position: relative;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0;
-  padding: 8px 10px 5px;
+  min-height: 62px;
+  padding: 8px 15px;
   border-right: 1px solid var(--color-borders);
   color: var(--color-secondary-text);
+  transition: background-color 140ms ease;
+}
+
+.search-field:nth-last-child(2) {
+  border-right: none;
 }
 
 .search-field-copy {
@@ -1019,62 +1026,212 @@ a.explore-nav-link:hover {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0;
+  gap: 4px;
 }
 
 .search-field-label {
-  color: var(--color-secondary-text);
+  overflow: hidden;
+  color: var(--color-deep-brown);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.search-field input,
-.search-field select {
+.search-field input {
   width: 100%;
   min-width: 0;
   padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--color-deep-brown);
-  font-size: 12px;
+  color: var(--color-secondary-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
 }
 
 .search-field input::placeholder {
   color: var(--color-secondary-text);
+  opacity: 1;
 }
 
-.search-field select {
+.search-date-trigger,
+.filter-date-trigger {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-secondary-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
   cursor: pointer;
 }
 
-.search-field:focus-within {
-  border-radius: 7px;
-  background: var(--color-warm-beige);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-orange) 16%, transparent);
+.search-date-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.search-category {
-  border-right: 0;
+.search-date-trigger svg,
+.filter-date-trigger svg {
+  flex: 0 0 auto;
+  color: var(--color-primary-orange);
+}
+
+.search-date-trigger:focus-visible,
+.filter-date-trigger:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-orange) 28%, transparent);
+  outline-offset: 3px;
+}
+
+.filter-date-trigger {
+  min-height: 44px;
+  justify-content: space-between;
+  padding: 0 11px;
+  border: 1px solid var(--color-borders);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.explore-date-popover {
+  z-index: 40;
+  max-width: calc(100vw - 24px);
+  padding: 10px;
+  border: 1px solid var(--color-borders);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 28px rgb(37 30 33 / 14%);
+}
+
+.explore-date-popover .rdp-root {
+  --rdp-accent-color: var(--color-primary-orange);
+  --rdp-accent-background-color: var(--color-light-orange);
+  --rdp-day-width: 38px;
+  --rdp-day-height: 38px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-border-radius: 8px;
+  --rdp-nav_button-width: 36px;
+  --rdp-nav_button-height: 36px;
+  --rdp-today-color: var(--color-primary-orange);
+  color: var(--color-deep-brown);
+  font-size: 14px;
+}
+
+.explore-date-popover .rdp-button_next,
+.explore-date-popover .rdp-button_previous {
+  border-radius: 7px;
+}
+
+.explore-date-popover .rdp-button_next:hover:not(:disabled),
+.explore-date-popover .rdp-button_previous:hover:not(:disabled),
+.explore-date-popover .rdp-day_button:hover:not(:disabled) {
+  background: var(--color-light-orange);
+}
+
+.explore-date-popover .rdp-selected .rdp-day_button {
+  border-color: var(--color-primary-orange);
+  background: var(--color-primary-orange);
+  color: var(--color-surface);
+}
+
+.explore-date-popover .rdp-day_button:focus-visible,
+.explore-date-popover .rdp-button_next:focus-visible,
+.explore-date-popover .rdp-button_previous:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-orange) 28%, transparent);
+  outline-offset: 1px;
+}
+
+.explore-select__control {
+  min-height: 28px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  cursor: pointer !important;
+}
+
+.explore-select__value-container {
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.explore-select__single-value {
+  margin: 0 !important;
+  color: var(--color-deep-brown) !important;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.explore-select__input-container {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.explore-select__indicators {
+  align-self: stretch;
+}
+
+.explore-select__dropdown-indicator {
+  padding: 2px 0 2px 7px !important;
+  color: var(--color-secondary-text) !important;
+}
+
+.explore-select__dropdown-indicator:hover {
+  color: var(--color-primary-orange) !important;
+}
+
+.explore-select__menu {
+  z-index: 40 !important;
+  overflow: hidden;
+  border: 1px solid var(--color-borders);
+  border-radius: 9px;
+  box-shadow: 0 8px 22px rgb(37 30 33 / 12%);
+}
+
+.explore-select__option {
+  padding: 10px 12px !important;
+  color: var(--color-deep-brown) !important;
+  font-size: 14px;
+  cursor: pointer !important;
+}
+
+.explore-select__option--is-focused {
+  background: var(--color-light-orange) !important;
+}
+
+.explore-select__option--is-selected {
+  background: var(--color-primary-orange) !important;
+  color: var(--color-surface) !important;
 }
 
 .search-submit {
-  display: flex;
   box-sizing: border-box;
-  width: 42px;
-  height: 42px;
-  min-height: 42px;
-  aspect-ratio: 1;
+  display: flex;
+  width: 100%;
+  min-height: 46px;
   align-self: center;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding: 0;
+  gap: 9px;
+  padding: 0 15px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 16px;
   justify-self: center;
   background: var(--color-primary-orange);
   color: var(--color-surface);
+  font: inherit;
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
@@ -1082,7 +1239,7 @@ a.explore-nav-link:hover {
 }
 
 .search-submit:hover {
-  background: var(--color-primary-hover);
+  background: #F26D5A;
 }
 
 .search-submit:focus-visible,
@@ -1093,11 +1250,6 @@ a.explore-nav-link:hover {
 .icon-button:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-primary-orange) 28%, transparent);
   outline-offset: 3px;
-}
-
-.search-submit svg {
-  width: 16px;
-  height: 16px;
 }
 
 .activity-results {
@@ -1612,33 +1764,6 @@ a.explore-nav-link:hover {
   gap: 10px 14px;
 }
 
-.filter-date-range,
-.filter-date-range label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--color-secondary-text);
-  font-size: 13px;
-}
-
-.filter-date-range input {
-  width: 100%;
-  min-width: 0;
-  height: 38px;
-  padding: 0 9px;
-  border: 1px solid var(--color-borders);
-  border-radius: 7px;
-  outline: none;
-  background: var(--color-surface);
-  color: var(--color-deep-brown);
-  font-size: 14px;
-}
-
-.filter-date-range input:focus {
-  border-color: var(--color-primary-orange);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-orange) 14%, transparent);
-}
-
 .availability-section {
   padding: 13px 12px;
   border-radius: 9px;
@@ -1924,10 +2049,6 @@ a.explore-nav-link:hover {
     padding-left: 23px;
   }
 
-  .explore-search {
-    grid-template-columns: minmax(170px, 1fr) minmax(135px, 0.8fr) minmax(180px, 1fr) 42px;
-  }
-
   .activity-results {
     padding-right: 23px;
     padding-left: 23px;
@@ -2001,30 +2122,37 @@ a.explore-nav-link:hover {
 
   .explore-search {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 5px;
-    padding: 4px;
+    gap: 0;
+    padding: 5px;
+    border-radius: 14px;
   }
 
   .search-field {
-    min-height: 36px;
-    padding: 8px 8px 5px;
-    border-right: 0;
+    min-height: 58px;
+    padding: 8px 11px;
   }
 
+  .search-activity,
+  .search-date {
+    border-right: 1px solid var(--color-borders);
+  }
+
+  .search-activity,
   .search-location {
-    grid-column: 1 / -1;
     border-bottom: 1px solid var(--color-borders);
   }
 
-  .search-category {
-    border-left: 1px solid var(--color-borders);
+  .search-date {
+    grid-column: 1;
   }
 
   .search-submit {
-    grid-column: 1 / -1;
-    min-height: 42px;
-    width: 42px;
-    justify-self: center;
+    grid-column: 2;
+    grid-row: 2;
+    width: auto;
+    min-height: 46px;
+    justify-self: stretch;
+    margin: 5px 5px 5px 8px;
   }
 
   .activity-results {

@@ -31,11 +31,7 @@ export default async function ExploreRoute({
       ? { categorySlugs: state.categories }
       : {}),
     ...(state.location ? { location: state.location } : {}),
-    ...(state.date === "today" || state.date === "weekend"
-      ? { date: state.date }
-      : {}),
-    ...(state.startDate ? { startDate: state.startDate } : {}),
-    ...(state.endDate ? { endDate: state.endDate } : {}),
+    ...(state.date ? { date: state.date } : {}),
     ...(state.groupSize !== "any" ? { groupSize: state.groupSize } : {}),
     ...(state.available ? { available: true } : {}),
     sort: state.sort,

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-export type ExploreDateFilter = "any" | "today" | "weekend" | "custom";
 export type ExploreSort =
   | "best-match"
   | "newest"
@@ -12,9 +11,7 @@ export const MAX_EXPLORE_OFFSET = 2_147_483_647;
 export interface ExploreSearchState {
   location: string;
   categories: string[];
-  date: ExploreDateFilter;
-  startDate: string;
-  endDate: string;
+  date: string;
   groupSize: ExploreGroupSize;
   available: boolean;
   sort: ExploreSort;
@@ -30,9 +27,7 @@ export type ExplorePageSearchParams = Record<
 export const defaultExploreSearchState: ExploreSearchState = {
   location: "",
   categories: [],
-  date: "any",
-  startDate: "",
-  endDate: "",
+  date: "",
   groupSize: "any",
   available: false,
   sort: "best-match",
@@ -40,54 +35,26 @@ export const defaultExploreSearchState: ExploreSearchState = {
   offset: 0,
 };
 
-const exploreSearchStateSchema = z
-  .object({
-    location: z.string().trim().max(150),
-    categories: z
-      .array(z.string().trim().min(1).max(100))
-      .max(20)
-      .superRefine((categories, ctx) => {
-        if (new Set(categories).size !== categories.length) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Category slugs must be unique.",
-          });
-        }
-      }),
-    date: z.enum(["any", "today", "weekend", "custom"]),
-    startDate: z.union([z.literal(""), z.iso.date()]),
-    endDate: z.union([z.literal(""), z.iso.date()]),
-    groupSize: z.enum(["any", "small", "medium", "large"]),
-    available: z.boolean(),
-    sort: z.enum(["best-match", "newest", "upcoming", "popular"]),
-    limit: z.number().int().min(1).max(50),
-    offset: z.number().int().min(0).max(MAX_EXPLORE_OFFSET),
-  })
-  .superRefine((state, ctx) => {
-    if (
-      state.startDate &&
-      state.endDate &&
-      state.startDate > state.endDate
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["endDate"],
-        message: "End date must be on or after start date.",
-      });
-    }
-
-    if (
-      state.date === "custom" &&
-      !state.startDate &&
-      !state.endDate
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["date"],
-        message: "A custom date filter requires a start or end date.",
-      });
-    }
-  });
+const exploreSearchStateSchema = z.object({
+  location: z.string().trim().max(150),
+  categories: z
+    .array(z.string().trim().min(1).max(100))
+    .max(20)
+    .superRefine((categories, ctx) => {
+      if (new Set(categories).size !== categories.length) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Category slugs must be unique.",
+        });
+      }
+    }),
+  date: z.union([z.literal(""), z.iso.date()]),
+  groupSize: z.enum(["any", "small", "medium", "large"]),
+  available: z.boolean(),
+  sort: z.enum(["best-match", "newest", "upcoming", "popular"]),
+  limit: z.number().int().min(1).max(50),
+  offset: z.number().int().min(0).max(MAX_EXPLORE_OFFSET),
+});
 
 function getSingleValue(
   params: ExplorePageSearchParams,
@@ -142,9 +109,7 @@ export function parseExploreSearchParams(
   const result = exploreSearchStateSchema.safeParse({
     location: getSingleValue(params, "location") ?? defaultExploreSearchState.location,
     categories,
-    date: getSingleValue(params, "date") ?? "any",
-    startDate: getSingleValue(params, "startDate") ?? "",
-    endDate: getSingleValue(params, "endDate") ?? "",
+    date: getSingleValue(params, "date") ?? "",
     groupSize: getSingleValue(params, "groupSize") ?? "any",
     available: parseBoolean(getSingleValue(params, "available"), "available"),
     sort: getSingleValue(params, "sort") ?? "best-match",
@@ -181,14 +146,8 @@ export function buildExploreHref(
   for (const category of state.categories) {
     params.append("category", category);
   }
-  if (state.date !== "any") {
+  if (state.date) {
     params.set("date", state.date);
-  }
-  if (state.startDate) {
-    params.set("startDate", state.startDate);
-  }
-  if (state.endDate) {
-    params.set("endDate", state.endDate);
   }
   if (state.groupSize !== "any") {
     params.set("groupSize", state.groupSize);
@@ -214,7 +173,7 @@ export function getActiveExploreFilterCount(state: ExploreSearchState) {
   return (
     Number(state.location.trim() !== "") +
     Number(state.categories.length > 0) +
-    Number(state.date !== "any") +
+    Number(state.date !== "") +
     Number(state.groupSize !== "any") +
     Number(state.available)
   );

@@ -83,8 +83,6 @@ input GetActivitiesInput {
   categorySlugs: [String!]
   location: String
   date: String
-  startDate: String
-  endDate: String
   groupSize: String
   available: Boolean
   sort: String

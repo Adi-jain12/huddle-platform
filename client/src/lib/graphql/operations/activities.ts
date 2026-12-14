@@ -35,9 +35,7 @@ export type ActivitiesInput = {
   categoryId?: string;
   categorySlugs?: string[];
   location?: string;
-  date?: "today" | "weekend";
-  startDate?: string;
-  endDate?: string;
+  date?: string;
   groupSize?: "small" | "medium" | "large";
   available?: boolean;
   sort?: "best-match" | "newest" | "upcoming" | "popular";
