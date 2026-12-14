@@ -36,6 +36,7 @@ export const userTypeDefs = `#graphql
     name: String!
     email: String!
     role: UserRole!
+    profileImage: String
   }
 
   type MyProfile {

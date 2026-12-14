@@ -22,9 +22,9 @@ export default function HostEntryLink() {
         ? "Application pending"
         : applicationStatus === "REJECTED"
           ? "Reapply to host"
-          : "Become a Host";
+          : "Host a Huddle";
   return (
-    <Link className="explore-nav-link" href="/become-a-host">
+    <Link className="explore-host-link" href="/become-a-host">
       {label}
     </Link>
   );

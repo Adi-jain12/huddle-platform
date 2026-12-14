@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -38,7 +39,7 @@ export default function ProfileMenu() {
       fetchPolicy: "network-only",
     },
   );
-
+  const profileImage = user?.profileImage?.trim() || null;
   async function handleLogout() {
     if (isLoggingOut) return;
 
@@ -75,9 +76,18 @@ export default function ProfileMenu() {
           if (isRestoring) event.preventDefault();
         }}
       >
-        <span aria-hidden="true" className="profile-avatar">
+        <span aria-hidden="true" className="explore-profile-avatar">
           {isRestoring ? (
             <span className="auth-spinner" />
+          ) : profileImage ? (
+            <Image
+              alt="profile-image"
+              // className="my-profile-avatar-image"
+              height={38}
+              src={profileImage}
+              unoptimized
+              width={38}
+            />
           ) : (
             initials(user?.name)
           )}

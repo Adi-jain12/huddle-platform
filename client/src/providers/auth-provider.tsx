@@ -22,7 +22,9 @@ type AuthContextValue = {
   isRestoring: boolean;
   restoreError: string | null;
   setAuthenticatedUser: (user: AuthUser, accessToken: string) => void;
-  updateAuthenticatedUserName: (name: string) => void;
+  updateAuthenticatedUserProfile: (
+    profile: Pick<AuthUser, "name" | "profileImage">,
+  ) => void;
   clearAuthentication: () => void;
 };
 
@@ -50,9 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRestoreError(null);
   }, []);
 
-  const updateAuthenticatedUserName = useCallback((name: string) => {
+  const updateAuthenticatedUserProfile = useCallback((
+    profile: Pick<AuthUser, "name" | "profileImage">,
+  ) => {
     setUser((currentUser) =>
-      currentUser ? { ...currentUser, name } : currentUser,
+      currentUser ? { ...currentUser, ...profile } : currentUser,
     );
   }, []);
 
@@ -108,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isRestoring: status === "loading",
       restoreError,
       setAuthenticatedUser,
-      updateAuthenticatedUserName,
+      updateAuthenticatedUserProfile,
       clearAuthentication,
     }),
     [
@@ -116,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       restoreError,
       setAuthenticatedUser,
       status,
-      updateAuthenticatedUserName,
+      updateAuthenticatedUserProfile,
       user,
     ],
   );

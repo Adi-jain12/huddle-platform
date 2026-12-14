@@ -31,14 +31,10 @@ export default function ExploreHeader() {
         <span>huddle</span>
       </Link>
 
-      <nav aria-label="Main navigation" className="explore-nav">
-        <Link aria-current="page" className="explore-nav-link is-active" href="/explore">
-          Explore
-        </Link>
+      <div className="explore-header-actions">
         <HostEntryLink />
-      </nav>
-
-      <ProfileMenu />
+        <ProfileMenu />
+      </div>
     </header>
   );
 }

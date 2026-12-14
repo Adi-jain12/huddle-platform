@@ -69,7 +69,7 @@ export default function EditProfilePage() {
   const {
     status: authStatus,
     clearAuthentication,
-    updateAuthenticatedUserName,
+    updateAuthenticatedUserProfile,
   } = useAuthContext();
   const {
     data,
@@ -174,7 +174,10 @@ export default function EditProfilePage() {
         throw new Error("The server returned no updated profile.");
       }
 
-      updateAuthenticatedUserName(result.updateMyProfile.name);
+      updateAuthenticatedUserProfile({
+        name: result.updateMyProfile.name,
+        profileImage: result.updateMyProfile.profileImage,
+      });
       notifySuccess("Profile updated successfully.");
       router.replace("/profile");
     } catch (requestError) {

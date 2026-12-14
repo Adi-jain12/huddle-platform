@@ -5,6 +5,7 @@ export type AuthUser = {
   name: string;
   email: string;
   role: "USER" | "HOST" | "ADMIN";
+  profileImage: string | null;
 };
 
 export type MyProfile = AuthUser & {
@@ -141,6 +142,7 @@ export const LOGIN: TypedDocumentNode<LoginData, LoginVariables> = gql`
         name
         email
         role
+        profileImage
       }
     }
   }
@@ -154,6 +156,7 @@ export const REGISTER: TypedDocumentNode<RegisterData, RegisterVariables> = gql`
         name
         email
         role
+        profileImage
       }
     }
   }
@@ -171,6 +174,7 @@ export const REFRESH_TOKEN: TypedDocumentNode<
         name
         email
         role
+        profileImage
       }
     }
   }

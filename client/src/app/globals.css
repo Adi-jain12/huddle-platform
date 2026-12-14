@@ -757,7 +757,7 @@ button {
 .explore-header {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(155px, 1fr) auto minmax(155px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   min-height: 82px;
   align-items: center;
   gap: 20px;
@@ -792,46 +792,39 @@ button {
   height: 100%;
 }
 
-.explore-nav {
+.explore-header-actions {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 5px;
+  justify-self: end;
+  gap: 14px;
   white-space: nowrap;
 }
 
-.explore-nav-link {
+.explore-host-link {
   display: inline-flex;
   min-height: 40px;
   align-items: center;
   justify-content: center;
-  padding: 0 13px;
-  border-radius: 10px;
+  max-width: 180px;
+  overflow: hidden;
+  padding: 0 14px;
+  border-radius: 22px;
   color: var(--color-surface);
   font-size: 14px;
-  font-weight: 540;
+  font-weight: 500;
+  text-overflow: ellipsis;
   text-decoration: none;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease;
 }
 
-a.explore-nav-link:hover {
+.explore-host-link:hover {
   background: var(--color-action-hover);
   color: var(--color-surface);
 }
 
-.explore-nav-link.is-active {
-  color: var(--color-surface);
-  font-weight: 670;
-}
-
-.explore-nav-link.is-unavailable {
-  color: color-mix(in srgb, var(--color-surface) 68%, transparent);
-  cursor: default;
-}
-
-.explore-nav-link.is-unavailable:hover {
-  background: var(--color-action-hover);
-  color: var(--color-surface);
+.explore-host-link:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-primary-orange) 48%, white);
+  outline-offset: 3px;
 }
 
 .profile-menu {
@@ -1058,6 +1051,7 @@ a.explore-nav-link:hover {
   color: var(--color-secondary-text);
   opacity: 1;
 }
+
 
 .search-date-trigger,
 .filter-date-trigger {
@@ -2035,13 +2029,7 @@ a.explore-nav-link:hover {
   }
 
   .explore-header {
-    grid-template-columns: 1fr auto 1fr;
     padding: 0 23px;
-  }
-
-  .explore-nav-link {
-    padding: 0 9px;
-    font-size: 13px;
   }
 
   .explore-search-wrap {
@@ -2083,24 +2071,15 @@ a.explore-nav-link:hover {
     font-size: 19px;
   }
 
-  .explore-nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: flex-start;
-    gap: 2px;
-    overflow-x: auto;
-    padding-bottom: 9px;
-    scrollbar-width: none;
+  .explore-header-actions {
+    gap: 8px;
   }
 
-  .explore-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .explore-nav-link {
+  .explore-host-link {
+    max-width: 140px;
     min-height: 36px;
-    padding: 0 10px;
-    font-size: 13px;
+    padding: 0 9px;
+    font-size: 12px;
   }
 
   .profile-summary {
@@ -2741,6 +2720,22 @@ a.explore-nav-link:hover {
     linear-gradient(135deg, var(--color-surface), var(--color-light-orange));
   color: var(--color-deep-brown);
   font-size: 30px;
+  font-weight: 700;
+}
+.explore-profile-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid var(--color-borders);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-primary-orange) 18%, transparent), transparent 45%),
+    linear-gradient(135deg, var(--color-surface), var(--color-light-orange));
+  color: var(--color-deep-brown);
+  font-size: 16px;
   font-weight: 700;
 }
 
