@@ -3,13 +3,12 @@
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { useMutation, useQuery } from "@apollo/client/react";
 import {
-  Activity as ActivityIcon,
   ArrowRight,
-  CalendarDays,
   Clock3,
   MapPin,
   UsersRound,
 } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ExploreHeader from "@/components/explore/explore-header";
@@ -19,7 +18,7 @@ import {
 } from "@/lib/graphql/errors";
 import { notifyError, notifySuccess } from "@/lib/notifications";
 import { availableSpots } from "@/lib/activity-format";
-import { formatCompactTime, formatDateOnly } from "@/utils/date.utils";
+import { formatCompactTime } from "@/utils/date.utils";
 import { personInitials } from "@/utils/format.utils";
 import type { ActivityDetails } from "@/lib/graphql/operations/activities";
 import {
@@ -57,6 +56,33 @@ const participationNotices: Record<ParticipationStatus, JoinNotice> = {
     buttonLabel: "Participation Cancelled",
   },
 };
+
+function getActivityDateParts(value: string) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return {
+      weekday: "TBD",
+      day: "--",
+      month: "TBD",
+    };
+  }
+
+  const parts = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+  }).formatToParts(date);
+  const partValue = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return {
+    weekday: partValue("weekday").toUpperCase(),
+    day: partValue("day"),
+    month: partValue("month").toUpperCase(),
+  };
+}
 
 function getJoinErrorMessage(error: unknown) {
   if (CombinedGraphQLErrors.is(error)) {
@@ -98,10 +124,7 @@ export default function ActivityDetailPage({
   const router = useRouter();
   const { status: authStatus, user, clearAuthentication } = useAuthContext();
   const spots = availableSpots(activity);
-  const activityDate = formatDateOnly(activity.startsAt, "Date TBD");
-  const activityEndDate = activity.endsAt
-    ? formatDateOnly(activity.endsAt, "Date TBD")
-    : null;
+  const activityDateParts = getActivityDateParts(activity.startsAt);
   const [participationOverride, setParticipationOverride] = useState<{
     activityId: string;
     userId: string;
@@ -289,29 +312,49 @@ export default function ActivityDetailPage({
         <ExploreHeader />
         <article className="activity-detail">
           <div className="activity-detail-layout">
-            <div
-              aria-label={activity.title}
-              className="activity-detail-image"
-              role="img"
-              style={
-                activity.coverImage
-                  ? {
-                      backgroundImage: `linear-gradient(180deg, transparent 48%, color-mix(in srgb, var(--color-deep-brown) 28%, transparent) 100%), url("${activity.coverImage}")`,
-                    }
-                  : undefined
-              }
-            />
+            <div className="activity-detail-image">
+              {activity.coverImage ? (
+                // The activity image URL is supplied by the existing API.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  alt={`${activity.title} cover`}
+                  src={activity.coverImage}
+                />
+              ) : (
+                <div
+                  aria-label={`${activity.title} cover placeholder`}
+                  className="activity-detail-image-placeholder"
+                  role="img"
+                >
+                  <span>{activity.category.name}</span>
+                </div>
+              )}
+            </div>
 
             <div className="activity-detail-content">
               <header className="activity-detail-copy">
                 <p className="detail-eyebrow">{activity.category.name}</p>
                 <h1 className="type-display">{activity.title}</h1>
+                <p className="detail-description">
+                  {activity.description.trim() ||
+                    "No description provided."}
+                </p>
                 <div className="detail-host">
                   <span
                     aria-hidden="true"
                     className="host-avatar detail-host-avatar"
                   >
-                    {personInitials(activity.host.name)}
+                    {activity.host.profileImage ? (
+                      <Image
+                        alt="Host profile image"
+                        height={42}
+                        src={activity.host.profileImage}
+                        unoptimized
+                        width={42}
+                      />
+                    ) : (
+                      personInitials(activity.host.name)
+                    )}
                   </span>
                   <span className="detail-host-byline">
                     <span className="detail-host-caption">Hosted by</span>
@@ -320,127 +363,106 @@ export default function ActivityDetailPage({
                 </div>
               </header>
 
-              <section
-                aria-label="Activity details"
-                className="activity-details-card"
-              >
-                <div className="activity-details-information">
-                  <p className="detail-description">
-                    {activity.description.trim() ||
-                      "No description provided."}
-                  </p>
-                  <div className="activity-detail-row">
-                    <MapPin aria-hidden="true" />
-                    <strong>Location</strong>
-                    <span>{activity.address ?? activity.locationName}</span>
-                  </div>
-                  <div className="activity-detail-row">
-                    <UsersRound aria-hidden="true" />
-                    <strong>Who can join</strong>
-                    <span>No restrictions listed</span>
-                  </div>
-                  <div className="activity-detail-row">
-                    <ActivityIcon aria-hidden="true" />
-                    <strong>Activity</strong>
-                    <span>{activity.category.name}</span>
-                  </div>
+              <section aria-label="Activity details" className="activity-details">
+                <div className="activity-date-block" aria-label="Activity date">
+                  <span>{activityDateParts.weekday}</span>
+                  <strong>{activityDateParts.day}</strong>
+                  <span>{activityDateParts.month}</span>
                 </div>
 
-                <div className="activity-details-participation">
-                  <div className="activity-date-time">
+                <div className="activity-detail-information">
+                  <div className="activity-detail-row">
+                    <Clock3 aria-hidden="true" />
                     <div>
-                      <CalendarDays aria-hidden="true" />
-                      <strong>
-                        {activityDate}
-                        {activityEndDate && activityEndDate !== activityDate
-                          ? ` – ${activityEndDate}`
-                          : ""}
-                      </strong>
-                    </div>
-                    <div>
-                      <Clock3 aria-hidden="true" />
+                      <span className="activity-detail-label">Time</span>
                       <strong>
                         {formatCompactTime(activity.startsAt, "Time TBD")}
-                        {activity.endsAt
-                          ? ` – ${formatCompactTime(activity.endsAt, "Time TBD")}`
-                          : ""}
                       </strong>
                     </div>
                   </div>
-                  <div className="activity-join-action">
-                    <button
-                      className="ui-button ui-button-primary"
-                      disabled={
-                        authStatus === "loading" ||
-                        participationUnavailable ||
-                        submitting ||
-                        Boolean(participation) ||
-                        cannotJoin
-                      }
-                      aria-busy={actionPending}
-                      onClick={handleJoin}
-                      type="button"
-                    >
-                      {actionPending && (
-                        <span
-                          aria-hidden="true"
-                          className="auth-spinner"
-                        />
-                      )}
-                      {actionLabel}
-                      {actionLabel === "Request to Join" && (
-                        <ArrowRight aria-hidden="true" size={18} />
-                      )}
-                    </button>
-                    {participationError &&
-                      authStatus === "authenticated" && (
-                        <div className="activity-join-feedback">
-                          <p className="form-message form-message-error">
-                            We couldn’t check your request. Please try again.
-                          </p>
-                          <button
-                            className="text-button"
-                            disabled={participationLoading}
-                            onClick={() => {
-                              refetchParticipation().catch(
-                                (error: unknown) => {
-                                  notifyError(error, getJoinErrorMessage(error));
-                                },
-                              );
-                            }}
-                            type="button"
-                          >
-                            Try again
-                          </button>
-                        </div>
-                      )}
-                    {!participationError &&
-                      (participationNotice?.message ||
-                        availabilityNotice?.message) && (
-                        <p
-                          className={`form-message ${
-                            (participationNotice ?? availabilityNotice)?.kind ===
-                            "success"
-                              ? "form-message-success"
-                              : "form-message-error"
-                          } activity-join-feedback`}
-                          role="status"
-                        >
-                          {
-                            participationNotice?.message ??
-                              availabilityNotice?.message
-                          }
-                        </p>
-                      )}
+                  <div className="activity-detail-row">
+                    <MapPin aria-hidden="true" />
+                    <div>
+                      <span className="activity-detail-label">Location</span>
+                      <strong>
+                        {activity.address?.trim() || activity.locationName}
+                      </strong>
+                    </div>
                   </div>
-                  <p className="activity-availability">
+                  <div className="activity-detail-row">
                     <UsersRound aria-hidden="true" />
-                    {spots === 0
-                      ? "No spots available"
-                      : `${spots} ${spots === 1 ? "spot" : "spots"} available`}
-                  </p>
+                    <div>
+                      <span className="activity-detail-label">Spots available</span>
+                      <strong>
+                        {spots === 0
+                          ? "No spots available"
+                          : `${spots} ${spots === 1 ? "spot" : "spots"} available`}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
               </section>
+
+              <div className="activity-join-action">
+                <button
+                  className="ui-button ui-button-primary"
+                  disabled={
+                    authStatus === "loading" ||
+                    participationUnavailable ||
+                    submitting ||
+                    Boolean(participation) ||
+                    cannotJoin
+                  }
+                  aria-busy={actionPending}
+                  onClick={handleJoin}
+                  type="button"
+                >
+                  {actionPending && (
+                    <span aria-hidden="true" className="auth-spinner" />
+                  )}
+                  {actionLabel}
+                  {actionLabel === "Request to Join" && (
+                    <ArrowRight aria-hidden="true" size={18} />
+                  )}
+                </button>
+                {participationError && authStatus === "authenticated" && (
+                  <div className="activity-join-feedback">
+                    <p className="form-message form-message-error">
+                      We couldn’t check your request. Please try again.
+                    </p>
+                    <button
+                      className="text-button"
+                      disabled={participationLoading}
+                      onClick={() => {
+                        refetchParticipation().catch((error: unknown) => {
+                          notifyError(error, getJoinErrorMessage(error));
+                        });
+                      }}
+                      type="button"
+                    >
+                      Try again
+                    </button>
+                  </div>
+                )}
+                {!participationError &&
+                  (participationNotice?.message ||
+                    availabilityNotice?.message) && (
+                    <p
+                      className={`form-message ${
+                        (participationNotice ?? availabilityNotice)?.kind ===
+                        "success"
+                          ? "form-message-success"
+                          : "form-message-error"
+                      } activity-join-feedback`}
+                      role="status"
+                    >
+                      {
+                        participationNotice?.message ??
+                          availabilityNotice?.message
+                      }
+                    </p>
+                  )}
+                </div>
             </div>
           </div>
         </article>

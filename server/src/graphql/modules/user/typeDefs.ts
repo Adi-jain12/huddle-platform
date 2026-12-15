@@ -23,6 +23,7 @@ export const userTypeDefs = `#graphql
     id: String!
     name: String!
     email: String!
+    profileImage: String
   }
 
   input RegisterInput {

@@ -11,6 +11,7 @@ export type ActivityHost = {
   id: string;
   name: string;
   email?: string;
+  profileImage?: string | null;
 };
 
 export type GraphQLActivity = {
@@ -229,6 +230,7 @@ export const ACTIVITY_BY_ID: TypedDocumentNode<
       host {
         id
         name
+        profileImage
       }
     }
   }

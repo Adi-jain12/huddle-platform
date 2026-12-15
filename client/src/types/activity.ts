@@ -11,6 +11,7 @@ export interface ActivityHost {
   id: string;
   name: string;
   email?: string;
+  profileImage?: string | null;
 }
 
 export interface Activity {
