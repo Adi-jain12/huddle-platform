@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Modal from "@/components/ui/modal";
 import type { GraphQLActivity } from "@/lib/graphql/operations/activities";
 
 type ActivityCancellationDialogProps = {
@@ -16,41 +16,14 @@ export default function ActivityCancellationDialog({
   onKeepActivity,
   onConfirmCancellation,
 }: ActivityCancellationDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const isOpen = activity !== null;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (isOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
-
-    return () => {
-      if (dialog.open) dialog.close();
-    };
-  }, [isOpen]);
-
   return (
-    <dialog
-      aria-describedby={
-        activity ? "cancel-activity-description" : undefined
-      }
-      aria-labelledby="cancel-activity-heading"
-      className="ui-modal"
-      onCancel={(event) => {
-        event.preventDefault();
+    <Modal
+      describedBy={activity ? "cancel-activity-description" : undefined}
+      isOpen={activity !== null}
+      labelledBy="cancel-activity-heading"
+      onClose={() => {
         if (!isSubmitting) onKeepActivity();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !isSubmitting) {
-          onKeepActivity();
-        }
-      }}
-      ref={dialogRef}
     >
       <h2 className="type-heading" id="cancel-activity-heading">
         Confirm cancellation
@@ -89,6 +62,6 @@ export default function ActivityCancellationDialog({
           {isSubmitting ? "Cancelling…" : "Confirm Cancellation"}
         </button>
       </div>
-    </dialog>
+    </Modal>
   );
 }

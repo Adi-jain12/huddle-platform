@@ -15,6 +15,7 @@ import {
 import {
   isUnauthenticatedError,
 } from "@/lib/graphql/errors";
+import Modal from "@/components/ui/modal";
 import { notifyError, notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
 import { formatDateTime } from "@/utils/date.utils";
@@ -54,38 +55,16 @@ function RequestReviewDialog({
   onClose: () => void;
   onConfirm: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (selection && !dialog.open) {
-      dialog.showModal();
-    } else if (!selection && dialog.open) {
-      dialog.close();
-    }
-
-    return () => {
-      if (dialog.open) dialog.close();
-    };
-  }, [selection]);
-
   const isApproval = selection?.action === "approve";
 
   return (
-    <dialog
-      aria-describedby="participation-review-description"
-      aria-labelledby="participation-review-heading"
-      className="ui-modal"
-      onCancel={(event) => {
-        event.preventDefault();
+    <Modal
+      describedBy="participation-review-description"
+      isOpen={selection !== null}
+      labelledBy="participation-review-heading"
+      onClose={() => {
         if (!isSubmitting) onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !isSubmitting) onClose();
-      }}
-      ref={dialogRef}
     >
       <h2 className="type-heading" id="participation-review-heading">
         {isApproval ? "Approve participation request?" : "Reject participation request?"}
@@ -134,7 +113,7 @@ function RequestReviewDialog({
               : "Confirm Rejection"}
         </button>
       </div>
-    </dialog>
+    </Modal>
   );
 }
 

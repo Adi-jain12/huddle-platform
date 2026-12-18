@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { MapPin, X } from "lucide-react";
 import type { ActivityCategory } from "@/types/activity";
+import Modal from "@/components/ui/modal";
 import {
   emptyActivityFilters,
   type ActivityFilters,
@@ -22,21 +23,10 @@ export default function FiltersDialog({
   onApply,
   onClose,
 }: FiltersDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<ActivityFilters>(() => ({
     ...initialFilters,
     categories: [...initialFilters.categories],
   }));
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    dialog.showModal();
-    return () => {
-      if (dialog.open) dialog.close();
-    };
-  }, []);
 
   function toggleCategory(categorySlug: string) {
     setDraft((current) => ({
@@ -63,17 +53,11 @@ export default function FiltersDialog({
   }
 
   return (
-    <dialog
-      aria-labelledby="filters-title"
-      className="filters-dialog ui-modal"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      ref={dialogRef}
+    <Modal
+      isOpen
+      labelledBy="filters-title"
+      className="filters-dialog"
+      onClose={onClose}
     >
       <form className="filters-form" onSubmit={submitFilters}>
         <header className="filters-dialog-header">
@@ -199,6 +183,6 @@ export default function FiltersDialog({
           </button>
         </footer>
       </form>
-    </dialog>
+    </Modal>
   );
 }
