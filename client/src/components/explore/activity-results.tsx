@@ -97,9 +97,6 @@ export default function ActivityResults({
         </div>
       ) : (
         <div className="empty-activities">
-          <span aria-hidden="true" className="empty-activities-icon">
-            ✳
-          </span>
           <h2 className="type-display">No activities found</h2>
           <p>Try changing your search or clearing the filters.</p>
           <button

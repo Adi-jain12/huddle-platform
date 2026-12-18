@@ -54,27 +54,6 @@ function Spinner() {
   return <span aria-hidden="true" className="auth-spinner" />;
 }
 
-function BrandMark() {
-  return (
-    <div aria-hidden="true" className="brand-mark">
-      <svg viewBox="0 0 32 32" fill="none">
-        <path
-          d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <path
-          d="M12.1 12.35a5.55 5.55 0 1 1 7.8 7.9l-7.8-7.9Zm0 0 7.8 7.9"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-        />
-      </svg>
-    </div>
-  );
-}
-
 function PasswordToggle({
   visible,
   onToggle,
@@ -224,16 +203,10 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
 
   const heading =
     step === "email"
-      ? "Find your people."
+      ? "Log in or sign up"
       : step === "login"
-        ? "Welcome back."
-        : "A little about you.";
-  const description =
-    step === "email"
-      ? "Make room for good plans and the people who make them better."
-      : step === "login"
-        ? "Sign in and pick up where your next good plan begins."
-        : "A few details and you’re ready to find your next great plan.";
+        ? "Log in"
+        : "Create account";
   const formError =
     emailForm.formState.errors.root?.message ??
     loginForm.formState.errors.root?.message ??
@@ -253,7 +226,6 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
       <div className="auth-image-shade" aria-hidden="true" />
       <div className="auth-content">
         <header className="auth-brand" aria-label="Huddle">
-          <BrandMark />
           <span>huddle</span>
         </header>
 
@@ -266,13 +238,9 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
           ) : (
             <div className="auth-panel" key={step}>
               <div className="card-intro">
-                <p className="eyebrow">
-                  {step === "email" ? "A BETTER WAY TO MAKE PLANS" : "WELCOME TO HUDDLE"}
-                </p>
                 <h1 className="type-display" id="auth-heading">
                   {heading}
                 </h1>
-                <p className="auth-description">{description}</p>
               </div>
 
               {restoreError && (
@@ -400,16 +368,6 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                     )}
                     Log in
                   </button>
-                  <p className="auth-footnote">
-                    New to Huddle?{" "}
-                    <button
-                      className="inline-link"
-                      onClick={() => changeStep("email")}
-                      type="button"
-                    >
-                      Use another email
-                    </button>
-                  </p>
                 </form>
               )}
 
@@ -495,30 +453,11 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
                     )}
                     Create account
                   </button>
-                  <p className="auth-footnote">
-                    Already have an account?{" "}
-                    <button
-                      className="inline-link"
-                      onClick={() => changeStep("email")}
-                      type="button"
-                    >
-                      Check another email
-                    </button>
-                  </p>
                 </form>
               )}
             </div>
           )}
-          <div className="card-footer">
-            <span>Made for getting out there.</span>
-            <span aria-hidden="true" className="footer-sparkle">✳</span>
-          </div>
         </section>
-
-        <p className="backdrop-caption">
-          <span aria-hidden="true" className="caption-dot" />
-          Good things happen together
-        </p>
       </div>
     </main>
   );

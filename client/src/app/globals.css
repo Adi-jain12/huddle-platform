@@ -329,12 +329,9 @@ button {
 
 .auth-card {
   width: 100%;
-  min-height: 426px;
-  display: flex;
-  flex-direction: column;
-  padding: 38px 40px 0;
+  padding: 36px;
   border: 1px solid var(--color-borders);
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--color-surface);
   box-shadow:
     0 24px 70px color-mix(in srgb, var(--color-deep-brown) 25%, transparent),
@@ -342,12 +339,11 @@ button {
 }
 
 .auth-panel {
-  flex: 1;
   animation: panel-arrive 260ms ease both;
 }
 
 .card-intro {
-  margin-bottom: 27px;
+  margin-bottom: 24px;
 }
 
 .eyebrow {
@@ -361,14 +357,7 @@ button {
 .card-intro h1 {
   margin: 0;
   color: var(--color-deep-brown);
-  font-size: clamp(36px, 5vw, 44px);
-}
-
-.auth-description {
-  margin: 10px 0 0;
-  color: var(--color-secondary-text);
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: clamp(32px, 5vw, 38px);
 }
 
 .auth-form {
@@ -450,8 +439,7 @@ button {
 }
 
 .password-toggle:focus-visible,
-.text-button:focus-visible,
-.inline-link:focus-visible {
+.text-button:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--color-primary-orange) 28%, transparent);
   outline-offset: 2px;
 }
@@ -557,8 +545,7 @@ button {
   white-space: nowrap;
 }
 
-.text-button,
-.inline-link {
+.text-button {
   padding: 3px;
   border: 0;
   background: transparent;
@@ -573,22 +560,10 @@ button {
   margin-left: auto;
 }
 
-.text-button:hover,
-.inline-link:hover {
+.text-button:hover {
   color: var(--color-deep-brown);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.auth-footnote {
-  margin: -1px 0 0;
-  color: var(--color-secondary-text);
-  font-size: 13px;
-  text-align: center;
-}
-
-.inline-link {
-  font-size: inherit;
 }
 
 .form-message {
@@ -613,7 +588,7 @@ button {
 }
 
 .session-loading {
-  min-height: 363px;
+  min-height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -625,22 +600,6 @@ button {
 .session-loading .auth-spinner,
 .primary-button .auth-spinner {
   color: currentColor;
-}
-
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: auto -40px 0;
-  padding: 16px 40px 19px;
-  border-top: 1px solid var(--color-borders);
-  color: var(--color-secondary-text);
-  font-size: 13px;
-}
-
-.footer-sparkle {
-  color: var(--color-primary-orange);
-  font-size: 14px;
 }
 
 .backdrop-caption {
@@ -699,27 +658,20 @@ button {
   }
 
   .auth-card {
-    min-height: 402px;
-    padding: 30px 25px 0;
-    border-radius: 18px;
+    padding: 28px 22px;
+    border-radius: 16px;
   }
 
   .card-intro {
-    margin-bottom: 25px;
+    margin-bottom: 20px;
   }
 
   .card-intro h1 {
-    font-size: 30px;
-  }
-
-  .card-footer {
-    margin-right: -25px;
-    margin-left: -25px;
-    padding: 15px 25px 17px;
+    font-size: 29px;
   }
 
   .session-loading {
-    min-height: 340px;
+    min-height: 200px;
   }
 }
 
