@@ -371,11 +371,6 @@ export default function ActivityCreationForm({
       <h1 className="type-display mt-1 text-3xl sm:text-4xl">
         {activityId ? "Edit activity" : "Create an activity"}
       </h1>
-      <p className="mt-2 text-[var(--color-secondary-text)]">
-        {activityId
-          ? "Update the details for your activity."
-          : "Add the details now. Your activity will be saved as a draft."}
-      </p>
 
       <FormProvider {...formMethods}>
         <div className="mt-6 flex justify-center">

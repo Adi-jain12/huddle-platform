@@ -457,9 +457,6 @@ export default function ParticipationRequestsPage() {
         <h1 className="type-display mt-1 text-3xl sm:text-4xl">
           Participation Requests
         </h1>
-        <p className="mt-2 max-w-2xl text-[var(--color-secondary-text)]">
-          Review and respond to people who want to join your activities.
-        </p>
       </div>
 
       <div

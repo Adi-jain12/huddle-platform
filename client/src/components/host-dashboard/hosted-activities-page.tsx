@@ -326,9 +326,6 @@ export default function HostedActivitiesPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="type-display mt-1 text-3xl sm:text-4xl">My Activities</h1>
-          <p className="mt-2 text-[var(--color-secondary-text)]">
-            Manage the activities you have created.
-          </p>
         </div>
         <Link className="ui-button ui-button-primary" href="/host/create">
           <Plus aria-hidden="true" size={16} />

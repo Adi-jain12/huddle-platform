@@ -142,7 +142,6 @@ export default function MyActivitiesPage() {
         <div className="my-activities-content">
           <header className="my-activities-intro">
             <h1 className="type-display">My Activities</h1>
-            <p>Keep track of your requests and the activities you’re going to.</p>
           </header>
 
           {authStatus === "loading" || authStatus === "unauthenticated" ? (

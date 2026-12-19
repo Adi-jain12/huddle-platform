@@ -238,7 +238,6 @@ export default function EditProfilePage() {
         <div className="my-profile-content">
           <header className="my-activities-intro">
             <h1 className="type-display">Edit Profile</h1>
-            <p>Update how you appear to the Huddle community.</p>
           </header>
 
           {authStatus === "loading" ? (
