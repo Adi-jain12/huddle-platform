@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import ProfileMenu from "@/components/explore/profile-menu";
+import ExploreHeader from "@/components/explore/explore-header";
 import { useHostAccess } from "./host-access";
 
 const navigation = [
@@ -83,14 +83,7 @@ export default function HostDashboardLayout({
 
   return (
     <div className="min-h-screen bg-[var(--color-soft-cream)]">
-      <header className="sticky top-0 z-20 border-b border-[var(--color-borders)] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link className="text-xl font-bold" href="/explore">
-            huddle
-          </Link>
-          <ProfileMenu />
-        </div>
-      </header>
+      <ExploreHeader />
 
       <div className="border-b border-[var(--color-borders)] px-4 py-3">
         <nav

@@ -31,7 +31,6 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 function StepHeading({
   id,
   title,
-  description,
 }: {
   id: string;
   title: string;
@@ -42,7 +41,6 @@ function StepHeading({
       <h2 className="type-heading" id={id}>
         {title}
       </h2>
-      {description && <p>{description}</p>}
     </div>
   );
 }
@@ -62,7 +60,6 @@ function ActivityDetailsStep({
   return (
     <div aria-labelledby="activity-details-heading" className="host-form-step">
       <StepHeading
-        description="Tell people what your activity is about."
         id="activity-details-heading"
         title="Activity details"
       />
@@ -181,7 +178,7 @@ function LocationTimingStep({ disabled }: { disabled: boolean }) {
       <fieldset className="min-w-0 border-0 p-0" disabled={disabled}>
         <div className="edit-profile-fields">
           <div className="edit-profile-field">
-            <label htmlFor="locationName">Location name</label>
+            <label htmlFor="locationName">City</label>
             <div className="edit-profile-field-content">
               <input
                 {...register("locationName")}
@@ -212,14 +209,14 @@ function LocationTimingStep({ disabled }: { disabled: boolean }) {
                 className="edit-profile-control"
                 id="address"
                 maxLength={500}
-                placeholder="Street address (optional)"
+                placeholder="Street address, city, state"
               />
               <FieldError id="address-error" message={errors.address?.message} />
             </div>
           </div>
 
           <div className="edit-profile-field">
-            <label htmlFor="startsAt">Start date and time</label>
+            <label htmlFor="startsAt">Date and time</label>
             <div className="edit-profile-field-content">
               <input
                 {...register("startsAt")}
@@ -235,24 +232,6 @@ function LocationTimingStep({ disabled }: { disabled: boolean }) {
               <FieldError
                 id="starts-at-error"
                 message={errors.startsAt?.message}
-              />
-            </div>
-          </div>
-
-          <div className="edit-profile-field">
-            <label htmlFor="endsAt">End date and time</label>
-            <div className="edit-profile-field-content">
-              <input
-                {...register("endsAt")}
-                aria-describedby={errors.endsAt ? "ends-at-error" : undefined}
-                aria-invalid={Boolean(errors.endsAt)}
-                className="edit-profile-control"
-                id="endsAt"
-                type="datetime-local"
-              />
-              <FieldError
-                id="ends-at-error"
-                message={errors.endsAt?.message}
               />
             </div>
           </div>

@@ -288,7 +288,6 @@ export default function ActivityCreationForm({
   if (activityId && activityQuery.loading) {
     return (
       <section className="mx-auto max-w-3xl" role="status">
-        <p className="eyebrow">HOST WORKSPACE</p>
         <p className="mt-4 text-[var(--color-secondary-text)]">
           Loading activity…
         </p>
@@ -299,7 +298,6 @@ export default function ActivityCreationForm({
   if (activityId && activityQuery.error) {
     return (
       <section className="mx-auto max-w-3xl" role="alert">
-        <p className="eyebrow">HOST WORKSPACE</p>
         <h1 className="type-heading mt-2">We couldn’t load this activity.</h1>
         <Link
           className="ui-button ui-button-secondary mt-4"
@@ -325,7 +323,6 @@ export default function ActivityCreationForm({
   ) {
     return (
       <section className="mx-auto max-w-3xl">
-        <p className="eyebrow">HOST WORKSPACE</p>
         <h1 className="type-heading mt-2">Activity not available</h1>
         <p className="mt-2 text-[var(--color-secondary-text)]" role="alert">
           This activity could not be found in your host workspace.
@@ -349,7 +346,6 @@ export default function ActivityCreationForm({
   ) {
     return (
       <section className="mx-auto max-w-3xl">
-        <p className="eyebrow">HOST WORKSPACE</p>
         <h1 className="type-heading mt-2">This activity can’t be edited</h1>
         <p className="mt-2 text-[var(--color-secondary-text)]" role="alert">
           Cancelled and completed activities are read-only.
@@ -367,7 +363,6 @@ export default function ActivityCreationForm({
 
   return (
     <section className="mx-auto max-w-3xl">
-      <p className="eyebrow">HOST WORKSPACE</p>
       <h1 className="type-display mt-1 text-3xl sm:text-4xl">
         {activityId ? "Edit activity" : "Create an activity"}
       </h1>
