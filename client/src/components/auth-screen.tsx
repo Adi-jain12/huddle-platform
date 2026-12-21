@@ -19,6 +19,7 @@ import { getNetworkErrorMessage } from "@/lib/graphql/errors";
 import { CHECK_EMAIL, LOGIN, REGISTER } from "@/lib/graphql/operations/auth";
 import { notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
+import Image from "next/image";
 
 type AuthStep = "email" | "login" | "signup";
 
@@ -225,11 +226,19 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
     <main className="auth-backdrop min-h-screen flex items-center justify-center px-5 py-10">
       <div className="auth-image-shade" aria-hidden="true" />
       <div className="auth-content">
-        <header className="auth-brand" aria-label="Huddle">
-          <span>huddle</span>
-        </header>
-
         <section aria-labelledby="auth-heading" className="auth-card">
+          <header className="auth-brand" aria-label="Huddle">
+            <Image
+              alt=""
+              aria-hidden="true"
+              className="explore-brand-mark"
+              height={38}
+              src="/images/huddle-logo.png"
+              width={38}
+            />
+            <span>huddle</span>
+          </header>
+
           {isRestoring || user ? (
             <div aria-busy="true" className="session-loading" role="status">
               <Spinner />
