@@ -277,7 +277,7 @@ button {
   isolation: isolate;
   overflow-x: hidden;
   background-color: var(--color-warm-beige);
-  background-image: url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=2400&q=88");
+  background-image: url("/images/auth-bg.png");
   background-position: center 49%;
   background-size: cover;
 }
