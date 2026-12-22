@@ -16,6 +16,7 @@ import { logoutSession } from "@/lib/apollo/refresh-session";
 import { MY_LATEST_HOST_APPLICATION } from "@/lib/graphql/operations/host-applications";
 import { notifyError, notifySuccess } from "@/lib/notifications";
 import { useAuthContext } from "@/providers/auth-provider";
+import { usePathname } from "next/navigation";
 
 function initials(name: string | undefined) {
   if (!name) return "H";
@@ -31,6 +32,7 @@ export default function ProfileMenu() {
   const { user, status, isRestoring, clearAuthentication } = useAuthContext();
   const apolloClient = useApolloClient();
   const router = useRouter();
+  const pathname = usePathname();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const { data: hostApplicationData } = useQuery(
     MY_LATEST_HOST_APPLICATION,
@@ -40,6 +42,11 @@ export default function ProfileMenu() {
     },
   );
   const profileImage = user?.profileImage?.trim() || null;
+  const isHostPage =
+  pathname === "/host" ||
+  pathname.startsWith("/host/") ||
+  pathname === "/become-a-host" ||
+  pathname.startsWith("/become-a-host/");
   async function handleLogout() {
     if (isLoggingOut) return;
 
@@ -125,29 +132,28 @@ export default function ProfileMenu() {
               My Activities
             </Link>
             {user.role !== "ADMIN" && (
-              <Link
-                className="profile-menu-link"
-                href={user.role === "HOST" ? "/host" : "/become-a-host"}
-                onClick={(event) => {
-                  const menu = event.currentTarget.closest("details");
-                  if (menu) menu.open = false;
-                }}
-              >
-                <ClipboardList aria-hidden="true" size={16} />
-                {user.role === "HOST"
-                  ? "Host Dashboard"
-                  : hostApplicationData?.myLatestHostApplication?.status ===
-                      "PENDING"
-                    ? "Application pending"
-                    : hostApplicationData?.myLatestHostApplication?.status ===
-                        "REJECTED"
-                      ? "Reapply to host"
-                      : hostApplicationData?.myLatestHostApplication?.status ===
-                          "APPROVED"
-                        ? "Host status"
-                        : "Host application"}
-              </Link>
-            )}
+  <Link
+    className="profile-menu-link"
+    href={
+      isHostPage
+        ? "/explore"
+        : user.role === "HOST"
+          ? "/host"
+          : "/become-a-host"
+    }
+    onClick={(event) => {
+      const menu = event.currentTarget.closest("details");
+      if (menu) menu.open = false;
+    }}
+  >
+    <ClipboardList aria-hidden="true" size={16} />
+    {isHostPage
+      ? "Switch to exploring"
+      : user.role === "HOST"
+        ? "Host Dashboard"
+        : "Switch to hosting"}
+  </Link>
+)}
             <button
               className="profile-menu-link profile-logout"
               disabled={isLoggingOut}
@@ -164,7 +170,7 @@ export default function ProfileMenu() {
           </>
         ) : (
           <>
-            <p>Sign in or create an account to meet your people.</p>
+            <p>Sign in or create an account.</p>
             <Link
               className="profile-action ui-button ui-button-primary ui-button-standard"
               href="/login"

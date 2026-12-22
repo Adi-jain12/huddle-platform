@@ -3,7 +3,7 @@ import { Compass, Heart, UsersRound } from "lucide-react";
 export default function HostPromotionPanel() {
   return (
     <aside aria-labelledby="host-promotion-heading" className="host-promo-panel">
-      <div className="host-promo-content">
+      <div className="host-promo-content bg-(--color-deep-brown) p-8 rounded-xl text-white">
         <p className="host-promo-eyebrow">YOUR HUDDLE, YOUR PEOPLE</p>
         <h2 className="host-promo-title" id="host-promotion-heading">
           Bring people together.

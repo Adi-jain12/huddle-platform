@@ -129,11 +129,12 @@ function ApplicationStatus({
               ? "Congratulations! Your host privileges are active, and you’re ready to start bringing people together."
               : "Thanks for applying. You’re welcome to try again with an updated application."}
         </p>
-        <span
+         <span
           className={`host-status-badge host-status-badge-${status.toLowerCase()}`}
         >
-          {isHost ? "Host access active" : getHostApplicationStatusLabel(status)}
+          {isHost ? `Host access active` : getHostApplicationStatusLabel(status)}
         </span>
+        <div className='flex flex-col gap-3 mt-2'>
         {application && (
           <p className="host-status-date">
             <CalendarDays aria-hidden="true" size={15} />
@@ -158,21 +159,13 @@ function ApplicationStatus({
             <p>{application.rejectionReason}</p>
           </div>
         )}
-        {isPending && (
-          <button
-            className="host-inline-action"
-            onClick={onViewHistory}
-            type="button"
-          >
-            View application history
-          </button>
-        )}
+       
         {isApproved && (
           <Link
             className="ui-button ui-button-primary ui-button-standard"
-            href="/explore"
+            href="/host/activities"
           >
-            Explore Huddle
+            Let's Host!
             <ArrowRight aria-hidden="true" size={17} />
           </Link>
         )}
@@ -186,6 +179,7 @@ function ApplicationStatus({
             <ArrowRight aria-hidden="true" size={17} />
           </button>
         )}
+        </div>
       </div>
       </section>
   );
@@ -496,7 +490,7 @@ export default function HostApplicationPage() {
                         Back
                       </>
                     ) : (
-                      "History"
+                      "Application history"
                     )}
                   </button>
                 )}

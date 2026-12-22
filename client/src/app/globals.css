@@ -4221,8 +4221,8 @@ button {
 }
 
 .host-application-panel .host-status-copy .host-status-badge-approved {
-  background: color-mix(in srgb, var(--host-accent) 10%, white);
-  color: var(--host-accent);
+  background: color-mix(in srgb, var(--host-accent) 8%, #edf8f1);
+  color: color-mix(in srgb, var(--host-accent) 60%, #3aa571);
 }
 
 .host-promo-panel {
