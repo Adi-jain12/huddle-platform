@@ -3,6 +3,7 @@ import { createActivitySchema } from "./validation.js";
 import type { getActivitiesSchema, getMyHostedActivitiesSchema, updateActivitySchema } from "./validation.js";
 import type { z } from "zod";
 import { requireHostAccess } from "../../utils.js";
+import { createNotification } from "../notification/service.js";
 
 interface RequestingUser {
   id: string;
@@ -714,6 +715,32 @@ async function reviewParticipationRequest(
       );
     }
 
+    const host = await transaction.orm.public.User
+      .whereUnique({ id: user.id })
+      .select("name")
+      .first();
+
+    const isApproved = status === "APPROVED";
+
+    await createNotification(
+      {
+        recipientId: participation.userId,
+        actorId: user.id,
+        activityId: activity.id,
+        participationId: participation.id,
+        type: isApproved
+          ? "JOIN_REQUEST_APPROVED"
+          : "JOIN_REQUEST_REJECTED",
+        title: isApproved
+          ? "Your request was approved"
+          : "Your request was declined",
+        message: isApproved
+          ? `${host?.name ?? "The host"} approved your request to join "${activity.title}".`
+          : `${host?.name ?? "The host"} declined your request to join "${activity.title}".`,
+      },
+      transaction,
+    );
+
     return updatedParticipation;
   });
 }
@@ -802,11 +829,31 @@ export async function requestToJoinActivity(
       }
 
       participationCreateAttempted = true;
-      return transaction.orm.public.Participation.create({
+      const participation = await transaction.orm.public.Participation.create({
         activityId,
         userId,
         status: "PENDING",
       });
+
+      const requester = await transaction.orm.public.User
+        .whereUnique({ id: userId })
+        .select("name")
+        .first();
+
+      await createNotification(
+        {
+          recipientId: activity.hostId,
+          actorId: userId,
+          activityId: activity.id,
+          participationId: participation.id,
+          type: "ACTIVITY_JOIN_REQUEST",
+          title: "New activity join request",
+          message: `${requester?.name ?? "Someone"} requested to join "${activity.title}".`,
+        },
+        transaction,
+      );
+
+      return participation;
     });
   } catch (error) {
     if (participationCreateAttempted) {
