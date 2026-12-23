@@ -15,6 +15,7 @@ import {
 } from "@/lib/apollo/refresh-session";
 import { tokenManager } from "@/lib/apollo/token-manager";
 import type { AuthUser } from "@/lib/graphql/operations/auth";
+import { connectSocket, disconnectSocket } from "@/lib/socket/socket-client";
 
 type AuthContextValue = {
   user: AuthUser | null;
@@ -59,6 +60,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       currentUser ? { ...currentUser, ...profile } : currentUser,
     );
   }, []);
+
+  useEffect(() => {
+    if (status === "authenticated") {
+      connectSocket();
+    } else if (status === "unauthenticated") {
+      disconnectSocket();
+    }
+
+    return () => {
+      if (status !== "authenticated") {
+        disconnectSocket();
+      }
+    };
+  }, [status, user?.id]);
 
   useEffect(() => {
     let active = true;
