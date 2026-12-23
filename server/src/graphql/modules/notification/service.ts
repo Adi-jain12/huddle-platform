@@ -33,3 +33,61 @@ export async function createNotification(
     message: input.message,
   });
 }
+
+
+export async function getMyNotifications(
+  recipientId: string,
+  db: any,
+  limit = 20,
+  offset = 0,
+) {
+  return db.orm.public.Notification
+    .where({ recipientId })
+    .orderBy([
+      (notification: any) => notification.createdAt.desc(),
+      (notification: any) => notification.id.desc(),
+    ])
+    .limit(limit)
+    .offset(offset)
+    .all();
+}
+
+export async function getUnreadNotificationCount(
+  recipientId: string,
+  db: any,
+) {
+  const { unreadCount } = await db.orm.public.Notification
+    .where({ recipientId, isRead: false })
+    .aggregate((aggregate: any) => ({
+      unreadCount: aggregate.count(),
+    }));
+
+  return unreadCount;
+}
+
+export async function markNotificationAsRead(
+  notificationId: string,
+  recipientId: string,
+  db: any,
+) {
+  const updatedNotification = await db.orm.public.Notification
+    .where({
+      id: notificationId,
+      recipientId,
+      isRead: false,
+    })
+    .update({ isRead: true });
+
+  return Boolean(updatedNotification);
+}
+
+export async function markAllNotificationsAsRead(
+  recipientId: string,
+  db: any,
+) {
+  await db.orm.public.Notification
+    .where({ recipientId, isRead: false })
+    .updateAll({ isRead: true });
+
+  return true;
+}
