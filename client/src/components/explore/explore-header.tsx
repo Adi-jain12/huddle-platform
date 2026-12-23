@@ -1,14 +1,13 @@
 import Link from "next/link";
 import ProfileMenu from "@/components/explore/profile-menu";
+import NotificationBell from "@/components/explore/notification-bell";
 import HostEntryLink from "@/components/host-onboarding/host-entry-link";
-import Image from 'next/image';
+import Image from "next/image";
 
 export default function ExploreHeader() {
   return (
     <header className="explore-header">
       <Link aria-label="Huddle home" className="explore-brand" href="/explore">
-        {/* <HuddleMark /> */}
-
         <Image
           alt=""
           aria-hidden="true"
@@ -22,6 +21,7 @@ export default function ExploreHeader() {
 
       <div className="explore-header-actions">
         <HostEntryLink />
+        <NotificationBell />
         <ProfileMenu />
       </div>
     </header>

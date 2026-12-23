@@ -2,15 +2,20 @@
 
 import { useEffect } from "react";
 import {
-  getSocket,
+  connectSocket,
   type RealtimeNotification,
 } from "@/lib/socket/socket-client";
 
 export function useNotificationSocket(
+  enabled: boolean,
   onNotification: (notification: RealtimeNotification) => void,
 ) {
   useEffect(() => {
-    const socket = getSocket();
+    if (!enabled) return;
+
+    // Connect here as well so the listener is registered even when the
+    // notification UI mounts before the AuthProvider's socket effect runs.
+    const socket = connectSocket();
     if (!socket) return;
 
     socket.on("notification:new", onNotification);
@@ -18,5 +23,5 @@ export function useNotificationSocket(
     return () => {
       socket.off("notification:new", onNotification);
     };
-  }, [onNotification]);
+  }, [enabled, onNotification]);
 }
