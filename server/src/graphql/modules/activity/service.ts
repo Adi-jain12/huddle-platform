@@ -4,6 +4,7 @@ import type { getActivitiesSchema, getMyHostedActivitiesSchema, updateActivitySc
 import type { z } from "zod";
 import { requireHostAccess } from "../../utils.js";
 import { createNotification } from "../notification/service.js";
+import { emitNotification } from "../../../socket/index.js";
 
 interface RequestingUser {
   id: string;
@@ -610,7 +611,7 @@ async function reviewParticipationRequest(
   user: RequestingUser,
   db: any,
 ) {
-  return withActiveHostAccess(user, db, async (transaction) => {
+  const result = await withActiveHostAccess(user, db, async (transaction) => {
     const existingParticipation =
       await transaction.orm.public.Participation.whereUnique({
         id: participationId,
@@ -722,7 +723,7 @@ async function reviewParticipationRequest(
 
     const isApproved = status === "APPROVED";
 
-    await createNotification(
+    const notification = await createNotification(
       {
         recipientId: participation.userId,
         actorId: user.id,
@@ -741,8 +742,11 @@ async function reviewParticipationRequest(
       transaction,
     );
 
-    return updatedParticipation;
+    return { participation: updatedParticipation, notification };
   });
+
+  emitNotification(result.notification);
+  return result.participation;
 }
 
 export async function approveParticipationRequest(
@@ -770,7 +774,7 @@ export async function requestToJoinActivity(
   let participationCreateAttempted = false;
 
   try {
-    return await db.transaction(async (transaction: any) => {
+    const result = await db.transaction(async (transaction: any) => {
       const activity = await transaction.orm.public.Activity
         .whereUnique({ id: activityId })
         .forUpdate()
@@ -801,7 +805,7 @@ export async function requestToJoinActivity(
         .first();
 
       if (existingParticipation) {
-        return existingParticipation;
+        return { participation: existingParticipation, notification: null };
       }
 
       if (activity.startsAt <= new Date()) {
@@ -840,7 +844,7 @@ export async function requestToJoinActivity(
         .select("name")
         .first();
 
-      await createNotification(
+      const notification = await createNotification(
         {
           recipientId: activity.hostId,
           actorId: userId,
@@ -853,8 +857,14 @@ export async function requestToJoinActivity(
         transaction,
       );
 
-      return participation;
+      return { participation, notification };
     });
+
+    if (result.notification) {
+      emitNotification(result.notification);
+    }
+
+    return result.participation;
   } catch (error) {
     if (participationCreateAttempted) {
       const participationAfterConflict = await db.orm.public.Participation
