@@ -102,6 +102,7 @@ export default function NotificationBell() {
   }, [isOpen]);
 
   async function handleNotificationClick(notification: NotificationItem) {
+    console.log("Notification clicked:", notification);
     if (!notification.isRead) {
       try {
         await markAsRead({ variables: { id: notification.id } });
@@ -112,10 +113,16 @@ export default function NotificationBell() {
     }
 
     setIsOpen(false);
-    if (notification.activityId) {
-      router.push(`/activities/${notification.activityId}`);
+    if (notification.type === "ACTIVITY_JOIN_REQUEST" && notification.activityId) {
+      router.push(`/host/requests`);
+    }
+    if (notification.type === "JOIN_REQUEST_APPROVED" || notification.type === "JOIN_REQUEST_REJECTED") {
+      if (notification.activityId) {
+        router.push(`/activities/${notification.activityId}`);
+      }
     }
   }
+  
 
   async function handleMarkAllAsRead() {
     try {
@@ -159,11 +166,6 @@ export default function NotificationBell() {
           <header className="notification-popover-header">
             <div>
               <h2>Notifications</h2>
-              <p>
-                {unreadCount === 0
-                  ? "You're all caught up"
-                  : `${unreadCount} unread ${unreadCount === 1 ? "notification" : "notifications"}`}
-              </p>
             </div>
             <button
               aria-label="Close notifications"
