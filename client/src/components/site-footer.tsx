@@ -18,10 +18,10 @@ const navigationGroups = [
       { label: "Host Guidelines" },
     ],
   },
-  {
-    title: "Company",
-    links: [{ label: "About Us" }, { label: "Contact Us" }],
-  },
+  // {
+  //   title: "Company",
+  //   links: [{ label: "About Us" }, { label: "Contact Us" }],
+  // },
   {
     title: "Legal",
     links: [
