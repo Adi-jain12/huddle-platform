@@ -127,7 +127,7 @@ export default function MyProfilePage() {
         <div className="my-profile-content">
           <header className="my-activities-intro">
             <h1 className="type-display">Profile</h1>
-            <Link className="ui-button ui-button-secondary" href="/settings/notifications">Notification settings</Link>
+            {/* <Link className="ui-button ui-button-secondary" href="/settings/notifications">Notification settings</Link> */}
           </header>
 
           {authStatus === "loading" ? (

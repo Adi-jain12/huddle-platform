@@ -13,7 +13,7 @@ export default function ExploreHeader() {
           aria-hidden="true"
           className="explore-brand-mark"
           height={30}
-          src="/images/huddle-logo.png"
+          src="/images/huddle.png"
           width={30}
         />
         <span>huddle</span>

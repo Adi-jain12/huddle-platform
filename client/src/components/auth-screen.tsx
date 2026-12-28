@@ -233,7 +233,7 @@ export default function AuthScreen({ redirectTo }: { redirectTo: string }) {
               aria-hidden="true"
               className="explore-brand-mark"
               height={38}
-              src="/images/huddle-logo.png"
+              src="/images/huddle.png"
               width={38}
             />
             <span>huddle</span>

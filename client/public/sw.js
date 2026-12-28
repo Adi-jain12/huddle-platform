@@ -9,8 +9,8 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "Huddle";
   const options = {
     body: payload.body || payload.message || "You have a new notification.",
-    icon: "/images/huddle-logo.png",
-    badge: "/images/huddle-logo.png",
+    icon: "/images/huddle.png",
+    badge: "/images/huddle.png",
     data: { url: payload.url || "/explore" },
   };
 

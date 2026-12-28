@@ -10,6 +10,7 @@ import {
   ClipboardList,
   LogOut,
   UserRound,
+  Settings,
 } from "lucide-react";
 import { useApolloClient, useQuery } from "@apollo/client/react";
 import { logoutSession } from "@/lib/apollo/refresh-session";
@@ -130,6 +131,17 @@ export default function ProfileMenu() {
             >
               <CalendarDays aria-hidden="true" size={16} />
               My Activities
+            </Link>
+            <Link
+              className="profile-menu-link"
+              href="/settings"
+              onClick={(event) => {
+                const menu = event.currentTarget.closest("details");
+                if (menu) menu.open = false;
+              }}
+            >
+              <Settings aria-hidden="true" size={16} />
+              Account Settings
             </Link>
             {user.role !== "ADMIN" && (
   <Link
