@@ -35,22 +35,22 @@
   --color-background: var(--color-soft-cream);
   --color-foreground: var(--color-deep-brown);
   --font-sans: var(--font-manrope);
-  --font-mono: var(--font-geist-mono);
+  /* --font-mono: var(--font-geist-mono); */
   --font-display: var(--font-manrope);
 }
 
 @layer components {
   .type-display {
     color: var(--color-deep-brown);
-    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-    font-weight: 650;
+    font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
+    font-weight: 750;
     letter-spacing: -0.04em;
     line-height: 1.08;
   }
 
   .type-heading {
     color: var(--color-deep-brown);
-    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+    font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
     font-weight: 650;
     letter-spacing: -0.03em;
     line-height: 1.25;
@@ -229,7 +229,7 @@ body {
   margin: 0;
   color: var(--color-deep-brown);
   background: var(--color-surface);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
   font-size: 16px;
   line-height: 1.5;
 }
