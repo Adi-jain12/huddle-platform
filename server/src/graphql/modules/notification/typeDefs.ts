@@ -24,7 +24,18 @@ export const notificationTypeDefs = `#graphql
     unreadNotificationCount: Int!
   }
 
+  input PushSubscriptionInput {
+    endpoint: String!
+    p256dh: String!
+    auth: String!
+    expirationTime: String
+    userAgent: String
+  }
+
   type Mutation {
+    savePushSubscription(input: PushSubscriptionInput!): Boolean!
+    removePushSubscription(endpoint: String!): Boolean!
+
     markNotificationAsRead(id: ID!): Boolean!
     markAllNotificationsAsRead: Boolean!
   }
