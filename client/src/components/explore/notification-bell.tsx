@@ -56,9 +56,7 @@ export default function NotificationBell() {
     fetchPolicy: "cache-and-network",
   });
 
-  const [markAsRead, { loading: isMarkingRead }] = useMutation(
-    MARK_NOTIFICATION_AS_READ,
-  );
+  const [markAsRead] = useMutation(MARK_NOTIFICATION_AS_READ);
   const [markAllAsRead, { loading: isMarkingAllRead }] = useMutation(
     MARK_ALL_NOTIFICATIONS_AS_READ,
   );
@@ -75,6 +73,10 @@ export default function NotificationBell() {
   }, [refreshNotifications]);
 
   useNotificationSocket(isAuthenticated, handleNewNotification);
+
+  useEffect(() => {
+    if (isOpen && isAuthenticated) refreshNotifications();
+  }, [isOpen, isAuthenticated, refreshNotifications]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -102,7 +104,6 @@ export default function NotificationBell() {
   }, [isOpen]);
 
   async function handleNotificationClick(notification: NotificationItem) {
-    console.log("Notification clicked:", notification);
     if (!notification.isRead) {
       try {
         await markAsRead({ variables: { id: notification.id } });
