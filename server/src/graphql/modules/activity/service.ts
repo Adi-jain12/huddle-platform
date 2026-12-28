@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { requireHostAccess } from "../../utils.js";
 import { createNotification } from "../notification/service.js";
 import { emitNotification } from "../../../socket/index.js";
+import { sendPushNotification } from "../notification/push-service.js";
 
 interface RequestingUser {
   id: string;
@@ -746,6 +747,7 @@ async function reviewParticipationRequest(
   });
 
   emitNotification(result.notification);
+  void sendPushNotification(result.notification, db);
   return result.participation;
 }
 
@@ -862,6 +864,7 @@ export async function requestToJoinActivity(
 
     if (result.notification) {
       emitNotification(result.notification);
+      void sendPushNotification(result.notification, db);
     }
 
     return result.participation;
