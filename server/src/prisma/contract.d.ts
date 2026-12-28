@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fc553fdfd211df52824f0fa2a33f22307e826704d358b273940c99ae044bafaa'>;
+  StorageHashBase<'9d799846e263a84992aba56bf6a051af56c9697dfe5acee7adb90e16cf029190'>;
 export type ExecutionHash =
-  ExecutionHashBase<'581de2146d0f308fd4072fbaba32f407e572eb26e790b395e3bcd8fab4c7e14f'>;
+  ExecutionHashBase<'a7e5fb62ce29ad78c9e4ad4b2d89a54b4cc478b0a1a79a390a7ca431d5c5343f'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -482,6 +482,19 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'activity' | 'notifications' | 'user';
   };
+  export type public_PushSubscription = {
+    auth: FieldOutputTypes['public']['PushSubscription']['auth'];
+    createdAt: FieldOutputTypes['public']['PushSubscription']['createdAt'];
+    endpoint: FieldOutputTypes['public']['PushSubscription']['endpoint'];
+    expirationTime: FieldOutputTypes['public']['PushSubscription']['expirationTime'];
+    id: FieldOutputTypes['public']['PushSubscription']['id'];
+    p256dh: FieldOutputTypes['public']['PushSubscription']['p256dh'];
+    updatedAt: FieldOutputTypes['public']['PushSubscription']['updatedAt'];
+    userAgent: FieldOutputTypes['public']['PushSubscription']['userAgent'];
+    userId: FieldOutputTypes['public']['PushSubscription']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_RefreshSession = {
     createdAt: FieldOutputTypes['public']['RefreshSession']['createdAt'];
     expiresAt: FieldOutputTypes['public']['RefreshSession']['expiresAt'];
@@ -510,6 +523,7 @@ export namespace Models {
     hostProfile: public_HostProfile | null;
     hostedActivities: public_Activity[];
     participations: public_Participation[];
+    pushSubscriptions: public_PushSubscription[];
     receivedNotifications: public_Notification[];
     reviewedHostApplications: public_HostApplication[];
     sessions: public_RefreshSession[];
@@ -519,6 +533,7 @@ export namespace Models {
       | 'hostProfile'
       | 'hostedActivities'
       | 'participations'
+      | 'pushSubscriptions'
       | 'receivedNotifications'
       | 'reviewedHostApplications'
       | 'sessions'
@@ -535,6 +550,7 @@ export declare const models: {
     HostProfile: Models.public_HostProfile;
     Notification: Models.public_Notification;
     Participation: Models.public_Participation;
+    PushSubscription: Models.public_PushSubscription;
     RefreshSession: Models.public_RefreshSession;
     User: Models.public_User;
   };
@@ -1281,6 +1297,98 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PushSubscription: {
+              columns: {
+                readonly auth: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly endpoint: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expirationTime: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly p256dh: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userAgent: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['endpoint'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PushSubscription_userId_createdAt_idx_f726f04a';
+                  readonly prefix: 'PushSubscription_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PushSubscription_userId_idx_a489d58a';
+                  readonly prefix: 'PushSubscription_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PushSubscription';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly RefreshSession: {
               columns: {
                 readonly createdAt: {
@@ -1529,6 +1637,10 @@ type ContractBase = Omit<
     readonly Participation: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Participation';
+    };
+    readonly PushSubscription: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PushSubscription';
     };
     readonly RefreshSession: {
       readonly namespace: 'public' & NamespaceId;
@@ -2160,6 +2272,84 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PushSubscription: {
+            readonly fields: {
+              readonly auth: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly endpoint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expirationTime: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly p256dh: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userAgent: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PushSubscription';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly auth: { readonly column: 'auth' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly endpoint: { readonly column: 'endpoint' };
+                readonly expirationTime: { readonly column: 'expirationTime' };
+                readonly id: { readonly column: 'id' };
+                readonly p256dh: { readonly column: 'p256dh' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userAgent: { readonly column: 'userAgent' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly RefreshSession: {
             readonly fields: {
               readonly createdAt: {
@@ -2332,6 +2522,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Participation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly pushSubscriptions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PushSubscription';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2683,6 +2884,31 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Participation';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PushSubscription';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'PushSubscription';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
