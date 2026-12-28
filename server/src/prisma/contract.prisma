@@ -40,6 +40,7 @@ model User {
 
   receivedNotifications  Notification[] @relation("NotificationRecipient")
   triggeredNotifications Notification[] @relation("NotificationActor")
+  pushSubscriptions       PushSubscription[]
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @onCreate(now()) @onUpdate(now())
@@ -242,4 +243,23 @@ model Notification {
 
   @@index([recipientId, createdAt])
   @@index([recipientId, isRead])
+}
+
+
+model PushSubscription {
+  id             String   @id @onCreate(uuid())
+
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  endpoint       String   @unique
+  p256dh         String
+  auth           String
+  expirationTime DateTime?
+  userAgent      String?
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @onCreate(now()) @onUpdate(now())
+
+  @@index([userId, createdAt])
 }
