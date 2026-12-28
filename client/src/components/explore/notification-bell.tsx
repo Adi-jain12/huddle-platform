@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Bell, CheckCheck, LoaderCircle } from "lucide-react";
+import { Bell, CheckCheck, CircleCheck, CircleX, LoaderCircle, UserRoundPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   MARK_ALL_NOTIFICATIONS_AS_READ,
@@ -18,6 +18,30 @@ import {
 } from "@/lib/graphql/operations/notifications";
 import { useNotificationSocket } from "@/hooks/use-notification-socket";
 import { useAuthContext } from "@/providers/auth-provider";
+
+
+function NotificationTypeIcon({ type }: { type: NotificationItem["type"] }) {
+  switch (type) {
+    case "ACTIVITY_JOIN_REQUEST":
+      return (
+        <span className="notification-type-icon notification-type-icon-request" aria-hidden="true">
+          <UserRoundPlus size={18} strokeWidth={1.9} />
+        </span>
+      );
+    case "JOIN_REQUEST_APPROVED":
+      return (
+        <span className="notification-type-icon notification-type-icon-approved" aria-hidden="true">
+          <CircleCheck size={18} strokeWidth={1.9} />
+        </span>
+      );
+    case "JOIN_REQUEST_REJECTED":
+      return (
+        <span className="notification-type-icon notification-type-icon-rejected" aria-hidden="true">
+          <CircleX size={18} strokeWidth={1.9} />
+        </span>
+      );
+  }
+}
 
 function formatNotificationDate(value: string) {
   const date = new Date(value);
@@ -223,7 +247,7 @@ export default function NotificationBell() {
                   onClick={() => void handleNotificationClick(notification)}
                   type="button"
                 >
-                  <span aria-hidden="true" className="notification-item-indicator" />
+                  <NotificationTypeIcon type={notification.type} />
                   <span className="notification-item-copy">
                     <strong>{notification.title}</strong>
                     <span>{notification.message}</span>
