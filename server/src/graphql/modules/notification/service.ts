@@ -91,3 +91,52 @@ export async function markAllNotificationsAsRead(
 
   return true;
 }
+
+
+type SavePushSubscriptionInput = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  expirationTime?: string | null;
+  userAgent?: string | null;
+};
+
+export async function savePushSubscription(
+  userId: string,
+  input: SavePushSubscriptionInput,
+  db: any,
+) {
+  const existing = await db.orm.public.PushSubscription
+    .whereUnique({ endpoint: input.endpoint })
+    .first();
+
+  const values = {
+    userId,
+    endpoint: input.endpoint,
+    p256dh: input.p256dh,
+    auth: input.auth,
+    expirationTime: input.expirationTime ? new Date(input.expirationTime) : null,
+    userAgent: input.userAgent ?? null,
+  };
+
+  if (existing) {
+    // An endpoint belongs to one browser subscription. Reassigning it to the
+    // currently authenticated user also handles account changes on a device.
+    return db.orm.public.PushSubscription
+      .whereUnique({ id: existing.id })
+      .update(values);
+  }
+
+  return db.orm.public.PushSubscription.create(values);
+}
+
+export async function removePushSubscription(
+  userId: string,
+  endpoint: string,
+  db: any,
+) {
+  await db.orm.public.PushSubscription
+    .where({ userId, endpoint })
+    .deleteAll();
+  return true;
+}
