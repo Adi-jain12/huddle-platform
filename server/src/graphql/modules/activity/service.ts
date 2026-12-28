@@ -747,7 +747,9 @@ async function reviewParticipationRequest(
   });
 
   emitNotification(result.notification);
-  void sendPushNotification(result.notification, db);
+  void sendPushNotification(result.notification, db).catch((error) => {
+    console.error("Could not dispatch browser push notification.", error);
+  });
   return result.participation;
 }
 
