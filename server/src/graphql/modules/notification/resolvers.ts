@@ -5,6 +5,8 @@ import {
   getUnreadNotificationCount,
   markAllNotificationsAsRead,
   markNotificationAsRead,
+  savePushSubscription,
+  removePushSubscription,
 } from "./service.js";
 
 export const notificationResolvers = {
@@ -32,6 +34,25 @@ export const notificationResolvers = {
   },
 
   Mutation: {
+    savePushSubscription: async (
+      _parent: unknown,
+      args: { input: { endpoint: string; p256dh: string; auth: string; expirationTime?: string | null; userAgent?: string | null } },
+      context: GraphQLContext,
+    ) => {
+      const user = requireAuth(context);
+      await savePushSubscription(user.id, args.input, context.db);
+      return true;
+    },
+
+    removePushSubscription: async (
+      _parent: unknown,
+      args: { endpoint: string },
+      context: GraphQLContext,
+    ) => {
+      const user = requireAuth(context);
+      return removePushSubscription(user.id, args.endpoint, context.db);
+    },
+
     markNotificationAsRead: (
       _parent: unknown,
       args: { id: string },
