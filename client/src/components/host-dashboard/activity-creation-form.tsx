@@ -362,19 +362,27 @@ export default function ActivityCreationForm({
   }
 
   return (
-    <section className="mx-auto max-w-3xl">
-      <h1 className="type-display mt-1 text-3xl sm:text-4xl">
-        {activityId ? "Edit activity" : "Create an activity"}
-      </h1>
+    <section className="mx-auto w-full max-w-4xl pb-10">
+      <header className="mb-7 max-w-2xl">
+        <p className="eyebrow mb-2">HOST WORKSPACE</p>
+        <h1 className="type-display mt-1 text-3xl sm:text-4xl">
+          {activityId ? "Edit activity" : "Create an activity"}
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-[var(--color-secondary-text)] sm:text-base">
+          {activityId
+            ? "Update the details so participants have the latest information."
+            : "Share an experience, bring people together, and make it easy for others to join."}
+        </p>
+      </header>
 
       <FormProvider {...formMethods}>
-        <div className="mt-6 flex justify-center">
+        <div className="flex w-full justify-center">
           <form
-            className="edit-profile-form ui-card"
+            className="edit-profile-form ui-card !w-full !max-w-none !gap-7 !rounded-2xl !p-5 sm:!p-8"
             noValidate
             onSubmit={handleFormSubmit}
           >
-            <div className="host-step-indicator">
+            <div className="host-step-indicator !mb-2">
               <span>Step {formStep} of 3</span>
               <div
                 aria-label="Activity creation progress"
@@ -404,7 +412,7 @@ export default function ActivityCreationForm({
             />
 
             {savedActivityId ? (
-              <div className="edit-profile-actions">
+              <div className="edit-profile-actions !mt-8 !border-t !border-[var(--color-borders)] !pt-5">
                 <Link
                   className="ui-button ui-button-primary"
                   href="/host/activities"
