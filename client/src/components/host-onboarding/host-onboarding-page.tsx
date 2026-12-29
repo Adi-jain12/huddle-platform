@@ -460,7 +460,7 @@ export default function HostApplicationPage() {
       <main className="explore-shell explore-page-shell">
         <ExploreHeader />
         <div className="host-onboarding-content !h-auto !min-h-[calc(100dvh-72px)] !items-start !px-4 !py-8 sm:!px-6 lg:!py-12">
-          <div className="host-onboarding-layout !mx-auto !grid !w-full !max-w-6xl !items-stretch !gap-6 lg:!grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:!gap-8">
+          <div className="host-onboarding-layout !mx-auto !grid !w-full !max-w-6xl !items-stretch !gap-6 lg:!grid-cols-[minmax(0,0.35fr)_minmax(0,0.65fr)] lg:!gap-8">
             <HostPromotionPanel />
             <section
               aria-labelledby="host-application-page-heading"
