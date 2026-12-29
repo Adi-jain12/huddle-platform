@@ -4237,10 +4237,10 @@ button {
   overflow: hidden;
   padding: clamp(26px, 3.2vw, 44px);
   border-radius: 22px;
-  background-color: #3a424c;
+  background-color: var(--color-deep-brown);
   background-image:
-    linear-gradient(180deg, rgba(96, 105, 114, 0.32) 0%, rgb(20 28 37 / 50%) 48%, rgb(20 28 37 / 88%) 100%),
-     url("/images/auth-bg.png");
+    linear-gradient(180deg, rgb(24 31 38 / 88%) 0%, rgb(24 31 38 / 92%) 52%, rgb(24 31 38 / 96%) 100%),
+    url("/images/auth-bg.png");
   background-position: center;
   background-size: cover;
   color: #fff;
