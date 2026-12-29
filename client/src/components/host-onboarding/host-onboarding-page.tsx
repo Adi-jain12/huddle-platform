@@ -459,12 +459,12 @@ export default function HostApplicationPage() {
     <div className="explore-backdrop explore-page-backdrop">
       <main className="explore-shell explore-page-shell">
         <ExploreHeader />
-        <div className="host-onboarding-content">
-          <div className="host-onboarding-layout">
+        <div className="host-onboarding-content !h-auto !min-h-[calc(100dvh-72px)] !items-start !px-4 !py-8 sm:!px-6 lg:!py-12">
+          <div className="host-onboarding-layout !mx-auto !grid !w-full !max-w-6xl !items-stretch !gap-6 lg:!grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:!gap-8">
             <HostPromotionPanel />
             <section
               aria-labelledby="host-application-page-heading"
-              className="host-application-panel"
+              className="host-application-panel !h-auto !min-h-[560px] !w-full !self-stretch !rounded-2xl !p-6 sm:!p-8 lg:!p-9"
             >
               <header className="host-panel-header">
                 <h1
@@ -496,7 +496,7 @@ export default function HostApplicationPage() {
                 )}
               </header>
 
-              <div className="host-panel-content">
+              <div className="host-panel-content !overflow-visible">
                 {authStatus === "loading" ||
                 authStatus === "unauthenticated" ||
                 latestQuery.loading ||
@@ -552,7 +552,7 @@ export default function HostApplicationPage() {
                     <LoadError onRetry={() => void categoriesQuery.refetch()} />
                   ) : (
                     <form
-                      className="host-application-form"
+                      className="host-application-form !gap-7"
                       noValidate
                       onSubmit={
                         formStep === 1
