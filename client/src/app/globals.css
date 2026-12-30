@@ -4915,3 +4915,71 @@ button {
   .notification-item { padding-right: 14px; padding-left: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .notification-popover { animation: none; } }
+
+
+/* Shared empty state */
+.empty-state {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 42px 24px;
+  border: 1px dashed var(--color-borders);
+  border-radius: 16px;
+  background: var(--color-surface);
+  text-align: center;
+}
+.empty-state-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 15px;
+  background: var(--color-light-orange);
+  color: var(--color-primary-orange);
+}
+.empty-state h2 {
+  margin: 0;
+  color: var(--color-deep-brown);
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+.empty-state p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--color-secondary-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.empty-state-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 7px;
+}
+.empty-state-compact {
+  min-height: 180px;
+  padding: 26px 20px;
+  border-radius: 12px;
+}
+.empty-state-compact .empty-state-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.empty-state-compact h2 {
+  font-size: 19px;
+}
+@media (max-width: 560px) {
+  .empty-state {
+    min-height: 230px;
+    padding: 32px 18px;
+  }
+  .empty-state-compact {
+    min-height: 160px;
+  }
+}
