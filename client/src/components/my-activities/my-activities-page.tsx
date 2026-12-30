@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import ExploreHeader from "@/components/explore/explore-header";
+import EmptyState from "@/components/ui/empty-state";
 import { isUnauthenticatedError } from "@/lib/graphql/errors";
 import {
   MY_PARTICIPATIONS,
@@ -169,13 +170,15 @@ export default function MyActivitiesPage() {
               </button>
             </div>
           ) : participations.length === 0 ? (
-            <div className="my-activities-state my-activities-empty">
-              <h2>You haven’t joined any activities yet.</h2>
-              <p>Find something fun to do and send a request to join.</p>
-              <Link className="ui-button ui-button-primary" href="/explore">
-                Explore Activities
-              </Link>
-            </div>
+            <EmptyState
+              title="You haven’t joined any activities yet."
+              description="Find something fun to do and send a request to join."
+              action={
+                <Link className="ui-button ui-button-primary" href="/explore">
+                  Explore Activities
+                </Link>
+              }
+            />
           ) : (
             <>
               <div
@@ -224,9 +227,11 @@ export default function MyActivitiesPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="my-activities-filter-empty">
-                    No activities with this status yet.
-                  </p>
+                  <EmptyState
+                    className="empty-state-compact"
+                    title="Nothing here yet"
+                    description="There are no activities with this status."
+                  />
                 )}
               </section>
             </>
