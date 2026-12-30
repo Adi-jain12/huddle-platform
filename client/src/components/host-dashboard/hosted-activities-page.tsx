@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CalendarDays, MapPin, Pencil, Plus, Send, Users } from "lucide-react";
 import { useRef, useState } from "react";
 import ActivityCancellationDialog from "@/components/host-dashboard/activity-cancellation-dialog";
+import EmptyState from "@/components/ui/empty-state";
 import {
   CANCEL_ACTIVITY,
   MY_HOSTED_ACTIVITIES,
@@ -387,16 +388,16 @@ export default function HostedActivitiesPage() {
           </button>
         </div>
       ) : activities.length === 0 ? (
-        <div className="py-16 text-center">
-          <h2 className="type-heading text-xl">No activities yet</h2>
-          <p className="mt-2 text-sm text-[var(--color-secondary-text)]">
-            Create an activity to bring your community together.
-          </p>
-          <Link className="ui-button ui-button-primary mt-5" href="/host/create">
-            <Plus aria-hidden="true" size={16} />
-            Create Activity
-          </Link>
-        </div>
+        <EmptyState
+          title="No activities yet"
+          description="Create an activity to bring your community together."
+          action={
+            <Link className="ui-button ui-button-primary" href="/host/create">
+              <Plus aria-hidden="true" size={16} />
+              Create Activity
+            </Link>
+          }
+        />
       ) : visibleActivities.length === 0 ? (
         <div className="py-12 text-center">
           <p className="text-sm text-[var(--color-secondary-text)]">
