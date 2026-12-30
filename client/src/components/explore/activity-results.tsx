@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import ActivityCard from "@/components/explore/activity-card";
+import EmptyState from "@/components/ui/empty-state";
 import FiltersDialog from "@/components/explore/filters-dialog";
 import type {
   ActivityFilters,
@@ -96,17 +97,19 @@ export default function ActivityResults({
           ))}
         </div>
       ) : (
-        <div className="empty-activities">
-          <h2 className="type-display">No activities found</h2>
-          <p>Try changing your search or clearing the filters.</p>
-          <button
-            className="empty-reset-button ui-button ui-button-secondary"
-            onClick={onReset}
-            type="button"
-          >
-            Clear search and filters
-          </button>
-        </div>
+        <EmptyState
+          title="No activities found"
+          description="Try changing your search or clearing the filters."
+          action={
+            <button
+              className="ui-button ui-button-secondary"
+              onClick={onReset}
+              type="button"
+            >
+              Clear search and filters
+            </button>
+          }
+        />
       )}
 
       {(activities.length > 0 || offset > 0) && (
