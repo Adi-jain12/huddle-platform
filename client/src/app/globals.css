@@ -2337,6 +2337,24 @@ button {
   overflow: visible;
 }
 
+/* Keep Explore pagination anchored at the bottom of the available page space. */
+.explore-shell.explore-results-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.explore-results-shell > .activity-results {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.explore-results-shell .activity-pagination {
+  margin-top: auto;
+  padding-top: 24px;
+}
+
 .explore-results-shell > .explore-header {
   position: sticky;
   top: 0;
