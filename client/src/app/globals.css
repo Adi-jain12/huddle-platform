@@ -5013,3 +5013,16 @@ button {
   border: 0;
   background: transparent;
 }
+
+
+/* Let the activity details card grow when its content, especially the title, wraps. */
+.activity-detail-layout {
+  height: auto;
+  min-height: clamp(560px, 64vh, 680px);
+}
+
+@media (max-width: 900px) {
+  .activity-detail-layout {
+    min-height: 0;
+  }
+}
