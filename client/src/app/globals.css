@@ -5001,3 +5001,15 @@ button {
     min-height: 160px;
   }
 }
+
+
+/* Explore loading: show only the centered indicator, without an empty-state card. */
+.explore-results-shell > .explore-loading-state {
+  display: grid;
+  min-height: calc(100vh - 82px);
+  flex: 1 0 auto;
+  place-content: center;
+  justify-items: center;
+  border: 0;
+  background: transparent;
+}
